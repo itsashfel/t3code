@@ -4,7 +4,7 @@ import { CircleCheckIcon, CircleDotIcon, CircleSlashIcon, TicketIcon } from "luc
 import { msg, useMessages } from "gt-react";
 
 import { cn } from "~/lib/utils";
-import { LinearIcon, type Icon } from "~/components/Icons";
+import { JiraIcon, LinearIcon, type Icon } from "~/components/Icons";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -15,6 +15,7 @@ export const IssueGlyph = { issue: CircleDotIcon } as const;
 /** Name and mark per standalone tracker kind; one missing here falls back to its kind and a ticket. */
 const STANDALONE_TRACKERS: Partial<Record<string, { providerName: string; Icon: Icon }>> = {
   linear: { providerName: "Linear", Icon: LinearIcon },
+  jira: { providerName: "Jira", Icon: JiraIcon },
 };
 
 /** A git host's tracker wears the host's own icon and name; a standalone tracker wears its kind. */
@@ -71,10 +72,10 @@ export function IssueStateGlyph({ state, className }: { state: IssueState; class
 }
 
 const PRIORITY_LABELS = {
-  1: msg("Urgent", { $context: "issue priority" }),
-  2: msg("High", { $context: "issue priority" }),
-  3: msg("Medium", { $context: "issue priority" }),
-  4: msg("Low", { $context: "issue priority" }),
+  1: msg({ context: "issue priority" })`Urgent`,
+  2: msg({ context: "issue priority" })`High`,
+  3: msg({ context: "issue priority" })`Medium`,
+  4: msg({ context: "issue priority" })`Low`,
 } as const;
 
 /** Linear's marks: a filled square for urgent, then three bars lit by how high the rest go. */

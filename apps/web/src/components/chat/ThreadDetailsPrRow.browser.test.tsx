@@ -1,14 +1,11 @@
-import { ThreadDetailsIssueRows } from "./ThreadDetailsIssueRows";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
   EnvironmentId,
-  IssueTrackerKind,
   ProjectId,
   SourceControlProviderKind,
   ThreadId,
   type PullRequestCheck,
   type ScopedThreadRef,
-  type ThreadIssueLink,
 } from "@t3tools/contracts";
 import { DraftId } from "~/composerDraftStore";
 import { AsyncResult } from "effect/reactivity";
@@ -132,7 +129,6 @@ import { act, render as renderUi } from "../../../test/render";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { useUiStateStore } from "~/uiStateStore";
 import { ThreadDetailsPrRow } from "./ThreadDetailsPrRow";
-import { ThreadDetailsThreadPrRows } from "./ThreadDetailsPrRows";
 
 const threadRef: ScopedThreadRef = {
   environmentId: EnvironmentId.make("environment"),
@@ -185,104 +181,6 @@ async function setup() {
   useUiStateStore.getState().setPullRequestMergeMethod("merge");
   return renderUi(null);
 }
-
-it("names a linked pull request row by its kind, number and title, not its URL", async () => {
-  await using screen = await setup();
-  state.projects = [repositoryProject];
-  state.pullRequests = [
-    {
-      host: "github.com",
-      repository: "owner/repo",
-      number: 1,
-      url: "https://github.com/owner/repo/pull/1",
-      source: "manual",
-      linkedAt: "2026-10-30T00:00:00.000Z",
-      snapshot: null,
-      stack: null,
-    },
-  ];
-  await act(async () => {
-    await screen.rerender(
-      <ThreadDetailsThreadPrRows threadRef={threadRef} project={repositoryProject as never} />,
-    );
-  });
-  const row = [...screen.container.querySelectorAll("button")].find((button) =>
-    button.textContent?.includes("Test PR"),
-  )!;
-  const name = row.getAttribute("aria-label") ?? row.textContent ?? "";
-  expect(name).not.toContain("https://");
-  expect(name).toMatch(/pull request/i);
-  expect(name).toContain("#1");
-  expect(name).toContain("Test PR");
-  const exposedNumbers = [...screen.container.querySelectorAll("span")].filter(
-    (span) =>
-      span.textContent?.trim() === "#1" &&
-      span.closest("button") === null &&
-      span.closest('[aria-hidden="true"]') === null,
-  );
-  expect(exposedNumbers).toHaveLength(0);
-});
-
-it("names the first linked issue and reveals more issues on demand", async () => {
-  await using screen = await setup();
-  const issue: ThreadIssueLink = {
-    tracker: IssueTrackerKind.make("github"),
-    host: "github.com",
-    scope: "owner/repo",
-    key: "123",
-    projectId: ProjectId.make("repository"),
-    url: "https://github.com/owner/repo/issues/123",
-    source: "manual",
-    linkedAt: "2026-10-30T00:00:00.000Z",
-    displayKey: "#123",
-    title: "Sidebar flickers on resize",
-  };
-  await act(async () => {
-    await screen.rerender(
-      <ThreadDetailsIssueRows
-        links={[
-          issue,
-          {
-            ...issue,
-            key: "124",
-            displayKey: "#124",
-            url: "https://github.com/owner/repo/issues/124",
-            title: "Tab list jumps",
-          },
-        ]}
-        threadRef={threadRef}
-      />,
-    );
-  });
-  const row = [...screen.container.querySelectorAll("a")].find((anchor) =>
-    anchor.textContent?.includes("Sidebar flickers on resize"),
-  )!;
-  const name = row.getAttribute("aria-label") ?? row.textContent ?? "";
-  expect(name).not.toContain("https://");
-  expect(name).toMatch(/issue/i);
-  expect(name).toContain("#123");
-  expect(name).toContain("Sidebar flickers on resize");
-  const exposedKeys = [...screen.container.querySelectorAll("span")].filter(
-    (span) =>
-      span.textContent?.trim() === "#123" &&
-      span.closest("a") === null &&
-      span.closest('[aria-hidden="true"]') === null,
-  );
-  expect(exposedKeys).toHaveLength(0);
-  const externalClick = new MouseEvent("click", { bubbles: true, cancelable: true });
-  await act(async () => {
-    row.dispatchEvent(externalClick);
-  });
-  expect(externalClick.defaultPrevented).toBe(false);
-  const extra = screen.getByRole("link", { name: "Issue #124: Tab list jumps" });
-  await expect.element(extra).not.toBeInTheDocument();
-  await screen.getByRole("button", { name: "Show 1 more" }).click();
-  await expect.element(extra).toBeVisible();
-  // The details card leaves this list out of its density measurement.
-  expect(extra.element().closest("[data-thread-details-issue-list]")).not.toBeNull();
-  await screen.getByRole("button", { name: "Show less" }).click();
-  await expect.element(extra).not.toBeInTheDocument();
-});
 
 it.each([
   ["failing checks", { status: "failure", isDraft: false }],

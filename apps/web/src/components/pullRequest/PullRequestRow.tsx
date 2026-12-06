@@ -20,6 +20,7 @@ import { pullRequestPanelReference } from "./usePullRequestDetail";
 import type { EnvironmentPullRequestEntry } from "./pullRequestList.logic";
 import { openOnHostLabel, showPullRequestLinkContextMenu } from "./pullRequestLinkContextMenu";
 import {
+  PULL_REQUEST_PAGE_ROW_CLASS,
   PullRequestRowAuthor,
   PullRequestRowGlyph,
   STACKED_ROW_CLASS,
@@ -119,7 +120,10 @@ function PullRequestRowImpl({
         onBlur={(event) => {
           if (!event.currentTarget.matches(":hover")) onIntent?.(null);
         }}
-        className="@container/pr-row-meta flex min-w-0 flex-1 cursor-pointer items-center rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+        className={cn(
+          "@container/pr-row-meta flex items-center rounded-lg text-left",
+          PULL_REQUEST_PAGE_ROW_CLASS,
+        )}
       >
         <StackedRowLines
           glyph={

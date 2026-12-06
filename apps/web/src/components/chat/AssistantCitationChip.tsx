@@ -134,7 +134,7 @@ export function AssistantCitationEmbed({
       citation={citation}
       copyMarkdown={serializeAssistantCitation(citation)}
       cardCopyMarkdown={serializeAssistantCitation(quoted)}
-      label={gt("Go to quoted response: {label}", { label: assistantCitationLabel(quoted) })}
+      label={gt`Go to quoted response: ${{ label: assistantCitationLabel(quoted) }}`}
       comment={comment}
       leading={leading}
       trailing={trailing}
@@ -172,7 +172,7 @@ export function ResponseReplyCard({
     <ResponseCard
       citation={record.citation}
       copyMarkdown={copyMarkdown}
-      label={gt("Go to the response this replies to: {label}", { label: record.label })}
+      label={gt`Go to the response this replies to: ${{ label: record.label }}`}
       title={record.subagents?.map((subagent) => subagent.title).join(", ")}
       preview={flat(record.citation.text)}
       leading={leading}
@@ -278,11 +278,11 @@ export function AssistantCitationChip({
       <Link
         {...sourceLinkProps}
         className="min-w-0 flex-1 rounded-sm text-inherit no-underline focus-visible:outline-2 focus-visible:outline-ring"
-        aria-label={gt("View cited assistant text: {label}", { label })}
+        aria-label={gt`View cited assistant text: ${{ label }}`}
       >
         <span className="flex items-center gap-1 text-2xs text-muted-foreground">
           <TextQuoteIcon aria-hidden="true" strokeWidth={1.5} className="size-3" />
-          {gt("Quoting", { $context: "label above a quote attached to the message" })}
+          {gt({ context: "label above a quote attached to the message" })`Quoting`}
         </span>
         <span className="block truncate text-foreground/90" dir={textDirection(citation.text)}>
           {flat(citation.text)}
@@ -308,9 +308,7 @@ export function AssistantCitationChip({
           }}
         >
           <PopoverTrigger
-            aria-label={
-              citation.comment ? gt("Edit citation comment") : gt("Add comment to citation")
-            }
+            aria-label={citation.comment ? gt`Edit citation comment` : gt`Add comment to citation`}
             data-citation-comment-trigger="true"
             render={<Button size="icon-xs" variant="ghost-muted" />}
           >
@@ -349,7 +347,7 @@ export function AssistantCitationChip({
                   : undefined
               }
               ref={commentPopupRef}
-              aria-label={gt("Edit citation comment")}
+              aria-label={gt`Edit citation comment`}
               width="md"
               padding="compact"
               onPointerDown={(event) => event.stopPropagation()}
@@ -394,7 +392,7 @@ export function AssistantCitationChip({
         <Button
           size="icon-xs"
           variant="ghost-muted"
-          aria-label={gt("Remove quote")}
+          aria-label={gt`Remove quote`}
           onPointerDown={(event) => event.preventDefault()}
           onClick={onRemove}
         >

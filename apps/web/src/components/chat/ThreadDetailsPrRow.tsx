@@ -1,7 +1,7 @@
 import { resolvePullRequestDetailChecks } from "@t3tools/client-runtime/pull-request-checks";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../pullRequest/changeRequestTerm";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, select, plural, part as gtPart } from "gt-react";
 import { PullRequestChangeBreakdownRows } from "../pullRequest/PullRequestChangeBreakdownStat";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
@@ -41,7 +41,6 @@ import {
   type PrStatusIndicator,
   type ThreadPr,
 } from "../ThreadStatusIndicators";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
   THREAD_DETAILS_PANEL_ICON_CLASS,
@@ -164,111 +163,138 @@ export function ThreadDetailsPrRow({
   const title = (detail?.title ?? pr?.title)?.trim();
   const openAriaLabel =
     stateLabel && title
-      ? gt(
-          "{term, select, mr {Merge request} cr {Change request} other {Pull request}} #{number}, {state}: {title}",
-          { term, number, state: stateLabel, title },
-        )
+      ? gt`${select(
+          { term },
+          {
+            mr: "Merge request",
+            cr: "Change request",
+            other: "Pull request",
+          },
+        )} #${{ number }}, ${{ state: stateLabel }}: ${{ title }}`
       : stateLabel
-        ? gt(
-            "{term, select, mr {Merge request} cr {Change request} other {Pull request}} #{number}, {state}",
-            { term, number, state: stateLabel },
-          )
+        ? gt`${select(
+            { term },
+            {
+              mr: "Merge request",
+              cr: "Change request",
+              other: "Pull request",
+            },
+          )} #${{ number }}, ${{ state: stateLabel }}`
         : title
-          ? gt(
-              "{term, select, mr {Merge request} cr {Change request} other {Pull request}} #{number}: {title}",
-              { term, number, title },
-            )
-          : gt(
-              "{term, select, mr {Merge request} cr {Change request} other {Pull request}} #{number}",
-              { term, number },
-            );
+          ? gt`${select(
+              { term },
+              {
+                mr: "Merge request",
+                cr: "Change request",
+                other: "Pull request",
+              },
+            )} #${{ number }}: ${{ title }}`
+          : gt`${select(
+              { term },
+              {
+                mr: "Merge request",
+                cr: "Change request",
+                other: "Pull request",
+              },
+            )} #${{ number }}`;
 
   const rowTooltip =
-    detail === null || statePresentation === null ? (
-      <TooltipPopup side="top">
-        {status?.tooltip ??
-          gt(
-            "{term, select, mr {Merge request} cr {Change request} other {Pull request}} #{number}",
-            {
-              term,
-              number,
-            },
-          )}
-      </TooltipPopup>
-    ) : (
-      <TooltipPopup
-        side="top"
-        align="start"
-        sideOffset={4}
-        variant="glass"
-        className="max-w-80 text-left whitespace-normal"
-      >
-        <div className="flex min-w-0 max-w-80 flex-col gap-2 px-1 py-2">
-          <div className="flex min-w-0 items-baseline gap-1.5 text-xs leading-none">
-            <span className="min-w-0 truncate font-medium text-foreground">{detail.title}</span>
-            <span className="shrink-0 text-muted-foreground">#{detail.number}</span>
-          </div>
-          <div className="grid gap-1.5 pl-0.5 text-xs text-muted-foreground">
-            <div className="flex min-w-0 items-center gap-2">
-              <statePresentation.Icon
-                aria-hidden
-                className={cn("size-3 shrink-0", statePresentation.toneClassName)}
-              />
-              <div className="min-w-0 truncate text-foreground/85">{statePresentation.label}</div>
-            </div>
-            <div className="flex min-w-0 items-center gap-2">
-              <GitBranchIcon className="size-3 shrink-0 stroke-muted-foreground" />
-              <div className="min-w-0 truncate text-foreground/85">
-                {detail.baseBranch} ← {detail.headBranch}
+    detail === null || statePresentation === null
+      ? {
+          label:
+            status?.tooltip ??
+            gt`${select(
+              { term },
+              {
+                mr: "Merge request",
+                cr: "Change request",
+                other: "Pull request",
+              },
+            )} #${{ number }}`,
+        }
+      : ({
+          align: "start",
+          sideOffset: 4,
+          variant: "glass",
+          className: "max-w-80 text-left whitespace-normal",
+          label: (
+            <div className="flex min-w-0 max-w-80 flex-col gap-2 px-1 py-2">
+              <div className="flex min-w-0 items-baseline gap-1.5 text-xs leading-none">
+                <span className="min-w-0 truncate font-medium text-foreground">{detail.title}</span>
+                <span className="shrink-0 text-muted-foreground">#{detail.number}</span>
               </div>
-            </div>
-            {detail.state === "open" && checksState !== "none" ? (
-              <div className="flex min-w-0 items-center gap-2">
-                <PullRequestCheckStatusIcon
-                  status={
-                    checksState === "failing"
-                      ? "failure"
-                      : checksState === "pending"
-                        ? "pending"
-                        : "success"
-                  }
-                />
-                <div className="min-w-0 truncate text-foreground/85">
-                  {describePullRequestChecks(detail.checks, m)}
+              <div className="grid gap-1.5 pl-0.5 text-xs text-muted-foreground">
+                <div className="flex min-w-0 items-center gap-2">
+                  <statePresentation.Icon
+                    aria-hidden
+                    className={cn("size-3 shrink-0", statePresentation.toneClassName)}
+                  />
+                  <div className="min-w-0 truncate text-foreground/85">
+                    {statePresentation.label}
+                  </div>
                 </div>
-              </div>
-            ) : null}
-            {detail.isDraft && conflicting ? (
-              <div className="flex min-w-0 items-start gap-2 text-destructive">
-                <TriangleAlertIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />
-                <div className="min-w-0 flex-1 wrap-break-word">
-                  <T>
-                    Merge conflicts with <Var>{detail.baseBranch}</Var>
-                  </T>
+                <div className="flex min-w-0 items-center gap-2">
+                  <GitBranchIcon className="size-3 shrink-0 stroke-muted-foreground" />
+                  <div className="min-w-0 truncate text-foreground/85">
+                    {detail.baseBranch} ← {detail.headBranch}
+                  </div>
                 </div>
-              </div>
-            ) : null}
-            <div className="flex min-w-0 items-center gap-2">
-              <FileDiffIcon className="size-3 shrink-0 stroke-muted-foreground" />
-              <div className="min-w-0 flex items-baseline gap-1 truncate text-foreground/85">
-                {gt("{count, plural, one {{formatted} file} other {{formatted} files}}", {
-                  count: detail.changedFiles,
-                  formatted: detail.changedFiles.toLocaleString(),
-                })}
-                <PullRequestDiffStat additions={detail.additions} deletions={detail.deletions} />
+                {detail.state === "open" && checksState !== "none" ? (
+                  <div className="flex min-w-0 items-center gap-2">
+                    <PullRequestCheckStatusIcon
+                      status={
+                        checksState === "failing"
+                          ? "failure"
+                          : checksState === "pending"
+                            ? "pending"
+                            : "success"
+                      }
+                    />
+                    <div className="min-w-0 truncate text-foreground/85">
+                      {describePullRequestChecks(detail.checks, m)}
+                    </div>
+                  </div>
+                ) : null}
+                {detail.isDraft && conflicting ? (
+                  <div className="flex min-w-0 items-start gap-2 text-destructive">
+                    <TriangleAlertIcon
+                      aria-hidden
+                      className="mt-0.5 size-3 shrink-0 stroke-current"
+                    />
+                    <div className="min-w-0 flex-1 wrap-break-word">
+                      <T>
+                        Merge conflicts with <Var>{detail.baseBranch}</Var>
+                      </T>
+                    </div>
+                  </div>
+                ) : null}
+                <div className="flex min-w-0 items-center gap-2">
+                  <FileDiffIcon className="size-3 shrink-0 stroke-muted-foreground" />
+                  <div className="min-w-0 flex items-baseline gap-1 truncate text-foreground/85">
+                    {gt`${plural(
+                      { count: detail.changedFiles },
+                      {
+                        one: gtPart`${{ formatted: detail.changedFiles.toLocaleString() }} file`,
+                        other: gtPart`${{ formatted: detail.changedFiles.toLocaleString() }} files`,
+                      },
+                    )}`}
+                    <PullRequestDiffStat
+                      additions={detail.additions}
+                      deletions={detail.deletions}
+                    />
+                  </div>
+                </div>
+                {reference !== null && (detail.additions > 0 || detail.deletions > 0) ? (
+                  <PullRequestChangeBreakdownRows
+                    environmentId={environmentId}
+                    reference={reference}
+                    className="pl-5 text-foreground/85"
+                  />
+                ) : null}
               </div>
             </div>
-            {reference !== null && (detail.additions > 0 || detail.deletions > 0) ? (
-              <PullRequestChangeBreakdownRows
-                environmentId={environmentId}
-                reference={reference}
-                className="pl-5 text-foreground/85"
-              />
-            ) : null}
-          </div>
-        </div>
-      </TooltipPopup>
-    );
+          ),
+        } as const);
 
   const watching =
     onStopWatching !== undefined && (detail?.state ?? pr?.state ?? "open") === "open";
@@ -281,7 +307,7 @@ export function ThreadDetailsPrRow({
           size="sm"
           part="icon"
           className="group/watch"
-          aria-label={gt("Stop watching #{number}", { number })}
+          aria-label={gt`Stop watching #${{ number }}`}
           onClick={onStopWatching}
         />
       }
@@ -326,29 +352,27 @@ export function ThreadDetailsPrRow({
     ) : null;
 
   const openRow = (part: "row" | "primary", showNumber: boolean) => (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <ThreadDetailsControl
-            type="button"
-            variant="ghost"
-            size="sm"
-            part={part}
-            aria-label={openAriaLabel}
-            onClick={onOpen}
-            onAuxClick={onOpen}
-          />
-        }
-      >
-        {icon}
-        <span className={cn("min-w-0 flex-1 truncate text-left", THREAD_DETAILS_PANEL_LABEL_CLASS)}>
-          {title || label}
-        </span>
-        {showNumber ? checksIcon : null}
-        {showNumber && numberTag}
-      </TooltipTrigger>
-      {rowTooltip}
-    </Tooltip>
+    <SharedTooltipTrigger
+      {...rowTooltip}
+      render={
+        <ThreadDetailsControl
+          type="button"
+          variant="ghost"
+          size="sm"
+          part={part}
+          aria-label={openAriaLabel}
+          onClick={onOpen}
+          onAuxClick={onOpen}
+        />
+      }
+    >
+      {icon}
+      <span className={cn("min-w-0 flex-1 truncate text-left", THREAD_DETAILS_PANEL_LABEL_CLASS)}>
+        {title || label}
+      </span>
+      {showNumber ? checksIcon : null}
+      {showNumber && numberTag}
+    </SharedTooltipTrigger>
   );
 
   return (

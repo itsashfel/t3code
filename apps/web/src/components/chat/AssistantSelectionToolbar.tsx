@@ -243,7 +243,7 @@ export function AssistantSelectionToolbar({
     <div
       ref={toolbarRef}
       role="toolbar"
-      aria-label={gt("Selection actions")}
+      aria-label={gt`Selection actions`}
       className={cn(
         "fixed z-50 flex max-w-[calc(100vw-1rem)] items-center gap-0.5 rounded-xl border bg-message p-0.5 text-message-foreground shadow-lg",
         question !== null && "w-80",
@@ -268,21 +268,21 @@ export function AssistantSelectionToolbar({
             variant="ghost"
             disabled={tooLong}
             aria-label={
-              tooLong ? gt("Selection is too long to cite") : gt("Quote selection in composer")
+              tooLong ? gt`Selection is too long to cite` : gt`Quote selection in composer`
             }
             onClick={cite}
           >
             <TextQuoteIcon aria-hidden="true" strokeWidth={1.5} />
             {tooLong
-              ? gt("Shorten selection")
-              : gt("Quote", { $context: "verb, button that quotes the selected text" })}
+              ? gt`Shorten selection`
+              : gt({ context: "verb, button that quotes the selected text" })`Quote`}
           </Button>
           {onAskInSideChat && !tooLong ? (
             <>
               {separator}
               <Button type="button" size="compact" variant="ghost" onClick={() => setQuestion("")}>
                 <MessageCircleIcon aria-hidden="true" strokeWidth={1.5} />
-                {gt("Ask in side chat")}
+                {gt`Ask in side chat`}
               </Button>
             </>
           ) : null}
@@ -306,8 +306,8 @@ export function AssistantSelectionToolbar({
           />
           <input
             autoFocus
-            aria-label={gt("Question for the side chat")}
-            placeholder={gt("Ask about this selection…")}
+            aria-label={gt`Question for the side chat`}
+            placeholder={gt`Ask about this selection…`}
             className="h-7 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             value={question}
             onChange={(event) => setQuestion(event.currentTarget.value)}
@@ -316,7 +316,7 @@ export function AssistantSelectionToolbar({
             type="submit"
             size="icon-xs"
             disabled={question.trim().length === 0}
-            aria-label={gt("Start side chat")}
+            aria-label={gt`Start side chat`}
           >
             <ArrowUpIcon aria-hidden="true" />
           </Button>

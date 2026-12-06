@@ -47,6 +47,7 @@ interface RowProps {
   showScope: boolean;
   environmentLabelOf: (row: EnvironmentIssueEntry) => string | undefined;
   onSelect: (entry: IssueRowTarget) => void;
+  onIntent: (entry: IssueRowTarget | null) => void;
 }
 
 function IssueTreeItems({
@@ -87,6 +88,7 @@ function IssueTreeItems({
           slots={props.slots}
           environmentLabel={props.environmentLabelOf(row)}
           onSelect={props.onSelect}
+          onIntent={props.onIntent}
         />
         {children}
       </div>
