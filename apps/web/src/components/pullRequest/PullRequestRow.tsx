@@ -106,7 +106,12 @@ function PullRequestRowImpl({
       ref={statsRef}
       data-pull-request-stats-key={statsKey}
       data-pull-request-key={statsKey}
-      className={cn(STACKED_ROW_CLASS, selected ? "bg-accent" : "hover:bg-accent/60")}
+      className={cn(
+        STACKED_ROW_CLASS,
+        selected
+          ? "bg-accent forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-accent/60",
+      )}
     >
       <button
         type="button"

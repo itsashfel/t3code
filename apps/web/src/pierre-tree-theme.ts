@@ -19,6 +19,15 @@ export const PIERRE_TREE_UNSAFE_CSS = `
   /* A light chevron keeps nesting readable without a heavy mark. */
   svg[data-icon-name='file-tree-icon-chevron'] { width: 10px; height: 10px; color: var(--trees-fg-muted); }
   svg[data-icon-name='t3-tree-icon-loading'] { opacity: 0.6; }
+  @media (forced-colors: active) {
+    :host {
+      --trees-selected-bg-override: Highlight;
+      --trees-selected-fg-override: HighlightText;
+      --trees-selected-focused-border-color-override: HighlightText;
+    }
+    button[data-item-selected='true'] { forced-color-adjust: none; }
+    button[data-item-selected='true'] * { color: HighlightText; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     svg[data-icon-name='t3-tree-icon-loading'] { animation: t3-tree-spin 1s linear infinite; }
   }
