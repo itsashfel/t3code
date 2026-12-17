@@ -101,17 +101,18 @@ const DARK_SYNTAX_COLORS: Readonly<Record<string, string>> = {
   "#fafafa": "#eaecf0",
 };
 
-// Roles whose pierre-dark color is shared with a role that is recolored differently.
-const DARK_SYNTAX_SCOPE_COLORS: Readonly<Record<string, string>> = {
-  "punctuation.bracket": "#e8c547",
-  "tag.component": "#f5a85d",
-};
+// Roles whose pierre-dark color is shared with a role that is recolored differently. A Map, because
+// the "constructor" role would read Object.prototype.constructor from a plain object.
+const DARK_SYNTAX_SCOPE_COLORS: ReadonlyMap<string, string> = new Map([
+  ["punctuation.bracket", "#e8c547"],
+  ["tag.component", "#f5a85d"],
+]);
 
 function withDarkSyntax(theme: ZedTheme): ZedTheme {
   const recolor = (color: string) => DARK_SYNTAX_COLORS[color.toLowerCase()] ?? color;
   const syntax = Object.fromEntries(
     Object.entries(theme.style.syntax ?? {}).map(([scope, style]) => {
-      const scopeColor = DARK_SYNTAX_SCOPE_COLORS[scope];
+      const scopeColor = DARK_SYNTAX_SCOPE_COLORS.get(scope);
       if (typeof style === "string") return [scope, scopeColor ?? recolor(style)];
       return [scope, style.color ? { ...style, color: scopeColor ?? recolor(style.color) } : style];
     }),
