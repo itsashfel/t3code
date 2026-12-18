@@ -99,8 +99,8 @@ export function IssueCommentComposer({
     speech.preparing || (body.trim().length === 0 && !speech.blocksSubmission) || locked;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3">
-      <ComposerSurface.Shell className="pointer-events-auto">
+    <div className="shrink-0 bg-background px-3 pt-2">
+      <ComposerSurface.Shell>
         <ComposerSurface.Host
           className={audiences && audience === "internal" ? "bg-warning-surface" : undefined}
         >
@@ -118,7 +118,7 @@ export function IssueCommentComposer({
                 dir={markdownProseDirection(body)}
                 rows={2}
                 className={cn(
-                  "field-sizing-content max-h-64 w-full resize-none bg-transparent px-3.5 pt-3 pb-1 text-base text-foreground outline-none wrap-anywhere placeholder:text-muted-foreground/85 disabled:opacity-64 sm:text-sm",
+                  "field-sizing-content max-h-[min(16rem,32vh)] w-full resize-none bg-transparent px-3.5 pt-3 pb-1 text-base text-foreground outline-none wrap-anywhere placeholder:text-muted-foreground/85 disabled:opacity-64 sm:text-sm",
                   // Two full lines above the audience row; the padding counts against min-height.
                   audiences ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]",
                 )}

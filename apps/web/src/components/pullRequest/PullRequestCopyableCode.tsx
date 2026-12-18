@@ -1,3 +1,4 @@
+import { CheckIcon, TerminalIcon } from "lucide-react";
 import { T, useGT } from "gt-react";
 
 import { type ClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -22,7 +23,7 @@ export function PullRequestCopyableCode({
   readonly className?: string;
   readonly tooltipSide?: "top" | "bottom";
   /** A command reads in the code font; a name such as a branch reads in the UI font. */
-  readonly text?: "code" | "label";
+  readonly text?: "code" | "label" | "icon";
   readonly onError?: (error: Error) => void;
 }) {
   const gt = useGT();
@@ -31,6 +32,7 @@ export function PullRequestCopyableCode({
     timeout: 1600,
     ...(onError ? { onError } : {}),
   });
+  const Icon = isCopied ? CheckIcon : TerminalIcon;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -46,24 +48,30 @@ export function PullRequestCopyableCode({
           />
         }
       >
-        <code
-          className={cn(
-            "col-start-1 row-start-1 min-w-0 truncate transition-opacity duration-150 motion-reduce:transition-none",
-            text === "label" && "font-sans",
-            isCopied ? "opacity-0" : "opacity-100",
-          )}
-        >
-          {value}
-        </code>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "col-start-1 row-start-1 truncate text-center transition-opacity duration-150 motion-reduce:transition-none",
-            isCopied ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <T>Copied</T>
-        </span>
+        {text === "icon" ? (
+          <Icon aria-hidden className="size-4" />
+        ) : (
+          <>
+            <code
+              className={cn(
+                "col-start-1 row-start-1 min-w-0 truncate transition-opacity duration-150 motion-reduce:transition-none",
+                text === "label" && "font-sans",
+                isCopied ? "opacity-0" : "opacity-100",
+              )}
+            >
+              {value}
+            </code>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "col-start-1 row-start-1 truncate text-center transition-opacity duration-150 motion-reduce:transition-none",
+                isCopied ? "opacity-100" : "opacity-0",
+              )}
+            >
+              <T>Copied</T>
+            </span>
+          </>
+        )}
       </TooltipTrigger>
       <TooltipPopup variant="code" side={tooltipSide}>
         {`${isCopied ? gt`Copied` : copyLabel}: ${value}`}

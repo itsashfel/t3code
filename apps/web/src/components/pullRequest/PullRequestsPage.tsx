@@ -1399,6 +1399,9 @@ export function PullRequestsPage() {
           canLoadMore={listData?.truncated === true && (canContinue || pageSize < MAX_PAGE_SIZE)}
           loadingMore={loadingMore}
           onClearQuery={() => updateListScope({ q: undefined })}
+          onResetFilters={() =>
+            updateListScope(pullRequestSavedViewPatch({ involvement: "all", state: "open", sort }))
+          }
           onLoadMore={loadMore}
         />
       ) : (
@@ -1482,7 +1485,6 @@ export function PullRequestsPage() {
       label={gt`Sort pull requests`}
       triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
       triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
-      outlined
       value={sort}
       options={resolveFilterOptions(SORT_OPTIONS, resolve)}
       onChange={(next) => updateListScope({ sort: next })}

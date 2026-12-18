@@ -78,6 +78,7 @@ import { IssueFiltersMenu } from "./IssueListFilterPickers";
 import { issueFilterProjects, issueListTargets, issueProjectKeys } from "./issuesSearch.logic";
 import { ISSUE_SAVED_VIEWS } from "./issueSavedViews";
 import { SavedViewsMenu } from "~/components/SavedViewsMenu";
+import { ReviewListToolbar } from "../ReviewListToolbar";
 import { PullRequestCompactFilterMenu } from "../pullRequest/PullRequestCompactFilterMenu";
 import { PullRequestsUnavailableState } from "~/components/pullRequest/PullRequestsUnavailableState";
 import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
@@ -96,7 +97,7 @@ import {
 } from "~/components/ui/empty";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
 import { SidebarInset } from "~/components/ui/sidebar";
-import { isCommandPaletteOpen } from "~/commandPaletteBus";
+import { isCommandPaletteOpen, openCommandPalette } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
 import { useActiveCopyReferenceReader } from "~/hooks/useActiveCopyReferenceTarget";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
@@ -641,6 +642,15 @@ export function IssuesPage() {
           <T>Add a project whose remote is on a supported tracker.</T>
         </EmptyDescription>
       </EmptyHeader>
+      <EmptyContent>
+        <Button
+          size="pill"
+          variant="soft"
+          onClick={() => openCommandPalette({ open: "add-project" })}
+        >
+          <T>Add project</T>
+        </Button>
+      </EmptyContent>
     </Empty>
   ) : (
     // Rows carry their own inset, so the list widens by it to line row text up with the toolbar.
@@ -663,27 +673,36 @@ export function IssuesPage() {
         const showScope =
           group.tracker.projectCount > 1 ||
           new Set(group.rows.map((row) => row.scope.toLowerCase())).size > 1;
+        const compactHeader =
+          groups.length === 1 &&
+          group.tracker.configured &&
+          group.errors.length === 0 &&
+          group.rows.length > 0 &&
+          search.layout !== "flat";
+        const trackerHeading = (
+          <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+            <presentation.Icon aria-hidden className="size-3.5 shrink-0 text-foreground/90" />
+            <span className="shrink-0 text-panel font-medium text-foreground/90">
+              {presentation.providerName}
+            </span>
+            <span className="min-w-0 truncate font-normal">
+              {presentation.providerName.toLowerCase() !== group.tracker.host
+                ? `· ${group.tracker.host} `
+                : null}
+              ·{" "}
+              {gt`${plural(
+                { count: group.tracker.projectCount },
+                {
+                  one: part`${{ count: group.tracker.projectCount }} project`,
+                  other: part`${{ count: group.tracker.projectCount }} projects`,
+                },
+              )}`}
+            </span>
+          </h2>
+        );
         return (
           <section key={issueTrackerKey(group.tracker)} className="flex flex-col gap-2">
-            <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap px-3 text-xs text-muted-foreground">
-              <presentation.Icon aria-hidden className="size-3.5 shrink-0 text-foreground/90" />
-              <span className="shrink-0 text-sm font-semibold text-foreground/90">
-                {presentation.providerName}
-              </span>
-              <span className="min-w-0 truncate font-normal">
-                {presentation.providerName.toLowerCase() !== group.tracker.host
-                  ? `· ${group.tracker.host} `
-                  : null}
-                ·{" "}
-                {gt`${plural(
-                  { count: group.tracker.projectCount },
-                  {
-                    one: part`${{ count: group.tracker.projectCount }} project`,
-                    other: part`${{ count: group.tracker.projectCount }} projects`,
-                  },
-                )}`}
-              </span>
-            </h2>
+            {compactHeader ? null : <div className="px-3">{trackerHeading}</div>}
             {!group.tracker.configured ? (
               <p className="px-3 text-sm text-muted-foreground">
                 {group.tracker.detail === null
@@ -700,15 +719,50 @@ export function IssuesPage() {
               </p>
             ))}
             {group.tracker.configured && group.rows.length === 0 && group.errors.length === 0 ? (
-              <p className="px-3 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 px-3 text-sm text-muted-foreground">
                 {debouncedQuery ? (
-                  <T>Nothing matches that.</T>
+                  <>
+                    <T>Nothing matches that.</T>
+                    <Button
+                      size="sm-pill"
+                      variant="soft"
+                      onClick={() => updateSearch({ q: undefined })}
+                    >
+                      <T>Clear search</T>
+                    </Button>
+                  </>
                 ) : (
-                  <T>No issues under these filters.</T>
+                  <>
+                    <T>No issues under these filters.</T>
+                    {search.status !== "open" ||
+                    search.who !== "all" ||
+                    search.host ||
+                    search.label?.length ||
+                    search.assignee ||
+                    hiddenProjects.size > 0 ? (
+                      <Button
+                        size="sm-pill"
+                        variant="soft"
+                        onClick={() =>
+                          updateSearch({
+                            status: "open",
+                            who: "all",
+                            host: undefined,
+                            label: undefined,
+                            assignee: undefined,
+                            hideProjects: undefined,
+                          })
+                        }
+                      >
+                        <T>Reset</T>
+                      </Button>
+                    ) : null}
+                  </>
                 )}
-              </p>
+              </div>
             ) : null}
             <IssueListTree
+              trackerHeading={compactHeader ? trackerHeading : null}
               rows={group.rows}
               grouped={search.layout !== "flat"}
               selectedKey={selectedIssueKey}
@@ -795,8 +849,8 @@ export function IssuesPage() {
 
           <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="min-w-0 basis-full @lg/issue-list:min-w-48 @lg/issue-list:basis-0 @lg/issue-list:flex-1">
+              <ReviewListToolbar
+                search={
                   <PullRequestSearchInput
                     value={search.q ?? ""}
                     label={gt`Search issues`}
@@ -808,12 +862,23 @@ export function IssuesPage() {
                     onChange={(q) => updateSearch({ q: q || undefined })}
                     onSubmit={(q) => updateSearch({ q: q || undefined })}
                   />
-                </div>
+                }
+                refresh={
+                  <Button
+                    size="icon-pill"
+                    variant="soft"
+                    aria-label={gt`Refresh issues`}
+                    onClick={list.refresh}
+                    disabled={list.isPending}
+                  >
+                    <RefreshIcon size="md" refreshing={list.isPending} />
+                  </Button>
+                }
+              >
                 <PullRequestCompactFilterMenu
                   label={gt`Sort issues`}
                   triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
                   triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
-                  outlined
                   value={search.order ?? "updated"}
                   options={resolveFilterOptions(SORT_OPTIONS, resolve)}
                   onChange={(order) =>
@@ -866,16 +931,7 @@ export function IssuesPage() {
                     onChange={(host) => updateSearch({ host: host || undefined })}
                   />
                 ) : null}
-                <Button
-                  size="icon"
-                  variant="outline"
-                  aria-label={gt`Refresh issues`}
-                  onClick={list.refresh}
-                  disabled={list.isPending}
-                >
-                  <RefreshIcon size="md" refreshing={list.isPending} />
-                </Button>
-              </div>
+              </ReviewListToolbar>
               {listBody}
             </WorkspacePageContainer>
           </div>
@@ -1012,9 +1068,12 @@ function FilterMenu<Value extends string>({
   if (!current) return null;
   return (
     <Menu>
-      <MenuTrigger aria-label={`${label}: ${current.label}`} render={<Button variant="outline" />}>
+      <MenuTrigger
+        aria-label={`${label}: ${current.label}`}
+        render={<Button variant="soft" size="pill" />}
+      >
         <PullRequestFilterOptionIcon option={current} />
-        <span className="truncate">{current.label}</span>
+        <span className="max-w-20 truncate @max-[27rem]/review:sr-only">{current.label}</span>
       </MenuTrigger>
       <MenuPopup align="start">
         <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>

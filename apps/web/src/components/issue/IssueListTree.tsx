@@ -1,6 +1,7 @@
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
 import type { IssueState } from "@t3tools/contracts";
+import type { ReactNode } from "react";
 
 import { nestListRows, type ListTreeItem } from "~/lib/nestListRows";
 
@@ -109,8 +110,13 @@ function nestIssues(rows: ReadonlyArray<EnvironmentIssueEntry>) {
 export function IssueListTree({
   rows,
   grouped,
+  trackerHeading,
   ...rest
-}: Omit<RowProps, "slots"> & { rows: ReadonlyArray<EnvironmentIssueEntry>; grouped: boolean }) {
+}: Omit<RowProps, "slots"> & {
+  rows: ReadonlyArray<EnvironmentIssueEntry>;
+  grouped: boolean;
+  trackerHeading?: ReactNode;
+}) {
   const props = {
     ...rest,
     slots: {
@@ -125,18 +131,23 @@ export function IssueListTree({
       </div>
     );
   }
+  const groups = groupIssuesByState(rows);
   return (
     <div className="flex flex-col gap-4">
-      {groupIssuesByState(rows).map((group) => (
+      {groups.length > 1 && trackerHeading ? <div className="px-3">{trackerHeading}</div> : null}
+      {groups.map((group) => (
         <section key={group.key} className="flex flex-col gap-1">
-          <h3 className="sticky top-0 z-10 flex h-7 items-center gap-2 bg-background px-3 text-xs font-medium text-muted-foreground">
-            <IssueStateGlyph state={group.state} className="size-3.5" />
-            <span className="shrink-0 text-foreground/85">{group.state.name}</span>
-            <span className="shrink-0 font-normal tabular-nums text-muted-foreground/70">
-              {group.rows.length}
-            </span>
-            <Separator className="min-w-2 flex-1" />
-          </h3>
+          <div className="sticky top-0 z-10 flex h-7 items-center gap-3 bg-background px-3">
+            {groups.length === 1 ? trackerHeading : null}
+            <h3 className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-muted-foreground">
+              <IssueStateGlyph state={group.state} className="size-3.5" />
+              <span className="truncate text-foreground/85">{group.state.name}</span>
+              <span className="shrink-0 font-normal tabular-nums text-muted-foreground/70">
+                {group.rows.length}
+              </span>
+              <Separator className="min-w-2 flex-1" />
+            </h3>
+          </div>
           <IssueTreeItems items={nestIssues(group.rows)} {...props} />
         </section>
       ))}

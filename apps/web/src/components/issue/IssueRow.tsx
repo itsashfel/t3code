@@ -55,8 +55,8 @@ function IssueRowImpl({
         // The browser anchors scrolling on the selected row; a write that moves it to the top
         // would drag the list there with it.
         selected
-          ? "bg-accent [overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-accent/60",
+          ? "bg-foreground/8 [overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-foreground/5",
       )}
     >
       <button
@@ -86,7 +86,10 @@ function IssueRowImpl({
           updatedAt={entry.updatedAt}
           meta={
             <>
-              <PullRequestRowAuthor actor={entry.author} className="max-w-40 shrink-0" />
+              <PullRequestRowAuthor
+                actor={entry.author}
+                className="max-w-[min(45%,7rem)] shrink-0"
+              />
               {entry.labels.slice(0, 2).map((label) => (
                 <PullRequestLabelChip key={label.name} label={label} />
               ))}
@@ -150,7 +153,7 @@ export function IssueParentRow({
     <div
       className={cn(
         "flex h-7 items-center rounded-lg",
-        selected ? "bg-accent" : "hover:bg-accent/60",
+        selected ? "bg-foreground/8" : "hover:bg-foreground/5",
       )}
     >
       <button

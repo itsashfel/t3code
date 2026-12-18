@@ -68,6 +68,7 @@ export function PullRequestListEmptyState({
   loadingMore,
   refreshing,
   onClearQuery,
+  onResetFilters,
   onLoadMore,
   onRefresh,
 }: {
@@ -79,6 +80,7 @@ export function PullRequestListEmptyState({
   loadingMore: boolean;
   refreshing: boolean;
   onClearQuery: () => void;
+  onResetFilters: () => void;
   onLoadMore: () => void;
   onRefresh: () => void;
 }) {
@@ -97,7 +99,11 @@ export function PullRequestListEmptyState({
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button size="sm" onClick={() => openCommandPalette({ open: "add-project" })}>
+          <Button
+            size="pill"
+            variant="soft"
+            onClick={() => openCommandPalette({ open: "add-project" })}
+          >
             <PlusIcon className="size-3.5" />
             <T>Add project</T>
           </Button>
@@ -133,11 +139,11 @@ export function PullRequestListEmptyState({
           </EmptyDescription>
         </EmptyHeader>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button size="sm" variant="outline" onClick={onClearQuery}>
+          <Button size="pill" variant="soft" onClick={onClearQuery}>
             <SearchIcon className="size-3.5" />
             <T>Clear search</T>
           </Button>
-          <Button size="sm" variant="outline" disabled={refreshing} onClick={onRefresh}>
+          <Button size="pill" variant="soft" disabled={refreshing} onClick={onRefresh}>
             <RefreshIcon size="sm" refreshing={refreshing} />
             {refreshing ? gt`Checking...` : gt`Check again`}
           </Button>
@@ -158,12 +164,17 @@ export function PullRequestListEmptyState({
         </EmptyDescription>
       </EmptyHeader>
       <div className="flex flex-wrap justify-center gap-2">
+        {filtered ? (
+          <Button size="pill" variant="soft" onClick={onResetFilters}>
+            <T>Reset</T>
+          </Button>
+        ) : null}
         {canLoadMore ? (
-          <Button size="sm" variant="outline" disabled={loadingMore} onClick={onLoadMore}>
+          <Button size="pill" variant="soft" disabled={loadingMore} onClick={onLoadMore}>
             {loadingMore ? gt`Loading...` : gt`Load more pull requests`}
           </Button>
         ) : null}
-        <Button size="sm" variant="outline" disabled={refreshing} onClick={onRefresh}>
+        <Button size="pill" variant="soft" disabled={refreshing} onClick={onRefresh}>
           <RefreshIcon size="sm" refreshing={refreshing} />
           {refreshing ? gt`Checking...` : gt`Check again`}
         </Button>

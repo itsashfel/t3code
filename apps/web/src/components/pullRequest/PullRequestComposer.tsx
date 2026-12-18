@@ -84,7 +84,7 @@ export function PullRequestComposer({
     >
       {open ? <OpenPopupRegistration /> : null}
       <PopoverTrigger
-        render={<Button size="icon" variant="glass" />}
+        render={<Button size="sm-pill" variant="soft" />}
         aria-label={
           pendingComments.length > 0
             ? gt`${plural(
@@ -128,6 +128,13 @@ export function PullRequestComposer({
         }
       >
         <MessageSquareIcon className="size-4" />
+        <span className="hidden @2xl/pr-header:inline">
+          {reviewStarted || !canComment ? (
+            gt({ context: "noun, composer mode" })`Review`
+          ) : (
+            <T context="noun, composer mode">Comment</T>
+          )}
+        </span>
         {pendingComments.length > 0 ? (
           <span
             aria-hidden
@@ -139,7 +146,7 @@ export function PullRequestComposer({
       </PopoverTrigger>
       <PopoverPopup
         keepMounted
-        side="top"
+        side="bottom"
         align="end"
         sideOffset={8}
         width="lg"

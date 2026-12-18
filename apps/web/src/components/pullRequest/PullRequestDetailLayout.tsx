@@ -53,7 +53,7 @@ export function PullRequestDetailHeaderBody({
 }) {
   const gt = useGT();
   return (
-    <div className="col-span-2 mt-1 min-w-0 px-4 pb-4">
+    <div className="col-span-2 mt-1 min-w-0 px-4 pb-3">
       {title}
       <div className="mt-2 flex min-h-5 min-w-0 items-center gap-2 text-xs text-muted-foreground">
         <PullRequestMetaLine className="min-w-0 whitespace-nowrap">
@@ -62,7 +62,7 @@ export function PullRequestDetailHeaderBody({
         </PullRequestMetaLine>
         {checkout}
       </div>
-      <div className="mt-4 flex min-h-5 min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <div className="mt-2 flex min-h-5 min-w-0 items-center gap-2 text-xs text-muted-foreground">
         <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-foreground/80">
           {base}
           <ArrowLeftIcon
@@ -114,7 +114,7 @@ export function PullRequestDetailTabBar<Tab extends string>({
   useEffect(() => () => clearTimeout(pointerIntent.current), []);
   return (
     <nav
-      className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 border-t border-border/80 px-4 py-2"
+      className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 border-t border-border/50 px-4 py-2"
       aria-label={gt`Pull request tabs`}
       inert={inert}
     >

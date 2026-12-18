@@ -109,8 +109,8 @@ function PullRequestRowImpl({
       className={cn(
         STACKED_ROW_CLASS,
         selected
-          ? "bg-accent forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-accent/60",
+          ? "bg-foreground/8 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-foreground/5",
       )}
     >
       <button
@@ -195,7 +195,10 @@ function PullRequestRowImpl({
                   <SearchIcon aria-hidden className="size-3 shrink-0" />
                 </SharedTooltipTrigger>
               ) : null}
-              <PullRequestRowAuthor actor={entry.author} className="max-w-40 shrink-0" />
+              <PullRequestRowAuthor
+                actor={entry.author}
+                className="max-w-[min(45%,7rem)] shrink-0"
+              />
               {entry.labels.length > 0 ? <PullRequestRowLabels labels={entry.labels} /> : null}
             </>
           }
@@ -234,7 +237,7 @@ function PullRequestRowImpl({
                   }
                 />
               ) : null}
-              <span className="inline-flex min-w-20 justify-end">
+              <span className="inline-flex min-w-16 justify-end">
                 <PullRequestChangeBreakdownStat
                   environmentId={entry.environmentId}
                   reference={{

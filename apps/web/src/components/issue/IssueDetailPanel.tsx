@@ -680,11 +680,7 @@ export function IssueDetailPanel({
             );
           }
         }}
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto",
-          // Room for the floating composer, so the last comment can scroll clear of it.
-          detail.capabilities.comment && "pb-32",
-        )}
+        className="min-h-0 flex-1 overflow-y-auto pb-3"
         data-pull-request-summary-scroll
       >
         <div className="px-4 pt-2.5 pb-1">
@@ -779,9 +775,9 @@ export function IssueDetailPanel({
               </Button>
             </form>
           ) : (
-            <PullRequestDetailTitleRow className="group mt-1 gap-1">
+            <PullRequestDetailTitleRow className="group mt-1 items-start gap-1">
               <h2
-                className="min-w-0 flex-1 text-base font-semibold leading-snug"
+                className="min-w-0 flex-1 wrap-anywhere text-base font-semibold leading-snug"
                 dir={textDirection(detail.title)}
               >
                 {detail.title}

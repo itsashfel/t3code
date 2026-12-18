@@ -12,6 +12,8 @@ import type {
   SourceControlProviderKind,
 } from "@t3tools/contracts";
 import {
+  BookOpenCheckIcon,
+  ListChecksIcon,
   CircleCheckIcon,
   CircleDashedIcon,
   CircleSlashIcon,
@@ -19,7 +21,6 @@ import {
   EyeOffIcon,
   FolderGit2Icon,
   LayersIcon,
-  ListFilterIcon,
   ListTreeIcon,
   SearchIcon,
   TagIcon,
@@ -33,7 +34,7 @@ import { useDebouncedValue } from "~/state/queries";
 import { type EnvironmentQueryTarget, usePullRequestFilterOptions } from "~/state/pullRequests";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Button } from "../ui/button";
+import { ReviewFiltersTrigger } from "../ReviewListToolbar";
 
 import {
   Menu,
@@ -49,7 +50,6 @@ import {
   MenuSub,
   MenuSubPopup,
   MenuSubTrigger,
-  MenuTrigger,
 } from "../ui/menu";
 import { Toggle } from "../ui/toggle";
 import {
@@ -125,7 +125,7 @@ export function PullRequestSearchInput({
     if (onSubmit(next) === true) setDraft("");
   };
   return (
-    <InputGroup className="min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-8">
+    <InputGroup variant="search" className="min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-8">
       <InputGroupAddon>
         {busy ? <Spinner aria-hidden /> : <SearchIcon aria-hidden />}
       </InputGroupAddon>
@@ -155,7 +155,8 @@ export function PullRequestSearchInput({
           setDraft("");
           onChange("");
         }}
-        placeholder={placeholder}
+        placeholder={label}
+        title={placeholder === label ? undefined : placeholder}
         aria-label={label}
       />
     </InputGroup>
@@ -176,7 +177,7 @@ const DRAFT_OPTIONS = [
   {
     value: UNFILTERED_VALUE,
     label: msg({ context: "pull request filter" })`All`,
-    Icon: LayersIcon,
+    Icon: PullRequestGlyph.draft,
   },
   { value: "only", label: msg("Drafts only"), Icon: PullRequestGlyph.draft },
   { value: "hide", label: msg("Hide drafts"), Icon: EyeOffIcon },
@@ -186,7 +187,7 @@ const REVIEW_OPTIONS = [
   {
     value: UNFILTERED_VALUE,
     label: msg({ context: "pull request filter" })`All`,
-    Icon: LayersIcon,
+    Icon: BookOpenCheckIcon,
   },
   {
     value: "approved",
@@ -202,7 +203,7 @@ const CHECKS_OPTIONS = [
   {
     value: UNFILTERED_VALUE,
     label: msg({ context: "pull request filter" })`All`,
-    Icon: LayersIcon,
+    Icon: ListChecksIcon,
   },
   { value: "passing", label: msg({ context: "checks filter" })`Passing`, Icon: CircleCheckIcon },
   { value: "failing", label: msg({ context: "checks filter" })`Failing`, Icon: CircleXIcon },
@@ -654,17 +655,7 @@ export function PullRequestFiltersMenu({
   ];
   return (
     <Menu onOpenChange={onOpenChange}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
-        <span>
-          <T>Filters</T>
-        </span>
-        {filterCount > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
-            {filterCount}
-          </span>
-        ) : null}
-      </MenuTrigger>
+      <ReviewFiltersTrigger count={filterCount} />
       <MenuPopup align="end" side="bottom">
         <PullRequestFilterRadioSubmenu
           label={gt({ context: "pull request filter" })`State`}
@@ -768,7 +759,8 @@ export function ListLayoutToggle({
     <SharedTooltipTrigger
       render={
         <Toggle
-          variant="outline"
+          variant="soft"
+          size="icon-pill"
           aria-label={groupedLabel}
           pressed={grouped}
           onPressedChange={onChange}

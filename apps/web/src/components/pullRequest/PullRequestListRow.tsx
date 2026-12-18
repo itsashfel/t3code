@@ -17,15 +17,15 @@ import {
 } from "./pullRequestPresentation";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
-/** A stacked row's own box; the intrinsic size matches three lines so skipped rows keep their height. */
+/** Reserve the single-title-line height until the row is measured. */
 export const STACKED_ROW_CLASS =
-  "flex items-center rounded-lg [content-visibility:auto] [contain-intrinsic-block-size:80px]";
+  "flex items-center rounded-lg [content-visibility:auto] [contain-intrinsic-block-size:auto_64px]";
 
 export const PULL_REQUEST_ROW_CLASS =
   "group/pr-row flex w-full items-center gap-2 rounded-md py-1 pr-1 text-left";
 
 export const PULL_REQUEST_PAGE_ROW_CLASS =
-  "min-w-0 flex-1 cursor-pointer px-3 py-2.5 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+  "min-w-0 flex-1 cursor-pointer px-3 py-3 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 export const PULL_REQUEST_ROW_NUMBER_CLASS = "shrink-0 text-xs tabular-nums text-muted-foreground";
 
@@ -118,10 +118,6 @@ export function PullRequestRowLines({
   );
 }
 
-/**
- * The list pages' row, shaped like a thread in the sidebar: where it lives on top, the title in
- * the middle, who and what underneath. `dimmed` is a parent shown only to hold its children.
- */
 export function StackedRowLines({
   glyph,
   heading,
@@ -140,32 +136,36 @@ export function StackedRowLines({
   dimmed?: boolean;
 }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className="flex h-4 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-        {glyph}
-        <span className="flex min-w-0 items-center gap-1 truncate">{heading}</span>
-        {updatedAt ? (
-          <span className="ml-auto shrink-0 whitespace-nowrap pl-2 tabular-nums">
-            <RelativeTime timestamp={updatedAt} />
+    <span className="flex min-w-0 flex-1 items-start gap-2.5">
+      <span className="flex h-5 w-4 shrink-0 items-center justify-center">{glyph}</span>
+      <span className="@container/entry flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex min-w-0 items-start gap-3">
+          <span
+            className={cn(
+              "line-clamp-2 min-w-0 wrap-anywhere text-sm leading-5",
+              dimmed ? "text-muted-foreground" : "font-medium text-foreground",
+            )}
+          >
+            {title}
           </span>
-        ) : null}
-      </span>
-      <span
-        className={cn(
-          "min-w-0 truncate text-sm leading-5",
-          dimmed ? "text-muted-foreground" : "font-medium text-foreground",
-        )}
-      >
-        {title}
-      </span>
-      {meta || trailing ? (
-        <span className="flex h-4 min-w-0 items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
-          {meta}
-          {trailing ? (
-            <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">{trailing}</span>
+          {updatedAt ? (
+            <span className="ml-auto shrink-0 whitespace-nowrap text-xs leading-5 text-muted-foreground tabular-nums">
+              <RelativeTime timestamp={updatedAt} />
+            </span>
           ) : null}
         </span>
-      ) : null}
+        <span className="flex min-w-0 items-center gap-x-2 gap-y-1 text-xs leading-4 text-muted-foreground @max-[24rem]/entry:flex-wrap">
+          <span className="flex min-w-0 max-w-[42%] shrink-0 overflow-hidden items-center gap-1 @max-[24rem]/entry:w-full @max-[24rem]/entry:max-w-full">
+            {heading}
+          </span>
+          <span className="flex h-4 min-w-0 flex-1 items-center gap-1.5 overflow-hidden @max-[24rem]/entry:basis-0">
+            {meta}
+          </span>
+          {trailing ? (
+            <span className="ml-auto flex shrink-0 items-center gap-1.5">{trailing}</span>
+          ) : null}
+        </span>
+      </span>
     </span>
   );
 }

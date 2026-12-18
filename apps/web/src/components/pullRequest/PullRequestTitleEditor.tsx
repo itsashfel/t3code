@@ -12,7 +12,6 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { toastManager } from "../ui/toast";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { PullRequestDetailTitleRow } from "./PullRequestDetailLayout";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { readableFailure } from "./pullRequestDetail.logic";
@@ -75,18 +74,13 @@ export function PullRequestTitleEditor({
 
   if (titleDraft === null) {
     return (
-      <PullRequestDetailTitleRow className="group gap-1">
-        <SharedTooltipTrigger
-          render={
-            <h1
-              className="min-w-0 flex-1 truncate text-base font-semibold leading-snug"
-              dir={textDirection(detail.title)}
-            >
-              {detail.title}
-            </h1>
-          }
-          label={detail.title}
-        />
+      <PullRequestDetailTitleRow className="group items-start gap-1">
+        <h1
+          className="min-w-0 flex-1 wrap-anywhere text-base font-semibold leading-snug"
+          dir={textDirection(detail.title)}
+        >
+          {detail.title}
+        </h1>
         {canEditPullRequestChangeRequest(detail) ? (
           <PullRequestEditButton
             ref={editButtonRef}

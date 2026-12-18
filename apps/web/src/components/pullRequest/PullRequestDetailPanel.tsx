@@ -1847,6 +1847,24 @@ export function PullRequestDetailPanel({
                 resolveConflicts={resolveConflictsControl}
               />
               {checkoutControl}
+              <PullRequestComposer
+                key={JSON.stringify([
+                  environmentId,
+                  reference.projectId,
+                  reference.host,
+                  reference.repository,
+                  reference.number,
+                ])}
+                environmentId={environmentId}
+                reference={reference}
+                detail={detail}
+                shownHeadSha={shownHeadSha}
+                actionPending={actionPending}
+                onCommentAction={performCommentAction}
+                onCommented={refreshDetail}
+                onReviewSubmitted={refreshDetail}
+                openReviewRequest={openReviewRequest}
+              />
               <PullRequestActionsMenu
                 environmentId={environmentId}
                 reference={reference}
@@ -2079,7 +2097,8 @@ export function PullRequestDetailPanel({
                       }}
                       copyLabel={gt`Copy checkout command`}
                       copiedLabel={gt`Checkout command copied`}
-                      className="ml-auto tabular-nums"
+                      text="icon"
+                      className="ml-auto shrink-0 rounded-full p-1"
                       tooltipSide="bottom"
                       onError={reportCheckoutCommandError}
                     />
@@ -2472,29 +2491,6 @@ export function PullRequestDetailPanel({
           </PullRequestMarkdownContext>
         ) : null}
       </div>
-
-      {detail ? (
-        <div className="absolute right-4 bottom-3 z-20">
-          <PullRequestComposer
-            key={JSON.stringify([
-              environmentId,
-              reference.projectId,
-              reference.host,
-              reference.repository,
-              reference.number,
-            ])}
-            environmentId={environmentId}
-            reference={reference}
-            detail={detail}
-            shownHeadSha={shownHeadSha}
-            actionPending={actionPending}
-            onCommentAction={performCommentAction}
-            onCommented={refreshDetail}
-            onReviewSubmitted={refreshDetail}
-            openReviewRequest={openReviewRequest}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }
