@@ -152,7 +152,7 @@ function UsageAccessRow({
     <>
       <div
         className={cn(
-          "col-span-3 grid h-8 grid-cols-subgrid items-center px-2.5 font-medium",
+          "col-span-3 grid h-8 grid-cols-subgrid items-center px-2.5",
           THREAD_DETAILS_PANEL_TEXT_CLASS,
         )}
       >
@@ -411,7 +411,7 @@ export function UsageRow({
     "aria-label": gt`${{ label }}: ${{ value: ariaValue }}`,
     "aria-describedby": description.length > 0 ? descriptionId : undefined,
     className: cn(
-      "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-md px-2.5 font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+      "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-md px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
       THREAD_DETAILS_PANEL_TEXT_CLASS,
       opensUsage ? "cursor-pointer hover:bg-interaction-hover" : "cursor-default",
     ),
@@ -461,7 +461,7 @@ export function UsageRow({
         <span
           className={cn(
             // Text-only rows span the bar column so they never widen the shared value column.
-            "text-end text-xs whitespace-nowrap tabular-nums",
+            "text-end text-xs font-medium whitespace-nowrap tabular-nums",
             fill === null && "col-span-2",
             tone === "error"
               ? "text-usage-critical-foreground"

@@ -1529,7 +1529,7 @@ function InboxRowItem({
       )}
       <span
         className={cn(
-          "col-start-2 row-start-1 min-w-0 truncate font-medium",
+          "col-start-2 row-start-1 min-w-0 truncate",
           answered !== null && "line-through",
         )}
       >

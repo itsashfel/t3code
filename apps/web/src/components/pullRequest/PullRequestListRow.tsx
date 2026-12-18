@@ -143,7 +143,7 @@ export function StackedRowLines({
           <span
             className={cn(
               "line-clamp-2 min-w-0 wrap-anywhere text-sm leading-5",
-              dimmed ? "text-muted-foreground" : "font-medium text-foreground",
+              dimmed ? "text-muted-foreground" : "text-foreground",
             )}
           >
             {title}

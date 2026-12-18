@@ -207,8 +207,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --text-4xs--line-height: 1;
   --text-5xs: 0.4375rem;
   --text-5xs--line-height: 1;
-  /* Long-form text, a touch heavier than normal. Registered in lib/utils.ts too. */
-  --font-weight-prose: 430;
   /* Motion. drawer is the decelerating curve for surfaces that slide or pop in
      (composer context, pills). */
   --inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
@@ -2206,10 +2204,6 @@ body {
   padding-inline-start: 0.375rem;
 }
 
-.chat-markdown ol > li::marker {
-  font-weight: 600;
-}
-
 .chat-markdown ul > li::marker {
   font-size: 0.875em;
 }
@@ -2485,12 +2479,11 @@ body {
 }
 
 .chat-markdown strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .chat-markdown pre {
   max-width: 100%;
-  font-weight: 400;
   overflow-x: auto;
   border: 1px solid var(--contrast-border);
   border-radius: 0.5rem;

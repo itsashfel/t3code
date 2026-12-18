@@ -2388,7 +2388,7 @@ function ChatMarkdown({
       ref={bindMarkdownRef}
       className={cn(
         "chat-markdown w-full min-w-0 [overflow-wrap:anywhere] [word-break:break-word]",
-        !inline && "text-sm leading-relaxed font-prose text-foreground",
+        !inline && "text-sm leading-relaxed text-foreground",
         className,
       )}
       data-streaming={
