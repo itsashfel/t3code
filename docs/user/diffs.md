@@ -8,7 +8,7 @@ Open the Diff pane in the right panel (web and desktop) and choose a source from
 
 - **Turn changes**: Files edited, committed, or conflict-resolved by a specific turn (excludes unrelated files brought in by `git pull`/`merge`/`rebase`).
 - **Uncommitted**: Current working-tree changes.
-- **Changes**: Full branch comparison against your base branch.
+- **Branch** compares your current branch with the selected base branch.
 - **Commits**: Inspect up to the newest 100 local commits individually.
 
 In [multi-repo projects](./multi-repo-projects.md), use the repository picker beside the source picker to filter by repository.

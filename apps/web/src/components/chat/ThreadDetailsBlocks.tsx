@@ -11,7 +11,6 @@ import {
 import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { useGT, useMessages } from "gt-react";
-import { GripVerticalIcon } from "lucide-react";
 import { memo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePortalContainer } from "../ui/portal-container";
@@ -199,7 +198,6 @@ export function ThreadDetailsBlocks(props: {
                 "flex w-fit items-center border-border/65 bg-popover shadow-md",
               )}
             >
-              <GripVerticalIcon className="size-3 text-muted-foreground" aria-hidden />
               {m(dragged.label)}
             </div>
           ) : null}
@@ -258,16 +256,13 @@ const BlockGrip = memo(function BlockGrip(props: {
         {...listeners}
         aria-label={gt`Move ${{ name: m(props.block.label) }}`}
         className={cn(
-          "z-10 flex h-8 w-2.5 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground/70 opacity-0 outline-none hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring group-hover/block:opacity-100 active:cursor-grabbing pointer-coarse:hidden",
+          "z-10 h-8 w-2.5 cursor-grab touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing pointer-coarse:hidden",
           // A section's grip centers on its first row, which is 24px tall in compact sections.
           props.inset === "section"
             ? "start-0 top-2 group-has-[[data-thread-details-compact-rows]]/block:h-6"
             : "-start-2 top-0",
-          isDragging && "opacity-100",
         )}
-      >
-        <GripVerticalIcon className="size-3" aria-hidden />
-      </button>
+      />
     </>
   );
 });

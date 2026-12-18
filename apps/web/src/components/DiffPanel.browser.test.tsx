@@ -67,14 +67,19 @@ vi.mock("~/state/review", () => ({
     diffFileContents: {},
   },
 }));
-vi.mock("~/state/vcs", () => ({
-  vcsEnvironment: {
-    status: ({ input }: { input: { cwd: string } }) =>
-      state.statusByCwd.get(input.cwd) ?? state.status,
-    listRefs: ({ input }: { input: { refKind: "local" | "remote" } }) =>
-      input.refKind === "local" ? state.localRefs : state.remoteRefs,
-  },
-}));
+vi.mock("~/state/vcs", async (importOriginal) => {
+  const vcs = await importOriginal<typeof import("~/state/vcs")>();
+  return {
+    ...vcs,
+    vcsEnvironment: {
+      ...vcs.vcsEnvironment,
+      status: ({ input }: { input: { cwd: string } }) =>
+        state.statusByCwd.get(input.cwd) ?? state.status,
+      listRefs: ({ input }: { input: { refKind: "local" | "remote" } }) =>
+        input.refKind === "local" ? state.localRefs : state.remoteRefs,
+    },
+  };
+});
 vi.mock("~/state/entities", () => ({
   useQuietThreadShell: () => state.thread,
   useProject: () => state.project,

@@ -252,11 +252,11 @@ function FolderContentsMenu(props: FileBreadcrumbsProps & { readonly crumb: File
           <button
             type="button"
             aria-label={gt`Browse ${{ folder: props.crumb.label }}`}
-            className="relative mx-0.5 flex h-5 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground/85 outline-none pointer-coarse:after:absolute pointer-coarse:after:-inset-3 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
+            className="relative flex h-5 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground/85 outline-none pointer-coarse:after:absolute pointer-coarse:after:-inset-3 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
           />
         }
       >
-        <ChevronRightIcon className="size-3.5" />
+        <span aria-hidden="true">/</span>
       </MenuTrigger>
       {open ? (
         <BreadcrumbMenuContent
@@ -311,7 +311,10 @@ export function FileBreadcrumbs(props: FileBreadcrumbsProps) {
   const gt = useGT();
 
   return (
-    <nav aria-label={gt`File path`} className="flex h-full">
+    <nav
+      aria-label={gt`File path`}
+      className="flex h-8.5 items-center rounded-full bg-foreground/10 px-2.5"
+    >
       <ol className="flex items-center">
         {breadcrumbs.map((crumb, index) => {
           const current = index === currentIndex;
@@ -341,10 +344,9 @@ export function FileBreadcrumbs(props: FileBreadcrumbsProps) {
                 />
               )}
               {index === breadcrumbs.length - 1 ? null : hostPath ? (
-                <ChevronRightIcon
-                  aria-hidden
-                  className="mx-1 size-3.5 shrink-0 text-muted-foreground/85"
-                />
+                <span aria-hidden="true" className="w-3 text-center text-muted-foreground/85">
+                  /
+                </span>
               ) : (
                 <FolderContentsMenu {...props} crumb={crumb} />
               )}

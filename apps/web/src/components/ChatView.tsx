@@ -207,6 +207,7 @@ import { type LegendListRef } from "@legendapp/list/react";
 import { useWorkspaceRevision } from "../hooks/useWorkspaceRevision";
 import { DEFAULT_INTERACTION_MODE, type ChatMessage } from "../types";
 import { buildThreadRouteParams } from "../threadRoutes";
+import { dispatchCommandPalette } from "../commandPaletteStore";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { useTheme } from "../hooks/useTheme";
 import { copyActiveReference } from "../lib/copyThreadReference";
@@ -4022,9 +4023,10 @@ export default function ChatView(props: ChatViewProps) {
             data-chat-header
             className={cn(
               "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
+              inlineRightPanelOwnsTitleBar && "border-b border-border/40",
               isElectron
                 ? cn(
-                    "drag-region flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center px-3 sm:px-5",
+                    "drag-region flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center px-3 sm:px-4",
                     reserveTitleBarControlInset &&
                       !inlineRightPanelOwnsTitleBar &&
                       "wco:pr-(--workspace-native-controls-inset)",
@@ -4603,7 +4605,7 @@ export default function ChatView(props: ChatViewProps) {
                     <div
                       aria-hidden
                       className={cn(
-                        "h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]",
+                        "h-[calc(env(safe-area-inset-bottom)+1rem)]",
                         // Reaches up behind the composer's rounded corners, so no transcript shows below it.
                         !isDraftHeroState &&
                           "relative before:absolute before:inset-x-0 before:-top-4 before:bottom-0 before:-z-1 before:bg-background",
@@ -4791,6 +4793,11 @@ export default function ChatView(props: ChatViewProps) {
           onAddTerminal={addTerminalSurfaceStable}
           onAddDiff={addDiffSurfaceStable}
           onAddFiles={addFilesSurfaceStable}
+          onSearchFiles={
+            poppedOut || !activeProject || shouldUsePlanSidebarSheet
+              ? undefined
+              : () => dispatchCommandPalette({ _tag: "ToggleMode", mode: "files" })
+          }
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddDevice={addDeviceSurfaceStable}

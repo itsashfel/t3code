@@ -1,8 +1,7 @@
 import type { CodeViewScrollTarget } from "@pierre/diffs";
 import { useEffect, useLayoutEffect, useState } from "react";
 
-// StyledDiffCodeView's diffHeaderHeight.
-const STICKY_HEADER_HEIGHT = 32;
+import { DIFF_HEADER_HEIGHT } from "./codeViewMetrics";
 
 interface Viewer {
   getHeight(): number;
@@ -38,7 +37,7 @@ const positionByScopeKey = new Map<string, SavedPosition>();
 function topLine(viewer: Viewer): TopLine | null {
   const container = viewer.getContainerElement();
   if (!container) return null;
-  const y = container.getBoundingClientRect().top + STICKY_HEADER_HEIGHT + 1;
+  const y = container.getBoundingClientRect().top + DIFF_HEADER_HEIGHT + 1;
   for (const { id, element } of viewer.getRenderedItems()) {
     const bounds = element?.getBoundingClientRect();
     if (!bounds || bounds.top > y || bounds.bottom <= y) continue;

@@ -6,12 +6,13 @@ import type {
   GitStatus,
 } from "@pierre/trees";
 
-import { resolveFileDiffPath } from "~/lib/diffRendering";
+import { getDiffLineStat, resolveFileDiffPath, type DiffLineStat } from "~/lib/diffRendering";
 import { basenameOfPath, resolvePierreIconForEntry, T3_PIERRE_ICONS } from "~/pierre-icons";
 
 export interface DiffFileTreeEntry {
   readonly path: string;
   readonly status: GitStatus;
+  readonly stat?: DiffLineStat;
 }
 
 function toGitStatus(file: FileDiffMetadata): GitStatus {
@@ -30,15 +31,30 @@ function toGitStatus(file: FileDiffMetadata): GitStatus {
 
 export function diffFileTreeEntries(
   files: ReadonlyArray<FileDiffMetadata>,
+  stats?: ReadonlyMap<string, DiffLineStat>,
 ): ReadonlyArray<DiffFileTreeEntry> {
-  const statusByPath = new Map<string, GitStatus>();
+  const entries = new Map<string, DiffFileTreeEntry>();
   for (const file of files) {
     const path = resolveFileDiffPath(file);
+    const previous = entries.get(path);
     const status = toGitStatus(file);
-    const previous = statusByPath.get(path);
-    statusByPath.set(path, previous === undefined || previous === status ? status : "modified");
+    // Lazy snapshots carry whole-file totals before their hunks are available.
+    const total = stats?.get(path);
+    const lines = total ?? getDiffLineStat([file]);
+    const stat =
+      total || !previous?.stat
+        ? lines
+        : {
+            additions: previous.stat.additions + lines.additions,
+            deletions: previous.stat.deletions + lines.deletions,
+          };
+    entries.set(path, {
+      path,
+      status: previous && previous.status !== status ? "modified" : status,
+      stat,
+    });
   }
-  return [...statusByPath].map(([path, status]) => ({ path, status }));
+  return [...entries.values()];
 }
 
 // Pierre cannot store a file and a directory at the same path. Give only those

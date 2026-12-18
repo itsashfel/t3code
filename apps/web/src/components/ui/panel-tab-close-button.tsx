@@ -1,3 +1,4 @@
+import { cn } from "~/lib/utils";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
@@ -8,6 +9,7 @@ interface PanelTabCloseButtonProps {
   label: string;
   onClick: () => void;
   tooltip?: string;
+  visible?: boolean;
 }
 
 export function PanelTabCloseButton({
@@ -15,13 +17,17 @@ export function PanelTabCloseButton({
   label,
   onClick,
   tooltip,
+  visible,
 }: PanelTabCloseButtonProps) {
   const button =
     children === undefined ? (
       <button
         type="button"
         // Floats over the end of the title, which fades out beneath it while the tab is hovered.
-        className="absolute inset-y-0 right-1 my-auto hidden size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:flex group-hover/tab:flex"
+        className={cn(
+          "absolute inset-y-0 right-1 my-auto size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:flex group-hover/tab:flex",
+          visible ? "flex" : "hidden",
+        )}
         aria-label={label}
         onClick={onClick}
       >

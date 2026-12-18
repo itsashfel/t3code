@@ -123,6 +123,7 @@ export function ThreadDetailsCard({
     <div
       className={cn(
         "dropdown-glass isolate contain-paint grid max-h-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl",
+        "light:[--dropdown-glass-surface:color-mix(in_srgb,var(--popover)_94%,var(--foreground))] dark:[--dropdown-glass-surface:color-mix(in_srgb,var(--background)_65%,var(--popover))]",
         mode === "popover" &&
           "max-h-[min(calc(100dvh-6.5rem),calc(var(--available-height,100dvh)-1rem))]",
       )}

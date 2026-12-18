@@ -100,11 +100,11 @@ test(
     const saved = (await scroll())!.top;
     if (saved < 6_000) throw new Error(`The end of the long comparison was not reached: ${saved}`);
 
-    await screen.getByRole("button", "Diff scope: Changes").tap();
+    await screen.getByRole("button", "Diff scope: Branch").tap();
     await screen.getByRole("menuitemradio", "Uncommitted", { exact: true }).tap();
     await screen.getByRole("button", "Expand 00-start.txt").waitFor();
     await screen.getByRole("button", "Diff scope: Uncommitted").tap();
-    await screen.getByRole("menuitemradio", "Changes", { exact: true }).tap();
+    await screen.getByRole("menuitemradio", "Branch", { exact: true }).tap();
     await browser.locator("html[data-changes-patch-held]").waitFor({ state: "attached" });
     await screen.getByRole("button", "Collapse 00-start.txt").waitFor();
     const loading = await scroll();

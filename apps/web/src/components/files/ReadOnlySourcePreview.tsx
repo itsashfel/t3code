@@ -8,7 +8,12 @@ import { useRenderedAppearance } from "~/hooks/useTheme";
 import { useDiffThemeName } from "~/lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "~/lib/syntaxHighlighting";
 
-import { FILE_LINK_REVEAL_UNSAFE_CSS, isScopedSelectAllEvent } from "./fileSurfaceChrome";
+import {
+  FILE_LINK_REVEAL_UNSAFE_CSS,
+  FILE_PREVIEW_LINE_HEIGHT,
+  FILE_PREVIEW_TEXT_STYLE,
+  isScopedSelectAllEvent,
+} from "./fileSurfaceChrome";
 import {
   type FileSelectionPlacement,
   FileSelectionToolbar,
@@ -207,6 +212,8 @@ export default function ReadOnlySourcePreview(props: {
           // Mounts after the diff worker pool is ready, which can be after this component commits.
           containerRef={setScrollContainer}
           className="file-preview-virtualizer min-h-0 flex-1 overflow-auto"
+          style={FILE_PREVIEW_TEXT_STYLE}
+          lineHeight={FILE_PREVIEW_LINE_HEIGHT}
           items={items}
           unsafeCSSExtra={READ_ONLY_SOURCE_UNSAFE_CSS}
           options={{

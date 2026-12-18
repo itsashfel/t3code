@@ -25,7 +25,7 @@ export function ThreadDetailsSection({
     >
       <div
         className={cn(
-          "flex min-h-7 min-w-0 items-center justify-between gap-2 px-2.5",
+          "flex min-h-7 min-w-0 items-center justify-between gap-2 ps-3 pe-1.5",
           !showHeading && "hidden",
         )}
       >
@@ -37,7 +37,7 @@ export function ThreadDetailsSection({
         </h3>
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
-      <div className="rounded-xl bg-black/[0.025] p-0.5 dark:bg-white/[0.035]">{children}</div>
+      <div className="rounded-xl bg-popover p-0.5 dark:bg-foreground/6">{children}</div>
     </section>
   );
 }

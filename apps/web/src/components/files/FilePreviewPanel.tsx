@@ -70,7 +70,6 @@ import {
   useRef,
   useState,
   type ComponentProps,
-  type CSSProperties,
   type RefObject,
 } from "react";
 
@@ -136,6 +135,8 @@ import { clearFileEditorNativeSelection, installFileEditorDismissal } from "./fi
 import {
   FILE_LINK_REVEAL_ATTRIBUTE,
   FILE_LINK_REVEAL_UNSAFE_CSS,
+  FILE_PREVIEW_LINE_HEIGHT,
+  FILE_PREVIEW_TEXT_STYLE,
   FILE_SURFACE_SUBHEADER_CLASS,
   FileSurfaceAction,
   FileSurfaceFailure,
@@ -674,16 +675,10 @@ function updateFileLinkReveal(fileContainer: HTMLElement, line: number | null): 
 const REVEAL_MAX_ATTEMPTS = 30;
 /** Hold the reveal target against late focus/restoration scroll resets. */
 const REVEAL_GUARD_FRAMES = 20;
-// The virtualizer estimates rows from metrics, so its line height must match the CSS one.
-const FILE_PREVIEW_LINE_HEIGHT = 22;
 const FILE_PREVIEW_METRICS = {
   ...DEFAULT_VIRTUAL_FILE_METRICS,
   lineHeight: FILE_PREVIEW_LINE_HEIGHT,
 };
-const FILE_PREVIEW_TEXT_STYLE = {
-  "--diffs-line-height": `${FILE_PREVIEW_LINE_HEIGHT}px`,
-  letterSpacing: "0.02em",
-} as CSSProperties;
 const REVEAL_GUARD_TOLERANCE_PX = 2;
 
 interface FileRevealState {
@@ -1920,7 +1915,7 @@ function FilePreviewPanelContent({
             className="min-w-0 flex-1"
             data-file-breadcrumbs
           >
-            <div className="flex h-full w-max min-w-full items-center text-sm">
+            <div className="flex h-full w-max items-center text-panel">
               <FileBreadcrumbs
                 cwd={cwd}
                 environmentId={environmentId}

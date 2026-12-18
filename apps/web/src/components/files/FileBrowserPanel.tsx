@@ -14,10 +14,10 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
-import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
+import { FileSearchField } from "./FileSearchField";
 import { toastManager } from "~/components/ui/toast";
 import { useComposerHandleContext } from "~/composerHandleContext";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
@@ -92,50 +92,6 @@ function RefreshFilesButton(props: { isPending: boolean; onRefresh: () => void }
     >
       <RefreshIcon refreshing={props.isPending} />
     </SharedTooltipTrigger>
-  );
-}
-
-function FileSearchField({
-  ref,
-  ...props
-}: {
-  ariaLabel: string;
-  name: string;
-  onClose: () => void;
-  onValueChange: (value: string) => void;
-  ref: Ref<HTMLInputElement>;
-  value: string;
-}) {
-  const gt = useGT();
-  return (
-    <InputGroup variant="ghost" className="h-7 min-w-0 flex-1">
-      {/* Native search inputs clear on Escape even during IME composition. */}
-      <InputGroupInput
-        ref={ref}
-        type="text"
-        role="searchbox"
-        name={props.name}
-        size="sm"
-        value={props.value}
-        aria-label={props.ariaLabel}
-        placeholder={gt`Search files`}
-        data-workspace-focus-default
-        spellCheck={false}
-        onChange={(event) => props.onValueChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.nativeEvent.isComposing || event.keyCode === 229)
-            return;
-          if (props.value || event.repeat) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (props.value) props.onClose();
-            return;
-          }
-          props.onClose();
-          event.currentTarget.blur();
-        }}
-      />
-    </InputGroup>
   );
 }
 
@@ -674,7 +630,7 @@ export default function FileBrowserPanel({
       }}
     >
       <div
-        className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border bg-background px-2"
+        className="flex h-12 shrink-0 items-center gap-1 bg-background px-2"
         data-surface-subheader
       >
         <RefreshFilesButton isPending={isPending} onRefresh={handleRefresh} />

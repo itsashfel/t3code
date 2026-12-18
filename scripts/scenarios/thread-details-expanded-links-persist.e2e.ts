@@ -96,9 +96,14 @@ test(
     const issueList = browser.locator(
       "[data-thread-details-card] [data-thread-details-issue-list]",
     );
+    const secondPullRequest = detailsCard.getByRole(
+      "button",
+      "Pull request #102, open: Second pull request",
+      { exact: true },
+    );
     const showMoreButtons = detailsCard.getByRole("button", "Show 1 more", { exact: true });
 
-    await detailsCard.getByText("#102: Second pull request", { exact: true }).waitFor();
+    await secondPullRequest.waitFor();
     await detailsCard.getByText("First linked issue", { exact: true }).waitFor();
     await showMoreButtons.nth(1).waitFor();
 
@@ -113,7 +118,7 @@ test(
     await sidebar.getByRole("button", /^Other thread/).tap();
     await screen.getByText("Other thread prompt", { exact: true }).waitFor();
     await sidebar.getByRole("button", /^Stacked pull requests/).tap();
-    await detailsCard.getByText("#102: Second pull request", { exact: true }).waitFor();
+    await secondPullRequest.waitFor();
     await detailsCard.getByText("First linked issue", { exact: true }).waitFor();
 
     await app.screenshot("returned-to-thread");
@@ -122,7 +127,7 @@ test(
 
     // Reload the app and check that persistence survives a full page reload.
     await t3.open(stackedThread);
-    await detailsCard.getByText("#102: Second pull request", { exact: true }).waitFor();
+    await secondPullRequest.waitFor();
     await detailsCard.getByText("First linked issue", { exact: true }).waitFor();
 
     await app.screenshot("after-reload");
@@ -152,7 +157,7 @@ test(
     await sidebar.getByRole("button", /^Other thread/).tap();
     await screen.getByText("Other thread prompt", { exact: true }).waitFor();
     await sidebar.getByRole("button", /^Stacked pull requests/).tap();
-    await detailsCard.getByText("#102: Second pull request", { exact: true }).waitFor();
+    await secondPullRequest.waitFor();
     expect(
       await prList.isVisible(),
       "Collapsed pull request list stays collapsed after switching threads and returning",

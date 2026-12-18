@@ -157,6 +157,7 @@ export interface GitActionsBranchFollower {
 }
 
 interface GitActionsViewProps {
+  toolbar?: boolean;
   compact?: boolean;
   showActions?: boolean;
   showChanges?: boolean;
@@ -1007,9 +1008,10 @@ function CheckoutGitActionsControl({
   branchFollower,
   quietUntilWork = false,
   changesBaseRef = null,
+  toolbar = false,
   compact = false,
   showActions = true,
-  showChanges = true,
+  showChanges = !toolbar,
   onOpenChanges,
   workspaceMutationId = null,
 }: GitActionsControlProps) {
@@ -1609,11 +1611,69 @@ function CheckoutGitActionsControl({
     </>
   );
 
-  if (!gitCwd) return null;
+  if (!gitCwd || (toolbar && !isRepo)) return null;
+
+  const actionMenu = (
+    <Menu
+      onOpenChange={(open) => {
+        if (open) requestVcsStatusRefresh(refreshVcsStatus, activeEnvironmentId, gitCwd);
+      }}
+    >
+      {toolbar ? (
+        <MenuTrigger
+          render={<Button variant="soft" size="pill" />}
+          disabled={isGitActionRunning || (!gitActionMenuItems.length && !hasGitMenuContent)}
+          aria-busy={isGitActionRunning}
+        >
+          <T>Git</T>
+          {isGitActionRunning ? (
+            <Spinner size="sm" aria-hidden />
+          ) : (
+            <ChevronDownIcon aria-hidden className="size-3 opacity-70" />
+          )}
+        </MenuTrigger>
+      ) : (
+        <SharedTooltipTrigger
+          render={
+            <MenuTrigger
+              render={
+                <ThreadDetailsControl
+                  aria-label={gt`Git action options`}
+                  data-toolbar-control=""
+                  size="sm"
+                  variant="ghost"
+                  part="secondary"
+                  panel
+                />
+              }
+              disabled={isGitActionRunning || !hasGitMenuContent}
+            />
+          }
+          label={
+            <>
+              <T>Git action options</T>
+            </>
+          }
+        >
+          <ChevronDownIcon aria-hidden="true" className={THREAD_DETAILS_PANEL_CHEVRON_CLASS} />
+        </SharedTooltipTrigger>
+      )}
+      <MenuPopup
+        align="end"
+        {...(toolbar
+          ? { className: "w-56" }
+          : { anchor: panelAnchorRef, className: "w-(--anchor-width)" })}
+      >
+        {gitItems}
+      </MenuPopup>
+    </Menu>
+  );
 
   return (
     <>
-      {!showActions ? null : !isRepo ? (
+      {!showActions ? null : toolbar ? (
+        actionMenu
+      ) : !isRepo ? (
         <ThreadDetailsControl
           size="xs"
           variant="ghost"
@@ -1721,44 +1781,7 @@ function CheckoutGitActionsControl({
           {!gitActionProgress ? (
             <>
               <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
-              <Menu
-                onOpenChange={(open) => {
-                  if (open) {
-                    requestVcsStatusRefresh(refreshVcsStatus, activeEnvironmentId, gitCwd);
-                  }
-                }}
-              >
-                <SharedTooltipTrigger
-                  render={
-                    <MenuTrigger
-                      render={
-                        <ThreadDetailsControl
-                          aria-label={gt`Git action options`}
-                          data-toolbar-control=""
-                          size="sm"
-                          variant="ghost"
-                          part="secondary"
-                          panel
-                        />
-                      }
-                      disabled={isGitActionRunning || !hasGitMenuContent}
-                    />
-                  }
-                  label={
-                    <>
-                      <T>Git action options</T>
-                    </>
-                  }
-                >
-                  <ChevronDownIcon
-                    aria-hidden="true"
-                    className={THREAD_DETAILS_PANEL_CHEVRON_CLASS}
-                  />
-                </SharedTooltipTrigger>
-                <MenuPopup align="end" anchor={panelAnchorRef} className="w-(--anchor-width)">
-                  {gitItems}
-                </MenuPopup>
-              </Menu>
+              {actionMenu}
             </>
           ) : null}
         </div>

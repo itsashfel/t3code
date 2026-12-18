@@ -1,9 +1,11 @@
 import type { GitStatusEntry } from "@pierre/trees";
-import { FileTree, useFileTree } from "@pierre/trees/react";
+import { FileTree, useFileTree, useFileTreeSearch } from "@pierre/trees/react";
 import { T, useGT } from "gt-react";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { ChevronRightIcon, ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
+import { formatCompactDiffCount } from "../chat/DiffStatLabel";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useTheme } from "~/hooks/useTheme";
 import { cn } from "~/lib/utils";
@@ -18,6 +20,7 @@ import {
   setAllDirectoriesExpanded,
   subscribeOncePerTask,
 } from "../files/fileTreeExpansion";
+import { FileSearchField } from "../files/FileSearchField";
 import { Button } from "../ui/button";
 import {
   buildDiffFileTreeUpdates,
@@ -60,6 +63,8 @@ export function DiffFileTree({
 }: DiffFileTreeProps) {
   const gt = useGT();
   const { resolvedTheme } = useTheme();
+  const [query, setQuery] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
   const paths = entries.map((entry) => entry.path);
   const presented = diffFileTreeModel(paths);
   const modelPaths = presented.paths;
@@ -95,24 +100,50 @@ export function DiffFileTree({
     }
   });
 
+  const decimal = new Intl.NumberFormat(useFormattingLocale(), { maximumFractionDigits: 1 });
+  const stats = new Map(entries.map((entry) => [presented.modelPath(entry.path), entry.stat]));
+  const decorate = useStableCallback((path: string) => {
+    const stat = stats.get(path);
+    if (!stat || !(stat.additions || stat.deletions)) return null;
+    const added = "+" + formatCompactDiffCount(stat.additions, decimal);
+    const removed = "-" + formatCompactDiffCount(stat.deletions, decimal);
+    const parts = [];
+    if (stat.additions) parts.push({ text: added, color: "var(--diff-addition-foreground)" });
+    if (stat.deletions) parts.push({ text: removed, color: "var(--diff-deletion-foreground)" });
+    return { text: parts.map((part) => part.text).join(" "), parts };
+  });
   const { model } = useFileTree({
     density: "compact",
-    // Matches the 14px tree font shared with the files tree; the virtualizer reads this, not CSS.
+    // Pierre positions virtual rows from this height, independently of the CSS.
     itemHeight: 28,
-    flattenEmptyDirectories: true,
+    flattenEmptyDirectories: false,
     initialExpansion: "open",
     icons,
     onSelectionChange: handleSelectionChange,
     paths: [],
     search: false,
+    onSearchChange: (value) => {
+      if (value === null && !syncingSelectionRef.current) setQuery("");
+    },
+    fileTreeSearchMode: "hide-non-matches",
+    renderRowDecoration: ({ item }) => decorate(item.path),
     sort: ordering.sort,
     unsafeCSS: DIFF_FILE_TREE_UNSAFE_CSS,
   });
+  const search = useFileTreeSearch(model);
+  const noMatches = search.value.trim() !== "" && search.matchingPaths.length === 0;
+  const filter = (value: string) => {
+    setQuery(value);
+    setCollapsed(false);
+    if (value.trim()) search.setValue(value);
+    else search.close();
+  };
   // The folders shown under expansionKey that already have their saved state applied.
   const appliedDirectories = useRef<{ key: string; paths: ReadonlySet<string> } | null>(null);
   const rememberCollapsedDirectories = useStableCallback(() => {
     const applied = appliedDirectories.current;
-    if (expansionKey === undefined || applied?.key !== expansionKey) return;
+    if (expansionKey === undefined || applied?.key !== expansionKey || model.getSearchValue())
+      return;
     // Folders not loaded right now keep their saved state.
     const collapsed = new Set(collapsedDirectoriesByExpansionKey.get(expansionKey));
     for (const path of applied.paths) {
@@ -142,7 +173,10 @@ export function DiffFileTree({
   useEffect(() => {
     ordering.update(positions);
     const mounted = mountedPresentationRef.current;
-    if (mounted?.paths === modelPaths) return;
+    if (mounted?.paths === modelPaths) {
+      model.setGitStatus(gitStatus);
+      return;
+    }
     mountedPresentationRef.current = presented;
     if (mounted === null) {
       model.resetPaths(modelPaths);
@@ -164,7 +198,9 @@ export function DiffFileTree({
         return directory !== null && "isExpanded" in directory && !directory.isExpanded();
       });
       syncingSelectionRef.current = true;
+      const activeSearch = model.getSearchValue();
       model.resetPaths(modelPaths);
+      if (activeSearch) model.setSearch(activeSearch);
       for (const path of model.getSelectedPaths()) model.getItem(path)?.deselect();
       for (const path of selectedPaths) model.getItem(path)?.select();
       queueMicrotask(() => {
@@ -233,14 +269,15 @@ export function DiffFileTree({
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col bg-background", className)}>
-      <div
-        className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border bg-background px-2 text-xs text-muted-foreground"
-        data-surface-subheader
-      >
-        <span className="px-1 font-medium text-foreground">
-          <T>Files</T>
-        </span>
-        <span className="ml-auto tabular-nums">{entries.length}</span>
+      <div className="flex h-11 shrink-0 items-center gap-1 px-2" data-surface-subheader>
+        <FileSearchField
+          name="diff-file-filter"
+          ariaLabel={gt`Filter files…`}
+          placeholder={gt`Filter files…`}
+          value={query}
+          onValueChange={filter}
+          onClose={() => filter("")}
+        />
         {headerAccessory}
         {directoryPaths.length > 0 ? (
           <SharedTooltipTrigger
@@ -267,6 +304,28 @@ export function DiffFileTree({
           </SharedTooltipTrigger>
         ) : null}
       </div>
+      <button
+        type="button"
+        className="mx-1 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs font-medium hover:bg-foreground/5"
+        aria-expanded={!collapsed}
+        onClick={() => setCollapsed(!collapsed)}
+      >
+        <ChevronRightIcon
+          aria-hidden
+          className={cn("size-3 text-muted-foreground", !collapsed && "rotate-90")}
+        />
+        <T>Changed files</T>
+        <span className="ms-auto tabular-nums text-muted-foreground">
+          {query.trim()
+            ? search.matchingPaths.filter((path) => stats.has(path)).length
+            : entries.length}
+        </span>
+      </button>
+      {!collapsed && noMatches ? (
+        <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
+          <T>No matching files.</T>
+        </div>
+      ) : null}
       <FileTree
         model={model}
         aria-label={ariaLabel}
@@ -292,7 +351,7 @@ export function DiffFileTree({
             );
           if (clickedSelectedRow) onSelectFile(presented.selectionPath(path));
         }}
-        className="min-h-0 flex-1 overflow-hidden"
+        className={cn("min-h-0 flex-1 overflow-hidden", (collapsed || noMatches) && "hidden")}
         style={pierreTreeStyle(resolvedTheme)}
         onPointerOver={titleClippedPierreTreeRow}
       />

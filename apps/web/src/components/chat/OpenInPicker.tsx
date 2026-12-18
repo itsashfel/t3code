@@ -262,9 +262,8 @@ export const OpenInPicker = memo(function OpenInPicker({
       aria-label={primaryControlLabel}
       // Tooltip replaces the button data-slot, so toolbar theming needs a separate hook.
       data-toolbar-control=""
-      // A file surface toolbar sizes its icon buttons sm; the header's are xs.
-      size={isPanel || compact ? "sm" : "xs"}
-      variant={isPanel ? "ghost" : "outline"}
+      size={isPanel ? "sm" : compact ? "pill-start" : "xs"}
+      variant={isPanel ? "ghost" : compact ? "soft" : "outline"}
       part="primary"
       panel={isPanel}
       disabled={
@@ -282,10 +281,14 @@ export const OpenInPicker = memo(function OpenInPicker({
       {isPanel ? (
         // The panel keeps one icon family; editor brand icons stay in the menu and header.
         <AppWindowIcon aria-hidden="true" className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+      ) : compact && primaryOption?.value === "zed" ? (
+        <span className="inline-grid size-3.5 place-items-center rounded-sm bg-foreground text-background/80 dark:bg-background dark:text-foreground/80">
+          <primaryOption.Icon aria-hidden="true" className="size-2.5" />
+        </span>
       ) : primaryOption?.Icon ? (
         <primaryOption.Icon
           aria-hidden="true"
-          className={cn("size-3.5", getOpenInIconClass(primaryOption.kind))}
+          className={cn(compact ? "size-3" : "size-3.5", getOpenInIconClass(primaryOption.kind))}
         />
       ) : (
         <SquareArrowOutUpRightIcon aria-hidden="true" className="size-3.5" />
@@ -293,7 +296,7 @@ export const OpenInPicker = memo(function OpenInPicker({
       <span
         className={cn(
           compact
-            ? "sr-only"
+            ? "sr-only @3xl/file-header:not-sr-only @3xl/file-header:text-panel"
             : "sr-only @3xl/header-actions:not-sr-only @3xl/header-actions:ml-0.5",
           isPanel && cn("not-sr-only ml-0 min-w-0 truncate", THREAD_DETAILS_PANEL_LABEL_CLASS),
         )}
@@ -314,8 +317,8 @@ export const OpenInPicker = memo(function OpenInPicker({
       <SharedTooltipTrigger render={primaryControl} label={primaryControlLabel} />
       {isPanel ? (
         <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
-      ) : (
-        <GroupSeparator {...(!compact ? { className: "hidden @3xl/header-actions:block" } : {})} />
+      ) : compact ? null : (
+        <GroupSeparator className="hidden @3xl/header-actions:block" />
       )}
       <Menu open={menuOpen} onOpenChange={setMenuOpen}>
         <SharedTooltipTrigger
@@ -326,8 +329,8 @@ export const OpenInPicker = memo(function OpenInPicker({
                 <ThreadDetailsControl
                   aria-label={gt`Choose editor`}
                   data-toolbar-control=""
-                  size={isPanel ? "sm" : compact ? "icon-sm" : "icon-xs"}
-                  variant={isPanel ? "ghost" : "outline"}
+                  size={isPanel ? "sm" : compact ? "pill-end" : "icon-xs"}
+                  variant={isPanel ? "ghost" : compact ? "soft" : "outline"}
                   part="secondary"
                   panel={isPanel}
                 />
@@ -342,7 +345,13 @@ export const OpenInPicker = memo(function OpenInPicker({
         >
           <ChevronDownIcon
             aria-hidden="true"
-            className={isPanel ? THREAD_DETAILS_PANEL_CHEVRON_CLASS : "size-4"}
+            className={
+              isPanel
+                ? THREAD_DETAILS_PANEL_CHEVRON_CLASS
+                : compact
+                  ? "size-3.5 text-muted-foreground"
+                  : "size-4"
+            }
           />
         </SharedTooltipTrigger>
         <MenuPopup

@@ -55,7 +55,11 @@ export const MessageCopyButton = memo(function MessageCopyButton({
         </>
       }
     >
-      {isCopied ? <CheckIcon className="size-3 text-primary" /> : <Icon className="size-3" />}
+      {isCopied ? (
+        <CheckIcon className="size-3 text-primary" />
+      ) : (
+        <Icon className={size === "icon-xs" ? "size-3.5" : "size-3"} />
+      )}
     </SharedTooltipTrigger>
   );
 });

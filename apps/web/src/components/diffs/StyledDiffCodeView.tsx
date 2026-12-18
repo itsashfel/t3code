@@ -8,10 +8,12 @@ import {
 } from "@pierre/diffs/react";
 /* oxlint-enable eslint/no-restricted-imports */
 import { useGT } from "gt-react";
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 
 import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
+
+import { DIFF_HEADER_HEIGHT, DIFF_SEPARATOR_HEIGHT, CODE_LINE_HEIGHT } from "./codeViewMetrics";
 
 export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
 /* A 1fr track's automatic minimum grows with the currently mounted lines. In split
@@ -62,45 +64,42 @@ export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
   top: 0;
   z-index: 4;
   background-color: var(--code-background) !important;
-  border-bottom-color: transparent !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--code-foreground) 8%, transparent) !important;
+  box-sizing: border-box;
   align-items: center !important;
   font-family: var(--font-sans) !important;
   font-size: 13px !important;
   line-height: 1 !important;
   /* Collapsed items are never remeasured: the painted header must match diffHeaderHeight.
      Center controls in that height instead of adding padding to their intrinsic height. */
-  height: 32px !important;
-  min-height: 32px !important;
+  height: ${DIFF_HEADER_HEIGHT}px !important;
+  min-height: ${DIFF_HEADER_HEIGHT}px !important;
   padding-block: 0 !important;
   padding-inline: 8px 12px !important;
 }
 
 [data-diffs-header]:hover {
-  /* A native scrollbar gutter cannot be painted by descendants. Use an inset edge cue instead
-     of a full-width band that would look accidentally clipped at the gutter. */
   background-color: var(--code-background) !important;
   box-shadow: inset 3px 0 color-mix(in srgb, var(--code-foreground) 24%, transparent);
 }
 
-/* Hunk separators are the way to the unchanged lines between hunks. They keep the library's
-   layout, with the expand button in its own cell, but sit one step off the code surface so they
-   read as quiet controls; hover brings them forward. */
 :is([data-separator="line-info"], [data-separator="line-info-basic"]) {
   /* Exact and margin-free: the virtualizer places rows from hunkSeparatorHeight below. */
-  height: 24px !important;
-  margin-block: 0 !important;
-  --diffs-bg-separator: color-mix(in srgb, var(--code-background) 97%, var(--code-foreground));
+  height: ${DIFF_SEPARATOR_HEIGHT}px !important;
+  margin: 0 !important;
+  padding-inline: 0 !important;
+  --diffs-bg-separator: color-mix(in srgb, var(--code-background) 90%, var(--code-foreground));
 }
 
 :is([data-separator="line-info"], [data-separator="line-info-basic"]) [data-separator-content] {
-  color: color-mix(in srgb, var(--code-foreground) 50%, var(--code-background)) !important;
+  color: color-mix(in srgb, var(--code-foreground) 60%, var(--code-background)) !important;
   font-family: var(--font-sans) !important;
   font-size: 12px !important;
   text-decoration: none !important;
 }
 
 :is([data-separator="line-info"], [data-separator="line-info-basic"]) [data-expand-button] {
-  color: color-mix(in srgb, var(--code-foreground) 50%, var(--code-background)) !important;
+  color: color-mix(in srgb, var(--code-foreground) 60%, var(--code-background)) !important;
 }
 
 :is([data-separator="line-info"], [data-separator="line-info-basic"])[data-expand-index]
@@ -108,9 +107,32 @@ export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
   color: var(--code-foreground) !important;
   background-color: color-mix(
     in srgb,
-    var(--code-background) 92%,
+    var(--code-background) 85%,
     var(--code-foreground)
   ) !important;
+}
+
+[data-separator] :is([data-separator-wrapper], [data-separator-content], [data-expand-button]) {
+  border-radius: 0 !important;
+}
+[data-separator] [data-separator-wrapper] {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+
+/* Pierre paints the shared separator from the left gutter (z-index 3). Keep it
+   above the right gutter where its label crosses the split. */
+[data-overflow="wrap"] [data-additions] [data-gutter] {
+  z-index: 2;
+}
+
+[data-indicators="bars"] [data-column-number][data-line-type="change-deletion"]:not([data-selected-line])::before {
+  background: var(--diffs-deletion-base) !important;
+}
+
+[data-title] bdi > span {
+  font-weight: 400;
+  color: var(--muted-foreground);
 }
 
 [data-diffs-header] [data-header-content] {
@@ -146,6 +168,7 @@ export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
 
 [data-title] {
   cursor: pointer;
+  font-weight: 500;
   transition: color 120ms ease;
   font-family: var(--font-sans) !important;
 }
@@ -189,6 +212,7 @@ type StyledDiffCodeViewProps<LAnnotation> = (
   readonly options?: StyledDiffCodeViewOptions<LAnnotation>;
   readonly viewerRef?: Ref<CodeViewHandle<LAnnotation, undefined>>;
   readonly unsafeCSSExtra?: string;
+  readonly lineHeight?: number;
 };
 
 export function StyledDiffCodeView<LAnnotation = undefined>({
@@ -196,6 +220,8 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   viewerRef,
   className,
   unsafeCSSExtra,
+  lineHeight = CODE_LINE_HEIGHT,
+  style,
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
   const gt = useGT();
@@ -210,6 +236,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
     <DiffWorkerPoolProvider>
       <CodeView<LAnnotation>
         {...props}
+        style={{ ...style, "--diffs-line-height": `${lineHeight}px` } as CSSProperties}
         {...(viewerRef ? { ref: viewerRef } : {})}
         className={
           className
@@ -222,8 +249,9 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
             ? `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}\n${unsafeCSSExtra}`
             : `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}`,
           itemMetrics: {
-            diffHeaderHeight: 32,
-            hunkSeparatorHeight: 24,
+            lineHeight,
+            diffHeaderHeight: DIFF_HEADER_HEIGHT,
+            hunkSeparatorHeight: DIFF_SEPARATOR_HEIGHT,
             // Zero both spacing and paddingTop; Pierre's expanded-file fallback otherwise adds an 8px header
             // gap.
             spacing: 0,

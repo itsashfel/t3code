@@ -439,7 +439,7 @@ export function UsageRow({
                   "absolute inset-y-0 left-0 rounded-full",
                   "forced-colors:bg-[Highlight]",
                   tone === "error"
-                    ? "bg-error"
+                    ? "bg-usage-critical"
                     : tone === "warning"
                       ? "bg-warning"
                       : muted
@@ -464,7 +464,7 @@ export function UsageRow({
             "text-end text-xs whitespace-nowrap tabular-nums",
             fill === null && "col-span-2",
             tone === "error"
-              ? "text-error-foreground"
+              ? "text-usage-critical-foreground"
               : tone === "warning"
                 ? "text-warning-foreground"
                 : "text-foreground/80",

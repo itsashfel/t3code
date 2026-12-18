@@ -61,6 +61,7 @@ import {
   Globe2,
   MessagesSquare,
   Plus,
+  SearchIcon,
   TerminalSquare,
   Volume2Icon,
   VolumeOffIcon,
@@ -187,6 +188,7 @@ export interface RightPanelTabsProps {
   onAddTerminal: () => void;
   onAddDiff: () => void;
   onAddFiles: () => void;
+  onSearchFiles?: (() => void) | undefined;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
@@ -381,6 +383,7 @@ function RightPanelEmptyState(props: {
   onAddTerminal: () => void;
   onAddDiff: () => void;
   onAddFiles: () => void;
+  onSearchFiles?: (() => void) | undefined;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
@@ -547,12 +550,29 @@ function RightPanelEmptyState(props: {
   const isHighlighted = (action: SurfaceAction) =>
     highlightIndex !== -1 && availableActions[highlightIndex] === action;
 
-  const actionIcon = (action: SurfaceAction, iconClassName = "size-4") => {
+  const launcherTileClass =
+    "relative flex h-11 w-full min-w-0 items-center gap-2.5 rounded-xl bg-foreground/5 px-3 text-start text-panel outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @[18rem]/launcher:h-21 @[18rem]/launcher:flex-col @[18rem]/launcher:items-start @[18rem]/launcher:justify-between @[18rem]/launcher:gap-2 @[18rem]/launcher:rounded-2xl @[18rem]/launcher:p-4 group/tile";
+
+  const actionContent = (action: SurfaceAction) => {
     const Icon = action.icon;
     return (
-      <span className="relative inline-flex shrink-0">
-        <Icon className={iconClassName} />
-      </span>
+      <>
+        <Icon className="size-4 shrink-0" />
+        <span
+          className={cn(
+            "min-w-0 max-w-full flex-1 truncate @[18rem]/launcher:flex-none",
+            action.available &&
+              action.label === "Browser" &&
+              props.browserProfiles.length > 1 &&
+              "pe-7 @[18rem]/launcher:pe-0",
+          )}
+        >
+          {messages(action.label)}
+        </span>
+        <span className="opacity-0 group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100 @[18rem]/launcher:absolute @[18rem]/launcher:end-3 @[18rem]/launcher:top-3">
+          <Kbd>{action.shortcut}</Kbd>
+        </span>
+      </>
     );
   };
 
@@ -565,21 +585,24 @@ function RightPanelEmptyState(props: {
       data-surface-launcher-keys={
         props.open ? availableActions.map((action) => action.shortcut).join("") : undefined
       }
-      className={cn(
-        "scrollbar-gutter-both flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 outline-none",
-        "pb-(--workspace-topbar-height)",
-      )}
+      className="@container/launcher scrollbar-gutter-both flex min-h-0 flex-1 flex-col overflow-y-auto px-5 outline-none before:flex-1 after:flex-2"
     >
-      <div className="w-full max-w-xs py-6">
-        <h3 className="mb-3 text-center font-medium text-foreground text-sm">
+      <div className="mx-auto w-full max-w-[36rem] shrink-0 py-6">
+        {props.onSearchFiles ? (
+          <Button size="search" variant="search" className="mb-8" onClick={props.onSearchFiles}>
+            <SearchIcon className="size-4" />
+            {gt`Search files…`}
+          </Button>
+        ) : null}
+        <h3 className="mb-3 text-panel font-medium text-muted-foreground">
           <T>Open a surface</T>
         </h3>
-        <div className="flex flex-col gap-0.5">
+        <div className="grid grid-cols-1 gap-2 @[18rem]/launcher:grid-cols-2 @[28rem]/launcher:grid-cols-3">
           {actions.map((action) =>
             action.available ? (
               <div
                 key={action.label}
-                className="group relative"
+                className="group relative min-w-0"
                 onMouseEnter={() => setHighlight(availableActions.indexOf(action))}
                 onMouseLeave={() =>
                   setHighlight((current) =>
@@ -593,21 +616,13 @@ function RightPanelEmptyState(props: {
                   onFocus={"onPreload" in action ? action.onPreload : undefined}
                   onClick={action.onClick}
                   className={cn(
-                    "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
+                    launcherTileClass,
+                    "cursor-pointer transition-colors group-hover:bg-foreground/9",
                     isHighlighted(action) &&
-                      "bg-accent/60 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
+                      "bg-foreground/9 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                   )}
                 >
-                  {actionIcon(action, "size-4")}
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 truncate",
-                      action.label === "Browser" && props.browserProfiles.length > 1 && "pr-7",
-                    )}
-                  >
-                    {messages(action.label)}
-                  </span>
-                  <Kbd>{action.shortcut}</Kbd>
+                  {actionContent(action)}
                 </button>
                 {action.label === "Browser" && props.browserProfiles.length > 1 ? (
                   <Menu>
@@ -615,7 +630,7 @@ function RightPanelEmptyState(props: {
                       render={
                         <Button
                           aria-label={gt`Open browser in a profile`}
-                          className="absolute top-1/2 right-8 -translate-y-1/2"
+                          className="absolute top-1/2 end-8 -translate-y-1/2 @[18rem]/launcher:top-2.5 @[18rem]/launcher:end-9 @[18rem]/launcher:translate-y-0"
                           size="icon-xs"
                           variant="ghost-muted"
                         />
@@ -644,11 +659,9 @@ function RightPanelEmptyState(props: {
                   <div
                     tabIndex={0}
                     aria-disabled="true"
-                    className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50"
+                    className={cn(launcherTileClass, "cursor-default text-muted-foreground")}
                   >
-                    {actionIcon(action, "size-4")}
-                    <span className="min-w-0 flex-1 truncate">{messages(action.label)}</span>
-                    <Kbd>{action.shortcut}</Kbd>
+                    {actionContent(action)}
                   </div>
                 }
               />
@@ -1240,7 +1253,7 @@ function RightPanelTab(
               {/* The fade sits on the text: a mask on the button would clip its tab-wide hit area. */}
               <span
                 className={cn(
-                  "min-w-0 flex-1 truncate group-hover/tab:tab-title-close-fade",
+                  "min-w-0 flex-1 truncate text-start group-hover/tab:tab-title-close-fade",
                   isPreviewFileSurface(surface) && "italic",
                 )}
                 dir={sideChatShell === null ? undefined : textDirection(title)}
@@ -1262,7 +1275,11 @@ function RightPanelTab(
           }
         />
       )}
-      <PanelTabCloseButton label={gt`Close ${{ title }}`} onClick={() => onClose(surface)} />
+      <PanelTabCloseButton
+        label={gt`Close ${{ title }}`}
+        onClick={() => onClose(surface)}
+        visible={surface.kind === "file" && props.active}
+      />
     </>
   );
   return (
@@ -1281,10 +1298,11 @@ function RightPanelTab(
       style={{ transform: translation, transition }}
       className={cn(
         // Tab icons are drawn at 12px across the app; the tab bar shows them a step larger.
-        "cursor-pointer group/tab relative isolate flex h-7.5 max-w-48 min-w-20 shrink-0 items-center gap-1.5 rounded-lg pr-3 pl-2.5 text-sm [&_img]:size-3.5 [&_svg]:size-3.5",
+        "cursor-pointer group/tab relative isolate flex h-7.5 max-w-60 min-w-24 shrink-0 items-center gap-1.5 rounded-lg pr-5 pl-2.5 text-panel [&_img]:size-3.5 [&_svg]:size-3.5",
+        surface.kind === "file" && "grow pr-7",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
-          ? "bg-accent text-foreground"
+          ? "bg-foreground/8 text-foreground"
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
         props.selected &&
           "bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20",
@@ -1765,12 +1783,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     >
       <div
         className={cn(
-          "flex shrink-0 items-center gap-1 border-b border-border pl-2",
-          // Docked beside the chat the bar is compact. Maximized, it holds the macOS traffic
-          // lights, and with window controls overlay the native buttons, so it keeps their height.
-          props.mode === "inline" && props.maximized
-            ? "h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)]"
-            : "h-10 min-h-10 wco:h-[var(--workspace-topbar-height)] wco:min-h-[var(--workspace-topbar-height)]",
+          "flex h-(--workspace-topbar-height) shrink-0 items-center gap-1 border-b border-border/40 pl-2",
           props.mode === "inline" && !props.layoutControls ? "pr-28" : "pr-3",
           ownsDesktopTitleBar && "drag-region",
           ownsDesktopTitleBar && "wco:pr-(--workspace-native-controls-inset)",
@@ -2019,6 +2032,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddTerminal={props.onAddTerminal}
             onAddDiff={props.onAddDiff}
             onAddFiles={props.onAddFiles}
+            onSearchFiles={props.onSearchFiles}
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}

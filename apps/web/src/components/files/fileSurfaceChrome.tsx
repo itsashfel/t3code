@@ -1,6 +1,7 @@
 import {
   useEffect,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
@@ -12,12 +13,19 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { Spinner } from "~/components/ui/spinner";
 import { Button } from "~/components/ui/button";
 import { Toggle } from "~/components/ui/toggle";
+import { CODE_LINE_HEIGHT } from "../diffs/codeViewMetrics";
 import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
 import { cn, isMacPlatform } from "~/lib/utils";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
 export const FILE_SURFACE_SUBHEADER_CLASS =
-  "flex h-10 min-h-10 shrink-0 items-center gap-2 border-b border-border bg-background px-3";
+  "@container/file-header flex h-13 shrink-0 items-center gap-1 border-b border-border/50 bg-background px-2";
+
+// Both virtualizers estimate positions from the same row height that Pierre paints.
+export const FILE_PREVIEW_LINE_HEIGHT = CODE_LINE_HEIGHT;
+export const FILE_PREVIEW_TEXT_STYLE = {
+  "--diffs-line-height": `${FILE_PREVIEW_LINE_HEIGHT}px`,
+} as CSSProperties;
 
 export const FILE_LINK_REVEAL_ATTRIBUTE = "data-file-link-reveal";
 
@@ -27,7 +35,7 @@ export const FILE_LINK_REVEAL_UNSAFE_CSS = `
   /* A neutral current-line band with a bright number, instead of the selection-blue tint. */
   [data-line][data-editor-active-line] {
     --diffs-selection-emphasis-mix-target: light-dark(black, white) !important;
-    --diffs-editor-active-line-source-mix: 95% !important;
+    --diffs-editor-active-line-source-mix: 97% !important;
   }
 
   [data-column-number][data-editor-active-line] {
@@ -101,8 +109,8 @@ export function FileSurfaceAction(props: {
             aria-disabled={focusable || undefined}
             onClick={focusable ? undefined : props.onPress}
             aria-label={props.label}
-            variant="ghost"
-            size="icon-sm"
+            variant="soft"
+            size="icon-pill"
           >
             {props.children}
           </Button>
@@ -113,8 +121,8 @@ export function FileSurfaceAction(props: {
             disabled={props.disabled ?? false}
             onPressedChange={props.onPress}
             aria-label={props.label}
-            variant="ghost"
-            size="sm"
+            variant="soft"
+            size="icon-pill"
           >
             {props.children}
           </Toggle>

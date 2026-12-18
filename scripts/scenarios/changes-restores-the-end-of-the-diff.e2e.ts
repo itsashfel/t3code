@@ -34,11 +34,11 @@ test("Changes restores the end of the diff", WEB, async ({ t3, app, browser, scr
     })
     .toBe(0);
 
-  await screen.getByRole("button", "Diff scope: Changes").tap();
+  await screen.getByRole("button", "Diff scope: Branch").tap();
   await screen.getByRole("menuitemradio", "Uncommitted", { exact: true }).tap();
   await screen.getByRole("button", "Expand notes.txt").waitFor();
   await screen.getByRole("button", "Diff scope: Uncommitted").tap();
-  await screen.getByRole("menuitemradio", "Changes", { exact: true }).tap();
+  await screen.getByRole("menuitemradio", "Branch", { exact: true }).tap();
   await screen.getByRole("button", "Collapse notes.txt").waitFor();
   await expect.poll(async () => (await position())?.top ?? 0).toBeGreaterThan(500);
 

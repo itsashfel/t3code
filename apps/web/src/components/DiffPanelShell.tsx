@@ -10,11 +10,11 @@ export type DiffPanelMode = "inline" | "sheet" | "sidebar" | "embedded";
 function getDiffPanelHeaderRowClassName(mode: DiffPanelMode) {
   const shouldUseDragRegion = isElectron && mode !== "sheet" && mode !== "embedded";
   return cn(
-    "@container/diff-header flex items-center justify-between gap-2",
+    "@container/diff-header flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-1.5",
     mode === "embedded" ? "px-2" : "px-4",
     shouldUseDragRegion
-      ? "drag-region h-[var(--workspace-topbar-height)] border-b border-border wco:pr-(--workspace-native-controls-inset)"
-      : "flex h-10 min-h-10 shrink-0 items-center border-b border-border bg-background",
+      ? "drag-region min-h-[var(--workspace-topbar-height)] border-b border-border wco:pr-(--workspace-native-controls-inset)"
+      : "min-h-12 border-b border-border/60 bg-background",
   );
 }
 
@@ -52,7 +52,7 @@ export function DiffFileHeaderSkeleton({
   titleWidth: "short" | "medium" | "long";
 }) {
   return (
-    <div className="flex h-8 items-center gap-2 px-2 pr-3">
+    <div className="flex h-9.5 items-center gap-2 px-2 pr-3">
       <div className="flex size-5 shrink-0 items-center justify-center">
         <Skeleton className="size-2.5" />
       </div>
@@ -98,7 +98,7 @@ export function DiffPanelLoadingState(props: { label: string }) {
       aria-label={props.label}
     >
       <DiffFileHeaderSkeleton titleWidth="medium" />
-      <div className="flex h-6 items-center gap-2 px-2 pr-3">
+      <div className="flex h-8 items-center gap-2 px-2 pr-3">
         <div className="h-px flex-1 bg-border/40" />
         <Skeleton shape="pill" className="h-2.5 w-24" />
         <div className="h-px flex-1 bg-border/40" />

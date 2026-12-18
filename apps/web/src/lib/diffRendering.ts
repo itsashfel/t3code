@@ -19,8 +19,6 @@ import {
 } from "../themePalette";
 import { READABLE_DARK_THEME_NAME, READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
 
-// Light mode uses a darker pierre-light so syntax stays readable on every code surface; dark mode
-// recolors pierre-dark to a calmer One Dark-style palette.
 export const DIFF_THEME_NAMES = {
   light: READABLE_LIGHT_THEME_NAME,
   dark: READABLE_DARK_THEME_NAME,
@@ -581,27 +579,27 @@ export const DIFF_SURFACE_THEME_UNSAFE_CSS = `
 
   --diffs-bg-addition-override: light-dark(
     color-mix(in srgb, var(--code-background) calc(50% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition)),
-    #3fb950
+    var(--diffs-addition-color-override, #50ad5b)
   );
   --diffs-bg-addition-number-override: light-dark(
     color-mix(in srgb, var(--code-background) calc(35% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition)),
-    #3fb950
+    var(--diffs-addition-color-override, #50ad5b)
   );
   --diffs-bg-addition-hover-override: color-mix(in srgb, var(--code-background) 85%, var(--diff-addition));
   /* Pierre resolves emphasis on the host, before the diff's overrides can inherit. */
   /* Light emphasis stays above t3-light's readable syntax luminance floor. */
   --diffs-bg-addition-emphasis: light-dark(
     rgb(from var(--diffs-addition-base) r g b / 15%),
-    #35623a
+    color-mix(in srgb, var(--code-background) 62%, var(--diffs-addition-base))
   );
 
   --diffs-bg-deletion-override: light-dark(
     color-mix(in srgb, var(--code-background) calc(50% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion)),
-    #f85149
+    var(--diffs-deletion-color-override, #ee493c)
   );
   --diffs-bg-deletion-number-override: light-dark(
     color-mix(in srgb, var(--code-background) calc(35% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion)),
-    #f85149
+    var(--diffs-deletion-color-override, #ee493c)
   );
   --diffs-bg-deletion-hover-override: color-mix(
     in srgb,
@@ -610,17 +608,14 @@ export const DIFF_SURFACE_THEME_UNSAFE_CSS = `
   );
   --diffs-bg-deletion-emphasis: light-dark(
     rgb(from var(--diffs-deletion-base) r g b / 15%),
-    #7a2d36
+    color-mix(in srgb, var(--code-background) 62%, var(--diffs-deletion-base))
   );
 
-  /* Dark rows mix a pure red or green into the canvas (see the --mix-dark rule below), so changed
-     code sits on a clear tint and keeps its full syntax brightness; line numbers stay neutral. */
   --diffs-fg-number-override: light-dark(var(--muted-foreground), #9c9c9c);
-  --diffs-fg-number-addition-override: light-dark(var(--diff-addition-foreground), #9fae9f);
-  --diffs-fg-number-deletion-override: light-dark(var(--diff-deletion-foreground), #b49f9f);
-  /* Softer change rails, so the tinted rows lead rather than the gutter bars. */
-  --diffs-addition-base: light-dark(var(--diff-addition), #60ab57) !important;
-  --diffs-deletion-base: light-dark(var(--diff-deletion), #d96b6b) !important;
+  --diffs-fg-number-addition-override: var(--diffs-addition-base);
+  --diffs-fg-number-deletion-override: var(--diffs-deletion-base);
+  --diffs-addition-base: var(--diffs-addition-color-override, light-dark(var(--diff-addition-foreground), #34c76f)) !important;
+  --diffs-deletion-base: var(--diffs-deletion-color-override, light-dark(var(--diff-deletion-foreground), #ff453a)) !important;
 
   background-color: var(--diffs-bg) !important;
   color: var(--code-foreground) !important;

@@ -94,7 +94,7 @@ function DiskTooltip({
     <>
       {diskPressure === "severe" ? (
         <>
-          <span className="text-error-foreground">
+          <span className="text-usage-critical-foreground">
             {warningFree !== null
               ? gt`Almost out of disk space · ${{ free: warningFree }} free`
               : gt`Almost out of disk space`}
