@@ -1587,7 +1587,7 @@ export default function DiffPanel({
         {isGitSelection && gitRepositories.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="sm" variant="ghost-muted" />}
+              render={<Button size="pill" variant="ghost-muted" />}
               className="min-w-14 max-w-48 shrink"
               aria-label={gt`Repository: ${{ name: gitRepository?.name ?? threadFolderName }}`}
             >
@@ -1620,7 +1620,7 @@ export default function DiffPanel({
         {repositorySections.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="sm" variant="ghost-muted" />}
+              render={<Button size="pill" variant="ghost-muted" />}
               className="min-w-14 max-w-48 shrink"
               aria-label={gt`Repository: ${{ name: selectedSection?.name ?? gt`All repositories` }}`}
             >
@@ -1655,7 +1655,7 @@ export default function DiffPanel({
         )}
         {canSelectBranchBase && (
           <div
-            className="flex h-8.5 min-w-0 max-w-full items-center overflow-hidden rounded-full bg-foreground/10 text-sm text-foreground"
+            className="flex h-8.5 min-w-0 max-w-full items-center overflow-hidden rounded-full bg-foreground/10 text-panel text-foreground"
             aria-label={gt`Comparing ${{ head: comparisonHeadRef }} against ${{ base: comparisonBaseRef }}`}
           >
             <Tooltip>
@@ -1663,7 +1663,7 @@ export default function DiffPanel({
                 render={
                   // Too narrow for both refs, keep the target readable and drop the head, which
                   // is the thread's own branch.
-                  <span className="flex min-w-0 items-center gap-3 overflow-hidden ps-3 @max-[17rem]/diff-refs:hidden" />
+                  <span className="flex min-w-0 items-center gap-2.5 overflow-hidden ps-2.5 @max-[17rem]/diff-refs:hidden" />
                 }
               >
                 <span className="min-w-0 max-w-72 truncate">{comparisonHeadRef}</span>
@@ -1677,7 +1677,7 @@ export default function DiffPanel({
               render={
                 <span
                   aria-hidden
-                  className="hidden ps-3 text-xs text-muted-foreground @min-[14rem]/diff-refs:@max-[17rem]/diff-refs:inline"
+                  className="hidden ps-2.5 text-muted-foreground @min-[14rem]/diff-refs:@max-[17rem]/diff-refs:inline"
                 />
               }
               label={`${comparisonHeadRef} → ${comparisonBaseRef}`}
@@ -1804,7 +1804,7 @@ export default function DiffPanel({
         )}
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-1 [-webkit-app-region:no-drag]">
-        <div className="flex items-center gap-0.5 rounded-full bg-foreground/10 p-0.5">
+        <div className="flex h-8.5 items-center gap-0.5 rounded-full bg-foreground/10 px-0.5">
           {canRefreshGitDiff && (
             <SharedTooltipTrigger
               render={

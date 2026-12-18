@@ -41,7 +41,7 @@ const buttonVariants = cva(
         search: "h-12 w-full justify-start rounded-full px-4 font-normal sm:text-panel",
         "pill-start": "h-8.5 gap-2 rounded-full ps-3 pe-1.5 font-normal",
         "pill-end": "h-8.5 w-6 rounded-full pe-2",
-        pill: "h-8.5 gap-1.5 rounded-full px-3 font-normal",
+        pill: "h-8.5 gap-1.5 rounded-full px-2.5 font-normal text-panel sm:text-panel",
         "sm-pill": "h-8 gap-1.5 rounded-full px-2.5 sm:h-7",
         "sm-multiline":
           "min-h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal sm:min-h-7",
