@@ -185,7 +185,7 @@ export function ComposerSpeechControls(
       {props.state.phase !== "post-processing" ? null : (
         <Button
           type="button"
-          size={props.size === "compact" ? "xs-pill" : "sm-pill"}
+          size={props.size === "compact" ? "inline" : "sm"}
           variant="ghost"
           onPointerDown={keepFocus}
           onClick={props.onSkipPostProcessing}
@@ -217,7 +217,7 @@ function ComposerSpeechDownload(props: {
         render={
           <Button
             type="button"
-            size="icon-sm-pill"
+            size="icon-sm"
             variant="ghost"
             aria-label={gt`Cancel download`}
             onPointerDown={keepFocus}
@@ -275,7 +275,7 @@ export function ComposerDictationLevel(props: {
 export function ComposerDictationLevelPill(props: { ownerKey: string; live: boolean }) {
   return (
     // The capsule is translucent; this backs it so the conversation under it does not show through.
-    <div className="rounded-full bg-popover shadow-lg">
+    <div className="rounded-lg bg-popover shadow-lg">
       <VoiceInputPill>
         <span className="flex items-center px-3">
           <ComposerDictationLevel size="pill" ownerKey={props.ownerKey} live={props.live} />
@@ -348,7 +348,7 @@ export function ComposerSpeechNotice(props: {
         </div>
         <Button
           type="button"
-          size="sm-pill"
+          size="sm"
           variant="ghost"
           onPointerDown={keepFocus}
           onClick={props.onSkipPostProcessing}
@@ -360,7 +360,7 @@ export function ComposerSpeechNotice(props: {
     ) : null;
   // The capsules are translucent; this backs them so text under the notice does not show through.
   return content ? (
-    <div className="absolute end-0 bottom-full z-20 mb-2 w-max max-w-[min(22rem,100%)] rounded-full bg-popover shadow-lg">
+    <div className="absolute end-0 bottom-full z-20 mb-2 w-max max-w-[min(22rem,100%)] rounded-lg bg-popover shadow-lg">
       {content}
     </div>
   ) : null;

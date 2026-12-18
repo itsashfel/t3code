@@ -124,8 +124,8 @@ export function PullRequestCheckoutMenu({
             disabled={handoff !== null || checkoutRoot === null}
             render={
               <Button
-                size="xs"
-                variant="outline"
+                size="toolbar-item"
+                variant="soft"
                 aria-label={handoff?.startsWith("checkout") ? gt`Checking out...` : gt`Check out`}
               >
                 <GitBranchIcon aria-hidden className="size-3.5" />
@@ -199,13 +199,13 @@ export function PullRequestResolveConflictsButton({
       render={
         <span className="inline-flex shrink-0">
           <Button
-            size="xs"
-            variant="destructive-outline"
+            size="toolbar-item"
+            variant="soft"
             disabled={handoff !== null || unavailable}
             onClick={onResolve}
             aria-label={handoff === "conflicts" ? gt`Preparing...` : gt`Resolve conflicts`}
           >
-            <PullRequestGlyph.conflicting aria-hidden className="size-3.5" />
+            <PullRequestGlyph.conflicting aria-hidden className="size-3.5 text-error-foreground" />
             <span className="@max-[30rem]/pr-header:hidden">
               {handoff === "conflicts" ? gt`Preparing...` : gt`Resolve conflicts`}
             </span>
@@ -232,13 +232,13 @@ export function PullRequestFixChecksButton({
       render={
         <span className="inline-flex shrink-0">
           <Button
-            size="xs"
-            variant="destructive-outline"
+            size="toolbar-item"
+            variant="soft"
             disabled={handoff !== null}
             onClick={onFix}
             aria-label={label}
           >
-            <CircleXIcon aria-hidden className="size-3.5" />
+            <CircleXIcon aria-hidden className="size-3.5 text-error-foreground" />
             <span className="@max-[30rem]/pr-header:hidden">{label}</span>
           </Button>
         </span>
@@ -299,7 +299,7 @@ export function PullRequestPrimaryAction({
           render={
             <span className="inline-flex shrink-0">
               <Button
-                size="xs"
+                size="toolbar-item"
                 variant="default"
                 disabled={actionPending}
                 onClick={() => void perform("ready")}
@@ -323,7 +323,7 @@ export function PullRequestPrimaryAction({
           render={
             <span className="inline-flex shrink-0">
               <Button
-                size="xs"
+                size="toolbar-item"
                 variant="default"
                 disabled={actionPending}
                 aria-disabled={mergeBlockedReason !== null || undefined}
@@ -388,7 +388,7 @@ export function PullRequestPrimaryAction({
           render={
             <span className="inline-flex shrink-0">
               <Button
-                size="xs"
+                size="toolbar-item"
                 variant="default"
                 disabled={actionPending}
                 aria-disabled={mergeBlockedReason !== null || undefined}
@@ -465,7 +465,7 @@ export function PullRequestApproveWorkflowsButton({
       render={
         <span className="ml-auto inline-flex shrink-0">
           <Button
-            size="xs"
+            size="toolbar-item"
             variant="warning-outline"
             disabled={actionPending}
             {...inlineConfirm.props("approve-workflows", () => void perform("approve-workflows"))}
@@ -556,7 +556,7 @@ export function PullRequestApproveAction({
   const submitReview = useAtomCommand(pullRequestEnvironment.submitReview, {
     reportFailure: false,
   });
-  const variant = emphasized ? "default" : "outline";
+  const variant = emphasized ? "default" : "soft";
 
   // A started draft is finished in the composer so one-click approve never leaves it behind.
   if (pendingComments.length > 0 || summaryStarted) {
@@ -564,7 +564,7 @@ export function PullRequestApproveAction({
       <SharedTooltipTrigger
         render={
           <span className="inline-flex shrink-0">
-            <Button size="xs" variant={variant} onClick={onFinishReview}>
+            <Button size="toolbar-item" variant={variant} onClick={onFinishReview}>
               <MessageSquareIcon aria-hidden className="size-3.5" />
               <span className="@max-[30rem]/pr-header:sr-only">
                 <T>Finish review</T>
@@ -646,7 +646,7 @@ export function PullRequestApproveAction({
       render={
         <span className="inline-flex shrink-0">
           <Button
-            size="xs"
+            size="toolbar-item"
             variant={variant}
             disabled={pending}
             {...inlineConfirm.props("approve-review", () => void approve())}

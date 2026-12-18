@@ -107,7 +107,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    * Compact UI geometry. Keep these values semantic so sidebar, palette,
    * tooltip, and toolbar controls cannot quietly drift apart.
    */
-  --control-radius: 0.5rem;
+  --control-radius: var(--radius);
   --sidebar-content-inset: 0.5rem;
   --sidebar-control-gap: 0.5rem;
   --sidebar-icon-color: color-mix(
@@ -271,6 +271,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-diff-addition-foreground: var(--diff-addition-foreground);
   --color-diff-deletion-foreground: var(--diff-deletion-foreground);
   --color-info-foreground: var(--info-foreground);
+  --color-interaction-hover: var(--interaction-hover);
+  --color-interaction-selected: var(--interaction-selected);
   --color-toolbar-selected: color-mix(in srgb, var(--info) 12%, var(--background));
   --color-toolbar-selected-icon: light-dark(
     var(--info-foreground),
@@ -325,7 +327,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
-  --radius-composer: 1.375rem;
   --radius-3xl: calc(var(--radius) + 12px);
   @keyframes skeleton {
     /* The single loading-bar breath used by every skeleton: one opacity pulse
@@ -1763,14 +1764,14 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
     color-mix(in oklab, var(--ring) var(--appearance-contrast-base), var(--background)),
     var(--appearance-contrast-target) var(--appearance-contrast-border-boost)
   );
-  --contrast-command-selected: color-mix(
+  --interaction-hover: color-mix(
     in srgb,
     color-mix(in srgb, var(--contrast-foreground) 6%, transparent),
     var(--foreground) var(--appearance-contrast-border-boost)
   );
-  --contrast-command-highlight: color-mix(
+  --interaction-selected: color-mix(
     in srgb,
-    color-mix(in srgb, var(--contrast-foreground) 9%, transparent),
+    color-mix(in srgb, var(--contrast-foreground) 10%, transparent),
     var(--foreground) var(--appearance-contrast-border-boost)
   );
   --contrast-border: color-mix(

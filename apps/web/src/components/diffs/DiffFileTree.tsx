@@ -306,7 +306,7 @@ export function DiffFileTree({
       </div>
       <button
         type="button"
-        className="mx-1 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs font-medium hover:bg-foreground/5"
+        className="mx-1 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs font-medium hover:bg-interaction-hover"
         aria-expanded={!collapsed}
         onClick={() => setCollapsed(!collapsed)}
       >

@@ -781,7 +781,7 @@ export default function PdfViewer(props: {
                   nextMatch();
                 }}
               />
-              <InputGroupAddon align="inline-end" inset="pill">
+              <InputGroupAddon align="inline-end" inset="compact">
                 {query && !findError ? (
                   <span role="status" className="pr-1 text-xs tabular-nums text-muted-foreground">
                     {finding

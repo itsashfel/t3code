@@ -411,9 +411,9 @@ export function UsageRow({
     "aria-label": gt`${{ label }}: ${{ value: ariaValue }}`,
     "aria-describedby": description.length > 0 ? descriptionId : undefined,
     className: cn(
-      "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-lg px-2.5 font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+      "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-md px-2.5 font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
       THREAD_DETAILS_PANEL_TEXT_CLASS,
-      opensUsage ? "cursor-pointer" : "cursor-default",
+      opensUsage ? "cursor-pointer hover:bg-interaction-hover" : "cursor-default",
     ),
   };
   return (

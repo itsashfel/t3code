@@ -539,7 +539,7 @@ export function RenderedMarkdownFind(props: {
                 if (!cannotStep) step(event.shiftKey ? -1 : 1);
               }}
             />
-            <InputGroupAddon align="inline-end" inset="pill">
+            <InputGroupAddon align="inline-end" inset="compact">
               {query ? (
                 <span
                   role="status"

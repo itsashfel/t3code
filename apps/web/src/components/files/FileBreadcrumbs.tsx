@@ -252,7 +252,7 @@ function FolderContentsMenu(props: FileBreadcrumbsProps & { readonly crumb: File
           <button
             type="button"
             aria-label={gt`Browse ${{ folder: props.crumb.label }}`}
-            className="relative flex h-5 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground/85 outline-none pointer-coarse:after:absolute pointer-coarse:after:-inset-3 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
+            className="relative flex h-5 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground/85 outline-none pointer-coarse:after:absolute pointer-coarse:after:-inset-3 hover:bg-interaction-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
           />
         }
       >
@@ -290,7 +290,7 @@ function FolderBreadcrumb(props: {
           type="button"
           onClick={() => props.onNavigate(props.crumb.path)}
           className={cn(
-            "relative block max-w-40 cursor-pointer rounded-sm px-0.5 text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "relative block max-w-40 cursor-pointer rounded-sm px-0.5 text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 hover:bg-interaction-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             props.descendant ? "text-muted-foreground/85" : "text-muted-foreground",
           )}
         />
@@ -313,7 +313,7 @@ export function FileBreadcrumbs(props: FileBreadcrumbsProps) {
   return (
     <nav
       aria-label={gt`File path`}
-      className="flex h-8.5 items-center rounded-full bg-foreground/10 px-2.5"
+      className="flex h-8.5 items-center rounded-lg bg-foreground/10 px-2.5"
     >
       <ol className="flex items-center">
         {breadcrumbs.map((crumb, index) => {

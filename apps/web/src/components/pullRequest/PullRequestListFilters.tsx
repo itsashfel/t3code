@@ -759,8 +759,8 @@ export function ListLayoutToggle({
     <SharedTooltipTrigger
       render={
         <Toggle
-          variant="soft"
-          size="icon-pill"
+          variant="toolbar"
+          size="icon-sm"
           aria-label={groupedLabel}
           pressed={grouped}
           onPressedChange={onChange}

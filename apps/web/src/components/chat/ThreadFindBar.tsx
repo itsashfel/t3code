@@ -105,7 +105,7 @@ export function ThreadFindBar(props: ThreadFindBarProps) {
           onChange={(event) => props.onQueryChange(event.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <InputGroupAddon align="inline-end" inset="pill">
+        <InputGroupAddon align="inline-end" inset="compact">
           <span aria-live="polite" className="sr-only">
             {announcement.text}
           </span>

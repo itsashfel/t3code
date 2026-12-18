@@ -76,7 +76,7 @@ export function FindBar({
           autoComplete="off"
           onChange={(event) => onQueryChange(event.target.value)}
         />
-        <InputGroupAddon align="inline-end" inset="pill">
+        <InputGroupAddon align="inline-end" inset="compact">
           <span
             aria-live="polite"
             className={cn(

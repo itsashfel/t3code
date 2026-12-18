@@ -44,6 +44,19 @@ function Group({
   );
 }
 
+export function ToolbarGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      role="group"
+      className={cn(
+        "flex h-8.5 w-fit items-center gap-0.5 rounded-lg bg-foreground/10 px-0.5 *:pointer-coarse:after:min-w-auto",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function GroupSeparator({
   className,
   orientation = "vertical",

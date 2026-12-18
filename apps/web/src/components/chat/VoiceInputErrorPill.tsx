@@ -56,7 +56,7 @@ export function VoiceInputErrorPill(props: {
         render={
           <Button
             type="button"
-            size={compact ? "icon-xs-pill" : "icon-sm-pill"}
+            size={compact ? "icon-inline" : "icon-sm"}
             variant="ghost"
             aria-label={gt`Dismiss voice input error`}
             onPointerDown={(event) => event.preventDefault()}
@@ -89,7 +89,7 @@ export function VoiceInputErrorPill(props: {
       {props.errorAction ? (
         <Button
           type="button"
-          size={compact ? "xs-pill" : "sm-pill"}
+          size={compact ? "inline" : "sm"}
           variant="outline"
           aria-label={action.label}
           disabled={props.disabled}

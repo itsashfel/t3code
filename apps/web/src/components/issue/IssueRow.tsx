@@ -55,8 +55,8 @@ function IssueRowImpl({
         // The browser anchors scrolling on the selected row; a write that moves it to the top
         // would drag the list there with it.
         selected
-          ? "bg-foreground/8 [overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-foreground/5",
+          ? "bg-interaction-selected [overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-interaction-hover",
       )}
     >
       <button
@@ -71,7 +71,7 @@ function IssueRowImpl({
         onBlur={(event) => {
           if (!event.currentTarget.matches(":hover")) onIntent?.(null);
         }}
-        className={cn("flex items-center rounded-lg text-left", PULL_REQUEST_PAGE_ROW_CLASS)}
+        className={cn("flex items-center rounded-md text-left", PULL_REQUEST_PAGE_ROW_CLASS)}
       >
         <StackedRowLines
           glyph={<IssueStateGlyph state={entry.state} className="size-3.5" />}
@@ -152,15 +152,15 @@ export function IssueParentRow({
   return (
     <div
       className={cn(
-        "flex h-7 items-center rounded-lg",
-        selected ? "bg-foreground/8" : "hover:bg-foreground/5",
+        "flex h-7 items-center rounded-md",
+        selected ? "bg-interaction-selected" : "hover:bg-interaction-hover",
       )}
     >
       <button
         type="button"
         aria-current={selected ? "true" : undefined}
         onClick={() => onSelect({ ...child, key: parent.key, url: parent.url })}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md px-3 text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <IssueStateGlyph state={parent.state} className="size-3.5 opacity-60" />
         <span className="shrink-0 tabular-nums">{parent.displayKey}</span>

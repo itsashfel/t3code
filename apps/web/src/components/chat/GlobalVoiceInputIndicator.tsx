@@ -41,11 +41,11 @@ export function GlobalVoiceInputIndicator({ hidden = false }: { hidden?: boolean
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-100 flex justify-center px-4">
-      <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-full bg-popover p-0.5 shadow-lg/5 ring-1 ring-border [-webkit-app-region:no-drag]">
+      <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-lg bg-popover p-0.5 shadow-lg/5 ring-1 ring-border [-webkit-app-region:no-drag]">
         {state.phase === "error" ? (
           <Button
             type="button"
-            size="sm-pill"
+            size="sm"
             variant="ghost"
             disabled={!target.open}
             onClick={() => target.open?.()}
@@ -59,7 +59,7 @@ export function GlobalVoiceInputIndicator({ hidden = false }: { hidden?: boolean
             render={
               <Button
                 type="button"
-                size="sm-pill"
+                size="sm"
                 variant="ghost"
                 disabled={!target.open}
                 onClick={() => target.open?.()}
@@ -93,7 +93,7 @@ export function GlobalVoiceInputIndicator({ hidden = false }: { hidden?: boolean
             render={
               <Button
                 type="button"
-                size="icon-sm-pill"
+                size="icon-sm"
                 variant="ghost"
                 aria-label={gt`Stop voice input`}
                 onClick={() => void session.stop()}
@@ -116,7 +116,7 @@ export function GlobalVoiceInputIndicator({ hidden = false }: { hidden?: boolean
         {state.phase === "post-processing" ? (
           <Button
             type="button"
-            size="sm-pill"
+            size="sm"
             variant="ghost"
             onClick={() => session.skipPostProcessing()}
             className="shrink-0"

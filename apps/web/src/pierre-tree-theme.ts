@@ -3,8 +3,8 @@ import type { CSSProperties, PointerEvent } from "react";
 export const PIERRE_TREE_UNSAFE_CSS = `
   :host {
     --trees-bg-override: transparent;
-    --trees-selected-bg-override: color-mix(in srgb, currentColor 8%, transparent);
-    --trees-hover-bg-override: color-mix(in srgb, currentColor 7%, transparent);
+    --trees-selected-bg-override: var(--interaction-selected);
+    --trees-bg-muted-override: var(--interaction-hover);
     --trees-border-color-override: color-mix(in srgb, currentColor 14%, transparent);
     --trees-font-family-override: var(--font-sans);
     --trees-font-size-override: 0.75rem;
@@ -36,7 +36,6 @@ export const PIERRE_TREE_UNSAFE_CSS = `
 
 export const DIFF_FILE_TREE_UNSAFE_CSS = `${PIERRE_TREE_UNSAFE_CSS}
   :host {
-    --trees-selected-bg-override: color-mix(in srgb, currentColor 6%, transparent);
     --trees-git-modified-color-override: var(--info-foreground);
     --trees-git-added-color-override: var(--diff-addition-foreground);
     --trees-git-deleted-color-override: var(--diff-deletion-foreground);

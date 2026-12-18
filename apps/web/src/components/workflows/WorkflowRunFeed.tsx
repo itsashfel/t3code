@@ -855,9 +855,9 @@ function TimelineRow({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-y-0 end-0 rounded-lg",
+          "pointer-events-none absolute inset-y-0 end-0 rounded-md",
           "start-6",
-          selected ? "bg-accent" : "group-hover/row:bg-accent/60",
+          selected ? "bg-interaction-selected" : "group-hover/row:bg-interaction-hover",
         )}
       />
       {sub ? (

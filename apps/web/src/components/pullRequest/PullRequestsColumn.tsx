@@ -299,7 +299,7 @@ function PullRequestRefreshControl({
   const gt = useGT();
   return (
     <Button
-      size={compact ? "icon-sm" : "icon-pill"}
+      size={compact ? "icon-sm" : "icon-toolbar"}
       variant={compact ? "ghost" : "soft"}
       aria-label={gt`Refresh pull requests`}
       onClick={onRefresh}

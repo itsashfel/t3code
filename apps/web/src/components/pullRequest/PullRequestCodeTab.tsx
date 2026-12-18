@@ -127,6 +127,7 @@ import { useHideTestFiles } from "../diffs/useHideTestFiles";
 import { diffFileTreeEntries } from "../diffs/diffFileTree.logic";
 import { StyledDiffCodeView } from "../diffs/StyledDiffCodeView";
 import { Button, InlineButton } from "../ui/button";
+import { ToolbarGroup } from "../ui/group";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import {
@@ -1536,7 +1537,7 @@ function PullRequestCodeTab({
         {orderedCommits.length > 0 ? (
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="pill" variant="soft" />}
+              render={<Button size="toolbar" variant="soft" />}
               className="min-w-0 max-w-64 shrink-[999]"
               aria-label={gt`Diff scope: ${{ scope: scopeLabel }}`}
             >
@@ -1744,12 +1745,12 @@ function PullRequestCodeTab({
         </PullRequestMetaLine>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <div className="flex h-8.5 items-center gap-0.5 rounded-full bg-foreground/10 px-0.5">
+        <ToolbarGroup>
           <DropdownMenu>
             <SharedTooltipTrigger
               render={
                 <DropdownMenuTrigger
-                  render={<Button size="icon-sm-pill" variant="ghost-muted" />}
+                  render={<Button size="icon-sm" variant="ghost-muted" />}
                   className="@lg:hidden"
                   aria-label={gt`Diff options`}
                 />
@@ -1801,7 +1802,7 @@ function PullRequestCodeTab({
                     ignoreWhitespace ? gt`Show whitespace changes` : gt`Hide whitespace changes`
                   }
                   variant="toolbar"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   pressed={ignoreWhitespace}
                   onPressedChange={(pressed) => changeIgnoreWhitespace(Boolean(pressed))}
                 />
@@ -1814,7 +1815,7 @@ function PullRequestCodeTab({
               aria-label={gt`Diff layout`}
               className="shrink-0"
               variant="toolbar"
-              size="icon-sm-pill"
+              size="icon-sm"
               value={[diffLayout]}
               onValueChange={(value) => {
                 const next = value[0];
@@ -1837,7 +1838,7 @@ function PullRequestCodeTab({
                     wordWrap ? gt`Disable diff line wrapping` : gt`Enable diff line wrapping`
                   }
                   variant="toolbar"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   pressed={wordWrap}
                   onPressedChange={(pressed) => {
                     setWordWrapOverride(Boolean(pressed));
@@ -1854,7 +1855,7 @@ function PullRequestCodeTab({
               render={
                 <Button
                   type="button"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   variant="ghost-muted"
                   aria-label={allFilesCollapsed ? gt`Expand all files` : gt`Collapse all files`}
                   onClick={toggleAllFiles}
@@ -1875,7 +1876,7 @@ function PullRequestCodeTab({
                 <Toggle
                   aria-label={gt`Hide test files`}
                   variant="toolbar"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   pressed={hideTestFiles}
                   onPressedChange={(pressed) => setHideTestFiles(Boolean(pressed))}
                 />
@@ -1885,14 +1886,14 @@ function PullRequestCodeTab({
               <FlaskConicalOffIcon className="size-3.5" />
             </SharedTooltipTrigger>
           ) : null}
-        </div>
+        </ToolbarGroup>
         {fileKeys.length > 0 ? (
           <SharedTooltipTrigger
             render={
               <Toggle
                 aria-label={fileTreeOpen ? gt`Hide file tree` : gt`Show file tree`}
                 variant="soft"
-                size="icon-pill"
+                size="icon-toolbar"
                 pressed={fileTreeOpen}
                 onPressedChange={(pressed) => setFileTreeOpen(Boolean(pressed))}
               />

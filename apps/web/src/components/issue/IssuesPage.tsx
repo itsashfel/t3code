@@ -644,7 +644,7 @@ export function IssuesPage() {
       </EmptyHeader>
       <EmptyContent>
         <Button
-          size="pill"
+          size="toolbar"
           variant="soft"
           onClick={() => openCommandPalette({ open: "add-project" })}
         >
@@ -723,11 +723,7 @@ export function IssuesPage() {
                 {debouncedQuery ? (
                   <>
                     <T>Nothing matches that.</T>
-                    <Button
-                      size="sm-pill"
-                      variant="soft"
-                      onClick={() => updateSearch({ q: undefined })}
-                    >
+                    <Button size="sm" variant="soft" onClick={() => updateSearch({ q: undefined })}>
                       <T>Clear search</T>
                     </Button>
                   </>
@@ -741,7 +737,7 @@ export function IssuesPage() {
                     search.assignee ||
                     hiddenProjects.size > 0 ? (
                       <Button
-                        size="sm-pill"
+                        size="sm"
                         variant="soft"
                         onClick={() =>
                           updateSearch({
@@ -865,7 +861,7 @@ export function IssuesPage() {
                 }
                 refresh={
                   <Button
-                    size="icon-pill"
+                    size="icon-toolbar"
                     variant="soft"
                     aria-label={gt`Refresh issues`}
                     onClick={list.refresh}
@@ -1070,7 +1066,7 @@ function FilterMenu<Value extends string>({
     <Menu>
       <MenuTrigger
         aria-label={`${label}: ${current.label}`}
-        render={<Button variant="soft" size="pill" />}
+        render={<Button variant="ghost" size="toolbar-item" />}
       >
         <PullRequestFilterOptionIcon option={current} />
         <span className="max-w-20 truncate @max-[27rem]/review:sr-only">{current.label}</span>

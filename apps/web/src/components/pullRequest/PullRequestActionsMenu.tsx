@@ -238,7 +238,7 @@ export function PullRequestActionsMenu({
                         },
                       )} actions`
                 }
-                size="icon-xs"
+                size="icon-sm"
                 variant="ghost-muted"
               />
             }

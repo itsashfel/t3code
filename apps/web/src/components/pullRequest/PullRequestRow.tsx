@@ -109,8 +109,8 @@ function PullRequestRowImpl({
       className={cn(
         STACKED_ROW_CLASS,
         selected
-          ? "bg-foreground/8 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-foreground/5",
+          ? "bg-interaction-selected forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-interaction-hover",
       )}
     >
       <button
@@ -126,7 +126,7 @@ function PullRequestRowImpl({
           if (!event.currentTarget.matches(":hover")) onIntent?.(null);
         }}
         className={cn(
-          "@container/pr-row-meta flex items-center rounded-lg text-left",
+          "@container/pr-row-meta flex items-center rounded-md text-left",
           PULL_REQUEST_PAGE_ROW_CLASS,
         )}
       >

@@ -2098,7 +2098,7 @@ export function PullRequestDetailPanel({
                       copyLabel={gt`Copy checkout command`}
                       copiedLabel={gt`Checkout command copied`}
                       text="icon"
-                      className="ml-auto shrink-0 rounded-full p-1"
+                      className="ml-auto shrink-0 rounded-sm p-1"
                       tooltipSide="bottom"
                       onError={reportCheckoutCommandError}
                     />

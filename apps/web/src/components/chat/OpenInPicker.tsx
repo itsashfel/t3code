@@ -262,7 +262,7 @@ export const OpenInPicker = memo(function OpenInPicker({
       aria-label={primaryControlLabel}
       // Tooltip replaces the button data-slot, so toolbar theming needs a separate hook.
       data-toolbar-control=""
-      size={isPanel ? "sm" : compact ? "pill-start" : "xs"}
+      size={isPanel ? "sm" : compact ? "toolbar-start" : "xs"}
       variant={isPanel ? "ghost" : compact ? "soft" : "outline"}
       part="primary"
       panel={isPanel}
@@ -329,7 +329,7 @@ export const OpenInPicker = memo(function OpenInPicker({
                 <ThreadDetailsControl
                   aria-label={gt`Choose editor`}
                   data-toolbar-control=""
-                  size={isPanel ? "sm" : compact ? "pill-end" : "icon-xs"}
+                  size={isPanel ? "sm" : compact ? "toolbar-end" : "icon-xs"}
                   variant={isPanel ? "ghost" : compact ? "soft" : "outline"}
                   part="secondary"
                   panel={isPanel}

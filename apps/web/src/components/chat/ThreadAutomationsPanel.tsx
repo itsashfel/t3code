@@ -183,7 +183,7 @@ export function ThreadAutomationsPanel(props: {
           <li
             key={task.id}
             className={cn(
-              "group flex items-center rounded-lg py-1.5",
+              "group flex items-center rounded-md py-1.5",
               THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
             )}
           >

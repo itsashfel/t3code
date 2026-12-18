@@ -105,6 +105,7 @@ import { FileExplorerPane } from "./files/FileExplorerPane";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
 import { Button, InlineButton } from "./ui/button";
+import { ToolbarGroup } from "./ui/group";
 import { ToggleGroup, Toggle } from "./ui/toggle-group";
 import { Switch } from "./ui/switch";
 import {
@@ -1371,7 +1372,7 @@ export default function DiffPanel({
           }}
         >
           <DropdownMenuTrigger
-            render={<Button size="pill" variant="soft" />}
+            render={<Button size="toolbar" variant="soft" />}
             className={cn(
               "max-w-full",
               headerCommitSha !== null && "min-w-0 shrink",
@@ -1587,7 +1588,7 @@ export default function DiffPanel({
         {isGitSelection && gitRepositories.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="pill" variant="ghost-muted" />}
+              render={<Button size="toolbar" variant="ghost-muted" />}
               className="min-w-14 max-w-48 shrink"
               aria-label={gt`Repository: ${{ name: gitRepository?.name ?? threadFolderName }}`}
             >
@@ -1620,7 +1621,7 @@ export default function DiffPanel({
         {repositorySections.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="pill" variant="ghost-muted" />}
+              render={<Button size="toolbar" variant="ghost-muted" />}
               className="min-w-14 max-w-48 shrink"
               aria-label={gt`Repository: ${{ name: selectedSection?.name ?? gt`All repositories` }}`}
             >
@@ -1655,7 +1656,7 @@ export default function DiffPanel({
         )}
         {canSelectBranchBase && (
           <div
-            className="flex h-8.5 min-w-0 max-w-full items-center overflow-hidden rounded-full bg-foreground/10 text-panel text-foreground"
+            className="flex h-8.5 min-w-0 max-w-full items-center overflow-hidden rounded-lg bg-foreground/10 text-panel text-foreground"
             aria-label={gt`Comparing ${{ head: comparisonHeadRef }} against ${{ base: comparisonBaseRef }}`}
           >
             <Tooltip>
@@ -1699,7 +1700,7 @@ export default function DiffPanel({
               autoHighlight
             >
               <ComboboxTrigger
-                render={<Button variant="ghost" size="pill" />}
+                render={<Button variant="ghost" size="toolbar" />}
                 // Shrinks to an ellipsis instead of being clipped when the toolbar is narrow.
                 className="min-w-0 max-w-[min(12rem,100%)] @min-[17rem]/diff-refs:max-w-[min(12rem,65%)]"
                 aria-label={gt`Change comparison target. Currently ${{ base: comparisonBaseRef }}`}
@@ -1804,13 +1805,13 @@ export default function DiffPanel({
         )}
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-1 [-webkit-app-region:no-drag]">
-        <div className="flex h-8.5 items-center gap-0.5 rounded-full bg-foreground/10 px-0.5">
+        <ToolbarGroup>
           {canRefreshGitDiff && (
             <SharedTooltipTrigger
               render={
                 <Button
                   type="button"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   variant="ghost-muted"
                   aria-label={isRefreshingDiff ? gt`Refreshing diff` : gt`Refresh diff`}
                   onClick={refreshDiffFromUserAction}
@@ -1826,7 +1827,7 @@ export default function DiffPanel({
               render={
                 <Button
                   type="button"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   variant="ghost-muted"
                   aria-label={allDiffFilesCollapsed ? gt`Expand all files` : gt`Collapse all files`}
                   onClick={toggleDiffFileCollapse}
@@ -1845,7 +1846,7 @@ export default function DiffPanel({
             aria-label={gt`Diff layout`}
             className="shrink-0"
             variant="toolbar"
-            size="icon-sm-pill"
+            size="icon-sm"
             value={[diffLayout]}
             onValueChange={(value) => {
               const next = value[0];
@@ -1868,7 +1869,7 @@ export default function DiffPanel({
                   wordWrap ? gt`Disable diff line wrapping` : gt`Enable diff line wrapping`
                 }
                 variant="toolbar"
-                size="icon-sm-pill"
+                size="icon-sm"
                 pressed={wordWrap}
                 onPressedChange={(pressed) => {
                   setWordWrapOverride(Boolean(pressed));
@@ -1886,7 +1887,7 @@ export default function DiffPanel({
                   diffIgnoreWhitespace ? gt`Show whitespace changes` : gt`Hide whitespace changes`
                 }
                 variant="toolbar"
-                size="icon-sm-pill"
+                size="icon-sm"
                 pressed={diffIgnoreWhitespace}
                 onPressedChange={(pressed) => {
                   useDiffPanelSessionStore.getState().setIgnoreWhitespace(Boolean(pressed));
@@ -1903,7 +1904,7 @@ export default function DiffPanel({
                 <Toggle
                   aria-label={gt`Hide test files`}
                   variant="toolbar"
-                  size="icon-sm-pill"
+                  size="icon-sm"
                   pressed={hideTestFiles}
                   onPressedChange={(pressed) => setHideTestFiles(Boolean(pressed))}
                 />
@@ -1923,7 +1924,7 @@ export default function DiffPanel({
               <FlaskConicalOffIcon className="size-3.5" />
             </SharedTooltipTrigger>
           )}
-        </div>
+        </ToolbarGroup>
         {gitMenu}
         {diffFileKeys.length > 0 && (
           <SharedTooltipTrigger
@@ -1931,7 +1932,7 @@ export default function DiffPanel({
               <Toggle
                 aria-label={fileTreeOpen ? gt`Hide file tree` : gt`Show file tree`}
                 variant="soft"
-                size="icon-pill"
+                size="icon-toolbar"
                 pressed={fileTreeOpen}
                 onPressedChange={(pressed) => setFileTreeOpen(Boolean(pressed))}
               />

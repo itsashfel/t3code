@@ -551,7 +551,7 @@ function RightPanelEmptyState(props: {
     highlightIndex !== -1 && availableActions[highlightIndex] === action;
 
   const launcherTileClass =
-    "relative flex h-11 w-full min-w-0 items-center gap-2.5 rounded-xl bg-foreground/5 px-3 text-start text-panel outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @[18rem]/launcher:h-21 @[18rem]/launcher:flex-col @[18rem]/launcher:items-start @[18rem]/launcher:justify-between @[18rem]/launcher:gap-2 @[18rem]/launcher:rounded-2xl @[18rem]/launcher:p-4 group/tile";
+    "relative flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md bg-interaction-hover px-3 text-start text-panel outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @[18rem]/launcher:h-21 @[18rem]/launcher:flex-col @[18rem]/launcher:items-start @[18rem]/launcher:justify-between @[18rem]/launcher:gap-2 @[18rem]/launcher:rounded-xl @[18rem]/launcher:p-4 group/tile";
 
   const actionContent = (action: SurfaceAction) => {
     const Icon = action.icon;
@@ -617,9 +617,9 @@ function RightPanelEmptyState(props: {
                   onClick={action.onClick}
                   className={cn(
                     launcherTileClass,
-                    "cursor-pointer transition-colors group-hover:bg-foreground/9",
+                    "cursor-pointer transition-colors group-hover:bg-interaction-selected",
                     isHighlighted(action) &&
-                      "bg-foreground/9 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
+                      "bg-interaction-selected forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                   )}
                 >
                   {actionContent(action)}
@@ -1187,7 +1187,7 @@ function RightPanelTab(
           render={
             <button
               type="button"
-              className="relative z-10 cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
+              className="relative z-10 cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-interaction-selected"
               aria-label={audio === "muted" ? gt`Unmute ${{ title }}` : gt`Mute ${{ title }}`}
               onClick={(event) => {
                 event.stopPropagation();
@@ -1237,7 +1237,7 @@ function RightPanelTab(
                 if (surface.kind === "device" && props.canRename) onStartRename(surface.id);
               }}
               // Its hit area covers the whole tab, so the icon and padding activate it too.
-              className="cursor-pointer flex min-w-0 flex-1 items-center after:absolute after:inset-0 after:rounded-lg"
+              className="cursor-pointer flex min-w-0 flex-1 items-center after:absolute after:inset-0 after:rounded-md"
               aria-pressed={props.active || props.selected}
               aria-label={
                 tabActivityState === null
@@ -1298,12 +1298,12 @@ function RightPanelTab(
       style={{ transform: translation, transition }}
       className={cn(
         // Tab icons are drawn at 12px across the app; the tab bar shows them a step larger.
-        "cursor-pointer group/tab relative isolate flex h-7.5 max-w-60 min-w-24 shrink-0 items-center gap-1.5 rounded-lg pr-5 pl-2.5 text-panel [&_img]:size-3.5 [&_svg]:size-3.5",
+        "cursor-pointer group/tab relative isolate flex h-7.5 max-w-60 min-w-24 shrink-0 items-center gap-1.5 rounded-md pr-5 pl-2.5 text-panel [&_img]:size-3.5 [&_svg]:size-3.5",
         surface.kind === "file" && "grow pr-7",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
-          ? "bg-foreground/8 text-foreground"
-          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+          ? "bg-interaction-selected text-foreground"
+          : "text-muted-foreground hover:bg-interaction-hover hover:text-foreground",
         props.selected &&
           "bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20",
         props.selected &&

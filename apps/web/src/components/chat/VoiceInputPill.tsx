@@ -35,7 +35,7 @@ export const VoiceWaveform = memo(function VoiceWaveform(props: { level: number 
           ref={(bar) => {
             barsRef.current[index] = bar;
           }}
-          className="h-full w-0.5 shrink-0 origin-center rounded-full bg-foreground opacity-35 transition-[transform,opacity] duration-100 ease-out motion-reduce:transition-none"
+          className="h-full w-0.5 shrink-0 origin-center rounded-lg bg-foreground opacity-35 transition-[transform,opacity] duration-100 ease-out motion-reduce:transition-none"
           style={{ transform: `scaleY(${prefersReducedMotion ? 0.4 : WAVEFORM_REST_SCALE})` }}
         />
       ))}
@@ -60,7 +60,7 @@ export function VoiceInputPill({
     <div
       data-slot="voice-input-pill"
       className={cn(
-        "flex min-w-0 items-center gap-1.5 rounded-full p-0.5 ring-1 ring-inset",
+        "flex min-w-0 items-center gap-1.5 rounded-lg p-0.5 ring-1 ring-inset",
         size === "compact"
           ? // Phones give the capsule its own row so the field's buttons stay together below it.
             "h-7 max-sm:order-first max-sm:basis-full sm:h-6"

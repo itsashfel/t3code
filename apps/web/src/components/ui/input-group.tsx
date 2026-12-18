@@ -19,9 +19,9 @@ const inputGroupVariants = cva(
       variant: {
         default:
           "border-input bg-background not-dark:bg-clip-padding shadow-xs/5 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--control-radius)-1px)] not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid=true],textarea[aria-invalid=true]]:before:shadow-[0_1px_--theme(--color-black/4%)] dark:bg-input/32 dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid=true],textarea[aria-invalid=true]]:before:shadow-[0_-1px_--theme(--color-white/6%)]",
-        search: "rounded-full border-foreground/10 bg-foreground/3 shadow-none",
+        search: "border-foreground/10 bg-foreground/3 shadow-none",
         popover:
-          "dropdown-glass rounded-2xl **:[input]:ps-[calc(var(--radius-2xl)-1px)] has-[input:focus-visible,textarea:focus-visible]:ring-0 has-[input:focus-visible,textarea:focus-visible]:border-[color-mix(in_srgb,var(--contrast-foreground)_18%,transparent)]",
+          "dropdown-glass **:[input]:ps-[calc(1rem-1px)] has-[input:focus-visible,textarea:focus-visible]:ring-0 has-[input:focus-visible,textarea:focus-visible]:border-[color-mix(in_srgb,var(--contrast-foreground)_18%,transparent)]",
         ghost:
           "border-transparent bg-transparent shadow-none hover:bg-muted/40 has-[input:focus-visible,textarea:focus-visible]:bg-background",
       },
@@ -54,19 +54,19 @@ const inputGroupAddonVariants = cva(
     compoundVariants: [
       {
         align: "inline-end",
-        inset: "pill",
+        inset: "compact",
         className: "has-[>button]:me-0 pe-1 [[data-size=sm]+&]:pe-1 gap-0.5",
       },
       {
         align: "inline-start",
-        inset: "pill",
+        inset: "compact",
         className: "has-[>button]:ms-0 ps-1 [[data-size=sm]+&]:ps-1 gap-0.5",
       },
     ],
     variants: {
       inset: {
         default: null,
-        pill: "[&_button]:rounded-full",
+        compact: "[&_button]:rounded-sm",
       },
       align: {
         "block-end":

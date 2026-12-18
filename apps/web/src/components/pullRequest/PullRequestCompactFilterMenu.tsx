@@ -42,7 +42,7 @@ export function PullRequestCompactFilterMenu<Value extends string>({
         title={triggerLabel || iconOnly ? gt`${{ label }}: ${{ value: current.label }}` : undefined}
         render={
           triggerLabel || iconOnly ? (
-            <Button variant="soft" size={iconOnly ? "icon-pill" : "pill"} />
+            <Button variant="ghost" size={iconOnly ? "icon-sm" : "toolbar-item"} />
           ) : (
             <Button variant="ghost-muted" size="sm" />
           )

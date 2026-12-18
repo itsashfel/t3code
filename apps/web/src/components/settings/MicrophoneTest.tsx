@@ -317,7 +317,7 @@ function MicrophonePlayback({ src, duration }: { src: string; duration: number }
         onError={() => setFailed(true)}
       />
       <Button
-        size="icon-sm-pill"
+        size="icon-sm"
         variant="outline"
         aria-label={playing ? gt`Pause recording` : gt`Play recording`}
         onClick={() => void togglePlayback()}

@@ -110,7 +110,7 @@ export function FileSurfaceAction(props: {
             onClick={focusable ? undefined : props.onPress}
             aria-label={props.label}
             variant="soft"
-            size="icon-pill"
+            size="icon-toolbar"
           >
             {props.children}
           </Button>
@@ -122,7 +122,7 @@ export function FileSurfaceAction(props: {
             onPressedChange={props.onPress}
             aria-label={props.label}
             variant="soft"
-            size="icon-pill"
+            size="icon-toolbar"
           >
             {props.children}
           </Toggle>

@@ -1621,7 +1621,7 @@ function CheckoutGitActionsControl({
     >
       {toolbar ? (
         <MenuTrigger
-          render={<Button variant="soft" size="pill" />}
+          render={<Button variant="soft" size="toolbar" />}
           disabled={isGitActionRunning || (!gitActionMenuItems.length && !hasGitMenuContent)}
           aria-busy={isGitActionRunning}
         >

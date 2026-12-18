@@ -223,7 +223,7 @@ export function PullRequestStackMenu({
               render={
                 <Button
                   variant="ghost"
-                  size="xs"
+                  size="toolbar-item"
                   aria-label={gt`Stack ${{ number: stack.number }}, layer ${{ position }} of ${{ size: stack.layers.length }}`}
                 />
               }
@@ -317,7 +317,7 @@ export function PullRequestStackMenu({
             <span className="inline-flex">
               <Button
                 variant="default"
-                size="xs"
+                size="toolbar-item"
                 disabled={mergeDisabled && !stale}
                 aria-disabled={mergeDisabled || undefined}
                 aria-description={stale ? staleReason : undefined}

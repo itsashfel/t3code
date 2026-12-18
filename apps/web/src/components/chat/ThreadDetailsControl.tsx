@@ -61,8 +61,7 @@ export function ThreadDetailsControl({
           multiline && "h-auto min-h-8 py-1.5 disabled:opacity-100 sm:h-auto",
           tone === "muted" && "text-muted-foreground hover:text-foreground/80",
           tone === "primary" &&
-            // The row surface forces a faint hover fill with !important; the pill keeps its own.
-            "bg-black/[0.035] text-foreground/80 hover:text-foreground hover:!bg-black/[0.06] data-pressed:!bg-black/[0.06] dark:bg-white/[0.08] dark:hover:!bg-white/[0.12] dark:data-pressed:!bg-white/[0.12]",
+            "bg-interaction-hover text-foreground/80 hover:text-foreground hover:bg-interaction-selected data-pressed:bg-interaction-selected",
           tone === "destructive" &&
             "text-destructive hover:text-destructive data-pressed:text-destructive",
           // Keep the inset focus ring clear of the 20px PR action label.

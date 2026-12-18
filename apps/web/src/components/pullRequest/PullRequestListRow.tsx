@@ -19,7 +19,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /** Reserve the single-title-line height until the row is measured. */
 export const STACKED_ROW_CLASS =
-  "flex items-center rounded-lg [content-visibility:auto] [contain-intrinsic-block-size:auto_64px]";
+  "flex items-center rounded-md [content-visibility:auto] [contain-intrinsic-block-size:auto_64px]";
 
 export const PULL_REQUEST_ROW_CLASS =
   "group/pr-row flex w-full items-center gap-2 rounded-md py-1 pr-1 text-left";

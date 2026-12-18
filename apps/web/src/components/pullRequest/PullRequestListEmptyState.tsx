@@ -100,7 +100,7 @@ export function PullRequestListEmptyState({
         </EmptyHeader>
         <EmptyContent>
           <Button
-            size="pill"
+            size="toolbar"
             variant="soft"
             onClick={() => openCommandPalette({ open: "add-project" })}
           >
@@ -139,11 +139,11 @@ export function PullRequestListEmptyState({
           </EmptyDescription>
         </EmptyHeader>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button size="pill" variant="soft" onClick={onClearQuery}>
+          <Button size="toolbar" variant="soft" onClick={onClearQuery}>
             <SearchIcon className="size-3.5" />
             <T>Clear search</T>
           </Button>
-          <Button size="pill" variant="soft" disabled={refreshing} onClick={onRefresh}>
+          <Button size="toolbar" variant="soft" disabled={refreshing} onClick={onRefresh}>
             <RefreshIcon size="sm" refreshing={refreshing} />
             {refreshing ? gt`Checking...` : gt`Check again`}
           </Button>
@@ -165,16 +165,16 @@ export function PullRequestListEmptyState({
       </EmptyHeader>
       <div className="flex flex-wrap justify-center gap-2">
         {filtered ? (
-          <Button size="pill" variant="soft" onClick={onResetFilters}>
+          <Button size="toolbar" variant="soft" onClick={onResetFilters}>
             <T>Reset</T>
           </Button>
         ) : null}
         {canLoadMore ? (
-          <Button size="pill" variant="soft" disabled={loadingMore} onClick={onLoadMore}>
+          <Button size="toolbar" variant="soft" disabled={loadingMore} onClick={onLoadMore}>
             {loadingMore ? gt`Loading...` : gt`Load more pull requests`}
           </Button>
         ) : null}
-        <Button size="pill" variant="soft" disabled={refreshing} onClick={onRefresh}>
+        <Button size="toolbar" variant="soft" disabled={refreshing} onClick={onRefresh}>
           <RefreshIcon size="sm" refreshing={refreshing} />
           {refreshing ? gt`Checking...` : gt`Check again`}
         </Button>
