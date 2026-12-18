@@ -683,7 +683,7 @@ export function IssueDetailPanel({
         className="min-h-0 flex-1 overflow-y-auto pb-3"
         data-pull-request-summary-scroll
       >
-        <div className="px-4 pt-2.5 pb-1">
+        <div className="px-4 pt-2.5 pb-2">
           <PullRequestDetailTitleRow className="h-7 gap-1 text-sm sm:text-xs">
             <span className="min-w-0 truncate font-medium text-muted-foreground">
               {detail.scope}
@@ -967,7 +967,7 @@ export function IssueDetailPanel({
               : gt`Activity`
           }
         >
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {nextCursor !== null ? (
               <Button
                 size="sm"
@@ -993,7 +993,7 @@ export function IssueDetailPanel({
                 <article
                   key={`c:${item.comment.id}`}
                   className={cn(
-                    "flex flex-col gap-2 rounded-lg border border-border/80 p-3",
+                    "flex flex-col gap-3 rounded-lg border border-border/80 p-3",
                     item.comment.internal && "border-warning/32 bg-warning-surface",
                   )}
                 >

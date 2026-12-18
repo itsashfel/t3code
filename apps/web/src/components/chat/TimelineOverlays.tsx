@@ -39,7 +39,7 @@ export function ScrollToEndButton(props: {
         onPointerDown={(event) => event.preventDefault()}
         onClick={props.onScrollToEnd}
         className="pointer-events-auto"
-        size={props.summary === null ? "icon" : "default"}
+        size={props.summary === null ? "icon-round" : "default"}
         variant="glass"
       >
         <ArrowDownIcon className="size-4" />

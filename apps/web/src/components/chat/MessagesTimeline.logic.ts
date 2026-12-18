@@ -2479,7 +2479,11 @@ export function deriveMessagesTimelineRows(
               singleEntry !== null && !workLogEntryIsToolLike(singleEntry)
                 ? singleEntry.label
                 : summarizeToolGroup(visibleGroupedEntries, resolve, input.locale).summary,
-            summaryKind,
+            summaryKind:
+              summaryKind === "mixed" &&
+              visibleGroupedEntries.some((entry) => toolGroupAction(entry) === "command")
+                ? "command"
+                : summaryKind,
             ...(groupToolSurface ? { toolSurface: groupToolSurface } : {}),
             ...(groupToolIcon ? { toolIcon: groupToolIcon } : {}),
             ...(primarySourceKey ? { toolSourceKey: primarySourceKey } : {}),

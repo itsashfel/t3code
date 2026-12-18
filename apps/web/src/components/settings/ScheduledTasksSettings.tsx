@@ -372,7 +372,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <Label className="flex items-baseline justify-between" htmlFor={htmlFor}>
         <span>{label}</span>
         {hint ? (
@@ -977,18 +977,20 @@ function ScheduledTaskRow({
   return (
     <SettingsRow
       title={<span dir={textDirection(task.title)}>{task.title}</span>}
-      description={<span className="line-clamp-2">{task.prompt}</span>}
+      description={<span className="line-clamp-2 break-words">{task.prompt}</span>}
       status={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1">
           <span>
-            {scheduleLabel(
-              task.schedule,
-              timestampFormat,
-              timeZone,
-              task.nextRunAt,
-              messages,
-              locale,
-            )}{" "}
+            <span className="font-medium text-foreground/85">
+              {scheduleLabel(
+                task.schedule,
+                timestampFormat,
+                timeZone,
+                task.nextRunAt,
+                messages,
+                locale,
+              )}
+            </span>{" "}
             ·{" "}
             {task.blockedByPolicy !== undefined ? (
               task.blockedByPolicy
@@ -1220,7 +1222,7 @@ function WebhookDeliveriesDialog({
                 <li key={delivery.id}>
                   <button
                     type="button"
-                    className="flex w-full flex-wrap items-center gap-2 py-2 text-left text-sm hover:bg-accent/40"
+                    className="flex w-full flex-wrap items-center gap-2 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-interaction-hover"
                     onClick={() => setSelectedId(delivery.id)}
                   >
                     <Badge
@@ -1417,7 +1419,7 @@ function ScheduledTaskEditorDialog({
       }}
     >
       {/* The form owns the draft so a keystroke re-renders it, not the dialog chrome. */}
-      <DialogPopup className="max-w-xl">
+      <DialogPopup className="max-w-2xl">
         <ScheduledTaskEditorForm
           initialEnvironmentId={initialEnvironmentId}
           task={task}
@@ -1575,7 +1577,7 @@ function ScheduledTaskDestination({
           </ComboboxPopup>
         </Combobox>
       ) : null}
-      <div className="space-y-1 text-sm">
+      <div className="space-y-1 text-xs leading-relaxed">
         <p className="text-muted-foreground">{detail}</p>
         {threadMode !== "new_thread" ? (
           <p className="text-muted-foreground">
@@ -1838,7 +1840,7 @@ function ScheduledTaskEditorForm({
     <>
       <DialogHeader>
         <DialogTitle>{draft.editingId ? gt`Edit task` : gt`New task`}</DialogTitle>
-        <DialogDescription>
+        <DialogDescription className="sr-only">
           <T>
             Run a prompt automatically on an interval, at a fixed time, once at a set date, or when
             a webhook is called.
@@ -1848,73 +1850,13 @@ function ScheduledTaskEditorForm({
 
       <DialogPanel>
         {/* Fieldsets default to min-width: min-content, which lets one wide control widen the form past the dialog. */}
-        <fieldset disabled={saving} className="min-w-0 space-y-5">
+        <fieldset disabled={saving} className="min-w-0 space-y-4">
           {!connected ? (
             <p className="text-sm text-destructive">
               <T>Reconnect this environment before saving.</T>
             </p>
           ) : null}
-          <Field label={gt`Runs on`} htmlFor="scheduled-task-environment">
-            <Select
-              value={environmentId}
-              disabled={task !== null || saving}
-              onValueChange={(id) => {
-                const next = connectedEnvironments.find((entry) => entry.environmentId === id);
-                if (!next) return;
-                setEnvironmentId(next.environmentId);
-                setDraft((current) => ({
-                  ...unbindDraftFromThread(current),
-                  projectId: defaultScheduledTaskProjectId(projectsOn(next.environmentId), scope),
-                  modelSelection: null,
-                  baseRef: "",
-                  startFromOrigin: true,
-                  existingWorktreePath: "",
-                }));
-              }}
-            >
-              <SelectTrigger id="scheduled-task-environment" size="sm">
-                <SelectValue>
-                  <span className="flex items-center gap-2">
-                    <EnvironmentMachineIcon
-                      kind={resolveEnvironmentMachineKind(environment?.serverConfig ?? null)}
-                      className="size-4"
-                    />
-                    {environment?.label ?? gt`Unavailable environment`}
-                  </span>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                {connectedEnvironments.map((entry) => {
-                  const { secondary } = settingsScopeEnvironmentLabels(
-                    entry,
-                    connectedEnvironments,
-                  );
-                  return (
-                    <SelectItem
-                      key={entry.environmentId}
-                      value={entry.environmentId}
-                      label={entry.label}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <EnvironmentMachineIcon
-                          kind={resolveEnvironmentMachineKind(entry.serverConfig)}
-                          className="size-4"
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate">{entry.label}</span>
-                          {secondary ? (
-                            <span className="block max-w-72 truncate text-xs text-muted-foreground">
-                              {secondary}
-                            </span>
-                          ) : null}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  );
-                })}
-              </SelectPopup>
-            </Select>
-          </Field>
+
           {tasksQuery.error ? (
             <p className="text-sm text-destructive" role="status">
               {tasksQuery.error}
@@ -1925,16 +1867,79 @@ function ScheduledTaskEditorForm({
               <T>This scheduled task no longer exists.</T>
             </p>
           ) : null}
-          <Field label={gt`Name`} htmlFor="scheduled-task-title">
-            <Input
-              id="scheduled-task-title"
-              placeholder={gt`e.g. Check for Sentry issues`}
-              value={draft.title}
-              onChange={(event) =>
-                setDraft((current) => ({ ...current, title: event.target.value }))
-              }
-            />
-          </Field>
+          <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Field label={gt`Name`} htmlFor="scheduled-task-title">
+              <Input
+                id="scheduled-task-title"
+                placeholder={gt`e.g. Check for Sentry issues`}
+                value={draft.title}
+                onChange={(event) =>
+                  setDraft((current) => ({ ...current, title: event.target.value }))
+                }
+              />
+            </Field>{" "}
+            <Field label={gt`Runs on`} htmlFor="scheduled-task-environment">
+              <Select
+                value={environmentId}
+                disabled={task !== null || saving}
+                onValueChange={(id) => {
+                  const next = connectedEnvironments.find((entry) => entry.environmentId === id);
+                  if (!next) return;
+                  setEnvironmentId(next.environmentId);
+                  setDraft((current) => ({
+                    ...unbindDraftFromThread(current),
+                    projectId: defaultScheduledTaskProjectId(projectsOn(next.environmentId), scope),
+                    modelSelection: null,
+                    baseRef: "",
+                    startFromOrigin: true,
+                    existingWorktreePath: "",
+                  }));
+                }}
+              >
+                <SelectTrigger id="scheduled-task-environment" size="sm">
+                  <SelectValue>
+                    <span className="flex items-center gap-2">
+                      <EnvironmentMachineIcon
+                        kind={resolveEnvironmentMachineKind(environment?.serverConfig ?? null)}
+                        className="size-4"
+                      />
+                      {environment?.label ?? gt`Unavailable environment`}
+                    </span>
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {connectedEnvironments.map((entry) => {
+                    const { secondary } = settingsScopeEnvironmentLabels(
+                      entry,
+                      connectedEnvironments,
+                    );
+                    return (
+                      <SelectItem
+                        key={entry.environmentId}
+                        value={entry.environmentId}
+                        label={entry.label}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <EnvironmentMachineIcon
+                            kind={resolveEnvironmentMachineKind(entry.serverConfig)}
+                            className="size-4"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate">{entry.label}</span>
+                            {secondary ? (
+                              <span className="block max-w-72 truncate text-xs text-muted-foreground">
+                                {secondary}
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectPopup>
+              </Select>
+            </Field>
+          </div>
 
           <ScheduledTaskDestination
             environmentId={environmentId}
@@ -2108,7 +2113,7 @@ function ScheduledTaskEditorForm({
             </div>
           </Field>
 
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-xl border border-border/60 bg-muted/25 p-3 sm:p-4">
             {task?.schedule.type === "interval" &&
             task.schedule.everyMs < MIN_SCHEDULED_TASK_INTERVAL_MS ? (
               <p className="text-sm text-muted-foreground" role="status">
@@ -2124,6 +2129,8 @@ function ScheduledTaskEditorForm({
                 <T>Schedule</T>
               </Label>
               <ToggleGroup
+                variant="segmented"
+                className="max-w-full flex-wrap max-sm:grid max-sm:w-full max-sm:grid-cols-2"
                 aria-label={gt`Schedule type`}
                 value={[draft.scheduleMode]}
                 onValueChange={(values) => {
@@ -2360,7 +2367,7 @@ function ScheduledTaskEditorForm({
                 ) : null}
               </div>
             ) : draft.scheduleMode === "once" ? (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="scheduled-task-run-at">
                   <T context="a date and time">Run on</T>
                 </Label>
@@ -2368,7 +2375,7 @@ function ScheduledTaskEditorForm({
                   type="datetime-local"
                   id="scheduled-task-run-at"
                   nativeInput
-                  className="w-56"
+                  className="w-56 max-w-full"
                   value={draft.runAt}
                   onChange={(event) =>
                     setDraft((current) => ({ ...current, runAt: event.target.value }))
@@ -2377,7 +2384,7 @@ function ScheduledTaskEditorForm({
               </div>
             ) : draft.scheduleMode === "fixed" ? (
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Label htmlFor="scheduled-task-time">
                     <T>Run at</T>
                   </Label>
@@ -2399,39 +2406,41 @@ function ScheduledTaskEditorForm({
                       {runAtZone}
                     </span>
                   )}
-                  <span className="text-xs text-muted-foreground">
+                </div>
+                <div className="flex max-w-full items-center gap-2">
+                  <span className="text-xs text-muted-foreground max-sm:sr-only">
                     <T context="between the run time and the weekday buttons, as in Run at 9:00 on Mon Wed">
                       on
                     </T>
                   </span>
+                  <ToggleGroup
+                    multiple
+                    variant="outline"
+                    size="sm"
+                    aria-label={gt`Days to run`}
+                    value={[...draft.weekdays].map(String)}
+                    onValueChange={(values) => {
+                      if (values.length === 0) return;
+                      setDraft((current) => ({
+                        ...current,
+                        weekdays: new Set(values.map(Number)),
+                      }));
+                    }}
+                  >
+                    {WEEKDAY_ORDER.map((day) => (
+                      <Toggle
+                        key={day}
+                        value={String(day)}
+                        aria-label={weekdayShortLabel(day, locale)}
+                      >
+                        {messages(WEEKDAY_SHORT[day])}
+                      </Toggle>
+                    ))}
+                  </ToggleGroup>
                 </div>
-                <ToggleGroup
-                  multiple
-                  variant="outline"
-                  size="sm"
-                  aria-label={gt`Days to run`}
-                  value={[...draft.weekdays].map(String)}
-                  onValueChange={(values) => {
-                    if (values.length === 0) return;
-                    setDraft((current) => ({
-                      ...current,
-                      weekdays: new Set(values.map(Number)),
-                    }));
-                  }}
-                >
-                  {WEEKDAY_ORDER.map((day) => (
-                    <Toggle
-                      key={day}
-                      value={String(day)}
-                      aria-label={weekdayShortLabel(day, locale)}
-                    >
-                      {messages(WEEKDAY_SHORT[day])}
-                    </Toggle>
-                  ))}
-                </ToggleGroup>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="scheduled-task-interval">
                   <T>Run every</T>
                 </Label>
@@ -2484,7 +2493,7 @@ function ScheduledTaskEditorForm({
               <Label htmlFor="scheduled-task-enabled">
                 <T>Enabled</T>
               </Label>
-              <p id="scheduled-task-enabled-description" className="text-sm text-muted-foreground">
+              <p id="scheduled-task-enabled-description" className="text-xs text-muted-foreground">
                 <T>Disabled tasks stay saved but do not run.</T>
               </p>
             </div>

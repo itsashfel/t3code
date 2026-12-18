@@ -24,7 +24,6 @@ test(
     });
     await t3.open(thread);
 
-    await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^sources\.md/).tap();
     await screen.getByRole("button", "Show rendered markdown").tap();
     await screen.getByText("See the source", { exact: false }).waitFor();

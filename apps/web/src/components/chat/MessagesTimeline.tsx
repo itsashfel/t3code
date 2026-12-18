@@ -1461,14 +1461,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
 
   const registerTimeline = canvas?.registerTimeline;
-  const shouldPreserveReadingPosition = useStableCallback(
-    () =>
-      !liveFollowEnabled &&
-      !anchoredEndSpace &&
-      !findActive &&
-      !citationPositioning &&
-      !restoringThreadPosition,
-  );
+  const resizeAnchor = useStableCallback((): "text" | "end" | null => {
+    if (findActive || citationPositioning || restoringThreadPosition || fullscreenAppRowId !== null)
+      return null;
+    if (!liveFollowEnabled) return "text";
+    return anchoredEndSpace ? null : "end";
+  });
   // Stable so the list attaches once per mount, not on every render.
   const setTimelineList = useStableCallback((list: LegendListRef | null) => {
     listRef.current = list;
@@ -1485,7 +1483,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
       : null;
     viewportRef.current = viewport;
     const stopPreservingReadingPosition = scrollNode
-      ? preserveReadingPosition(scrollNode, shouldPreserveReadingPosition)
+      ? preserveReadingPosition(scrollNode, resizeAnchor)
       : undefined;
     const stopListeningToViewportNavigation = viewport?.subscribe((navigation) => {
       if (
@@ -2211,7 +2209,7 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
   );
 
   return (
-    <div className="group/timeline-row border-b border-border/80 pb-2 pe-0.5 pt-1">
+    <div className="group/timeline-row pb-2 pe-0.5 pt-1">
       <div className="relative flex items-center gap-1">
         <button
           type="button"
@@ -2219,7 +2217,7 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           data-scroll-anchor-ignore
           onClick={toggle}
           aria-busy={loading}
-          className="flex cursor-pointer select-none items-center gap-1 rounded-md px-1 text-sm leading-relaxed text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+          className="flex cursor-pointer select-none items-center gap-1 rounded-md pe-1 text-sm leading-relaxed text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
         >
           <span>
             {row.label}

@@ -16,8 +16,6 @@ test(
     const project = await t3.project("demo");
     const thread = await t3.thread({ project, title: "Arabic fence", messages: [MESSAGE] });
     await t3.open(thread);
-    // A message sent through the CLI shows collapsed under its sender.
-    await screen.getByRole("button", /^Agent Draft/).tap();
     await screen.getByText(ENGLISH, { exact: false }).waitFor({ timeout: 120_000 });
 
     const layout = await browser.evaluate(

@@ -41,7 +41,6 @@ test(
       messages: ["Example [unfinished label\\\n\n](./old/a.ts)\n\nOpen [a.ts](./new/a.ts)."],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent Example/).tap();
     const link = screen.getByRole("link", /^a\.ts/);
     await link.waitFor();
     await app.screenshot("file-link-after-escaped-paragraph-break");

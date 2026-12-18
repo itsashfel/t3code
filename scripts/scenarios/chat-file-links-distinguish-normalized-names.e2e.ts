@@ -20,7 +20,6 @@ test(
       ],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent Compare/).tap();
 
     const files = screen.getByRole("link", /^Café\.md/);
     await files.nth(1).waitFor();

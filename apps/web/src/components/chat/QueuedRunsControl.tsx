@@ -30,11 +30,9 @@ import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-mes
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpIcon,
-  CalendarClockIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   Clock3Icon,
-  MessagesSquareIcon,
   PencilIcon,
   XIcon,
 } from "lucide-react";
@@ -45,8 +43,7 @@ import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref 
 
 import { useAssetUrls } from "../../assets/assetUrls";
 import { threadEnvironment } from "../../state/threads";
-import { useQuietThreadProjection, useQuietThreadShell } from "../../state/entities";
-import { useEnvironment } from "../../state/environments";
+import { useQuietThreadProjection } from "../../state/entities";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
 import { cn } from "~/lib/utils";
@@ -62,7 +59,11 @@ import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { AssistantCitationChip } from "./AssistantCitationChip";
 import { GuestMessageName } from "./guestMessageStyle";
 import { TimelineRowTimestamp } from "./TimelineRowParts";
-import { FoldedMessageHeader, useScheduledTaskTitle } from "./TimelineUserMessageRow";
+import {
+  AgentMessageHeader,
+  AutomationMessageHeader,
+  useScheduledTaskTitle,
+} from "./TimelineUserMessageRow";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
 
 export interface EditQueuedRunRequest {
@@ -593,41 +594,9 @@ function QueuedMessage(props: {
   const presentation = props.message ? resolveUserMessagePresentation(props.message) : null;
   const attribution = presentation?.attribution ?? null;
   const scheduledTaskId = presentation?.scheduledTaskId;
-  const senderThreadId = props.message?.senderThreadId;
-  // A linked environment's agent sent it from a thread there.
-  const senderRef =
-    props.message?.linkedSender ??
-    (senderThreadId === undefined ? null : scopeThreadRef(props.environmentId, senderThreadId));
   const [expanded, setExpanded] = useState(false);
   const taskTitle = useScheduledTaskTitle(props.environmentId, scheduledTaskId);
-  const senderShell = useQuietThreadShell(attribution === "agent" ? senderRef : null);
-  const linkedSenderEnvironment = useEnvironment(
-    props.message?.linkedSender?.environmentId ?? null,
-  );
-  const senderTitle = senderShell?.title.trim() || props.message?.linkedSender?.title.trim();
-  const summaryText =
-    attribution === "automation" || attribution === "agent"
-      ? assistantCitationsToPlainText(props.previewText).trim()
-      : "";
-  const fold =
-    attribution === "automation"
-      ? {
-          icon: CalendarClockIcon,
-          label: gt`Automation`,
-          fitLabel: true,
-          summary: taskTitle ?? summaryText.split(/\r?\n/, 1)[0] ?? "",
-        }
-      : attribution === "agent"
-        ? {
-            icon: MessagesSquareIcon,
-            label:
-              senderTitle ||
-              gt({ context: "fallback name of the agent that sent a message" })`Agent`,
-            fitLabel: !senderTitle,
-            summary: summaryText.split(/\r?\n/).find((line) => line.trim()) ?? "",
-          }
-        : null;
-  const bodyVisible = fold === null || expanded;
+  const isAutomation = attribution === "automation";
 
   return (
     <>
@@ -648,25 +617,33 @@ function QueuedMessage(props: {
             : attribution === "guest"
               ? "border-guest/50 text-muted-foreground"
               : "border-muted-foreground/40 text-muted-foreground",
-          fold === null && "px-3 py-2",
-          fold !== null && expanded && "w-full",
+          !isAutomation && "px-3 py-2",
+          isAutomation && expanded && "w-full",
         )}
       >
-        {fold ? (
-          <FoldedMessageHeader
-            icon={fold.icon}
-            label={fold.label}
-            fitLabel={fold.fitLabel}
-            summary={fold.summary}
+        {attribution === "agent" && props.message ? (
+          <AgentMessageHeader
+            message={props.message}
+            environmentId={props.environmentId}
+            onOpenThread={props.onOpenThread}
+          />
+        ) : null}
+        {isAutomation ? (
+          <AutomationMessageHeader
+            summary={
+              taskTitle ??
+              assistantCitationsToPlainText(props.previewText).trim().split(/\r?\n/, 1)[0] ??
+              ""
+            }
             expanded={expanded}
             onToggle={() => setExpanded((value) => !value)}
           />
         ) : null}
-        {bodyVisible ? (
+        {!isAutomation || expanded ? (
           <div
             className={cn(
               "flex flex-col gap-2",
-              fold !== null && "max-h-96 overflow-auto px-3 pb-2",
+              isAutomation && "max-h-96 overflow-auto px-3 pb-2",
             )}
           >
             {props.thumbnails.length > 0 ? (
@@ -705,17 +682,6 @@ function QueuedMessage(props: {
       <div className="flex items-center gap-0.5 pe-1 text-xs text-muted-foreground">
         {props.message ? (
           <span className="me-1 flex items-center gap-2 px-1 opacity-0 transition-opacity duration-200 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover/queued:opacity-100">
-            {attribution === "agent" &&
-            senderRef &&
-            // Only an environment this client is connected to can open the sender's thread there.
-            (props.message?.linkedSender === undefined || linkedSenderEnvironment !== null) ? (
-              <InlineButton
-                tone="muted"
-                onClick={() => props.onOpenThread(senderRef.threadId, senderRef.environmentId)}
-              >
-                <T>Open thread</T>
-              </InlineButton>
-            ) : null}
             {scheduledTaskId ? (
               <InlineButton
                 tone="muted"

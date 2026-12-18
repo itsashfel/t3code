@@ -28,8 +28,6 @@ test(
       messages: [`See :codex-file-citation{path="${FILE}" line_range_start="2"}`],
     });
     await t3.open(thread);
-    // A message sent through the CLI shows collapsed under its sender.
-    await screen.getByRole("button", /^Agent See/).tap();
 
     const citation = screen.getByRole("link", /^100% #1\? draft\.md/);
     await expect(citation).toBeVisible();

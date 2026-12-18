@@ -510,7 +510,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         wrapLabel
         icon={
           <CircleAlertIcon
-            className={cn("size-4", warning ? "text-warning" : "text-destructive")}
+            className={cn("size-3.5", warning ? "text-warning" : "text-destructive")}
           />
         }
         label={
@@ -529,12 +529,12 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         }
       >
         {!warning ? (
-          <p className="ms-7.5 whitespace-pre-wrap break-words py-1 text-sm leading-relaxed text-foreground/80">
+          <p className="ms-6 whitespace-pre-wrap break-words py-1 text-sm leading-relaxed text-foreground/80">
             {item.failure.message}
           </p>
         ) : null}
         {verificationUrl !== undefined ? (
-          <div className="ms-7.5 pb-1">
+          <div className="ms-6 pb-1">
             <Button
               size="xs"
               variant="outline"
@@ -546,7 +546,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           </div>
         ) : null}
         {retryRunId !== null && onRetryWorkspacePreparation ? (
-          <div className="ms-7.5 pb-1">
+          <div className="ms-6 pb-1">
             <Button
               type="button"
               size="xs"
@@ -737,7 +737,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           <ToolActivityIconView
             icon={entryToolIcon}
             fallbackName={entryIconName}
-            className="block size-4 shrink-0 stroke-2"
+            className="block size-3.5 shrink-0 stroke-2"
             muted
           />
         </span>
@@ -829,7 +829,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           !toolIconAcceptsTint(entryToolIcon) ? (
             <XIcon aria-hidden className={cn("size-3 shrink-0", failedToolIconClassName)} />
           ) : null}
-          {canExpandProjectedItem ? (
+          {canExpandProjectedItem && groupView ? (
             <span
               className={cn(
                 "flex size-4 shrink-0 items-center justify-center",
@@ -878,7 +878,15 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       (expandedBody ||
         showsPlainToolOutput ||
         (workEntry.projectedItem && plainOutput === undefined)) ? (
-        <WorkLogDetails kind={item?.type === "file_change" ? "compact-panel" : "panel"}>
+        <WorkLogDetails
+          kind={
+            item?.type === "command_execution"
+              ? "command"
+              : item?.type === "file_change"
+                ? "compact-panel"
+                : "panel"
+          }
+        >
           {workEntry.projectedItem && plainOutput === undefined ? (
             <V2ItemInspector
               projectedItem={workEntry.projectedItem}
@@ -889,6 +897,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               onImageExpand={expandImage}
               source={ctx.turnItemSource}
               rowLabel={previewText}
+              failed={showFailedIndicator}
             />
           ) : showsPlainToolOutput && workEntry.projectedItem ? (
             <FetchedToolOutput
@@ -926,7 +935,7 @@ function QuestionAnswerHistory({
   }));
   const urls = useAssetUrls(activeThreadEnvironmentId, resources);
   return (
-    <div className="ms-7.5 mt-2 space-y-2" onClick={stopRowToggle}>
+    <div className="ms-6 mt-2 space-y-2" onClick={stopRowToggle}>
       {[
         ...new Set([
           ...Object.keys(answer.questionTextById ?? {}),

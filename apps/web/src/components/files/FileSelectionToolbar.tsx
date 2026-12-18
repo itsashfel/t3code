@@ -1,6 +1,5 @@
 import type { EditorSelection } from "@pierre/diffs/edit";
 import { useGT } from "gt-react";
-import { MessageCircleIcon, QuoteIcon } from "lucide-react";
 import {
   useEffect,
   useEffectEvent,
@@ -20,6 +19,7 @@ import {
 } from "~/lib/selectionActions";
 
 import { Button } from "../ui/button";
+import { SelectionToolbar } from "../ui/selection-toolbar";
 import { usePortalContainer } from "../ui/portal-container";
 
 export interface FileLineSelectionRange {
@@ -244,47 +244,36 @@ export function FileSelectionToolbar({
   };
 
   return createPortal(
-    <div
+    <SelectionToolbar
+      onDismiss={dismiss}
       ref={setToolbarRef}
-      role="toolbar"
-      aria-label={gt`Selection actions`}
       data-file-selection-toolbar=""
-      className="fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
       onPointerDown={(event) => {
         event.preventDefault();
         event.stopPropagation();
       }}
-      onKeyDown={(event) => {
-        event.stopPropagation();
-        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-          event.preventDefault();
-          dismiss();
-        }
-      }}
     >
       <Button
         type="button"
-        size="sm"
+        size="toolbar-item"
         variant="ghost"
-        aria-label={gt`Quote selection in composer`}
+        aria-description={gt`Quote selection in composer`}
         onClick={handleQuote}
       >
-        <QuoteIcon aria-hidden="true" />
-        {gt({ context: "verb, quotes selected code into the prompt" })`Quote`}
+        {gt`Add to chat`}
       </Button>
       {onComment ? (
         <Button
           type="button"
-          size="sm"
+          size="toolbar-item"
           variant="ghost"
           aria-label={gt`Comment on selection`}
           onClick={handleComment}
         >
-          <MessageCircleIcon aria-hidden="true" />
           {gt({ context: "verb, adds a comment on selected code" })`Comment`}
         </Button>
       ) : null}
-    </div>,
+    </SelectionToolbar>,
     portalContainer ?? view.document.body,
   );
 }

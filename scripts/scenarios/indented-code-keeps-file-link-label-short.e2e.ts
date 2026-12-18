@@ -18,7 +18,6 @@ test(
       ],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent Example link syntax/).tap();
     const link = screen.getByRole("link", /^index\.ts/);
     await link.waitFor();
     await app.screenshot("file-link-after-indented-code");

@@ -9495,7 +9495,6 @@
   "ffabe82493bb2edc": "Selection is too long to cite",
   "dcb66ca96253d444": "Quote selection in composer",
   "3f14c9a413fb5094": "Shorten selection",
-  "4890679e56d95cb0": "Quote",
   "b6b373dd217d8ca9": "Ask in side chat",
   "a64fc1719e73c34e": "Read from here",
   "f6b33f6c6ccc404d": "Selection actions",
@@ -10451,13 +10450,11 @@
     ]
   ],
   "5d10a3131a8d5949": "Automation",
-  "5582011065039481": "Agent",
   "d506b798402041ab": "Send now",
   "0a390286be34ef82": "Saving",
   "aa48b4d278b7fae5": "Editing in the composer",
   "49414ffb9aed57ab": "Remove from queue",
   "de5c52c3f47ff209": "Sent by T3 Code",
-  "ded43a280aed9f20": "Open thread",
   "7635dd64bbbe10ec": "Open automation",
   "a5f0bcfda41e0b8c": "Resume reading",
   "945aec5c9eb93728": "Pause reading",
@@ -23069,5 +23066,8 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide"
+  "f105ebba00bd4f07": "Could not start a review guide",
+  "edef310e9bb851f0": "Success",
+  "bdb6ce8e9bed8463": "Shell",
+  "4e7c2a355bae7758": ["Subagent of ", ["title"]]
 }

@@ -316,7 +316,20 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-message-action-hover: var(--message-action-hover);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--contrast-sidebar-foreground);
-  --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
+  --color-sidebar-muted-foreground: var(
+    --thread-sidebar-muted,
+    var(--contrast-sidebar-muted-foreground)
+  );
+  --color-sidebar-title: color-mix(
+    in srgb,
+    var(--contrast-sidebar-foreground) 30%,
+    var(--contrast-foreground)
+  );
+  --color-sidebar-label: color-mix(
+    in srgb,
+    var(--contrast-secondary-label) 80%,
+    var(--contrast-foreground)
+  );
   --color-sidebar-control-surface: var(--sidebar-control-surface);
   --color-sidebar-row-hover: var(--contrast-sidebar-row-hover);
   --color-sidebar-row-active: var(--contrast-sidebar-row-active);
@@ -325,6 +338,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  --radius-surface: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
@@ -1368,6 +1382,12 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
    surfaces. */
 [data-app-sidebar] {
+  --thread-sidebar-muted: color-mix(
+    in srgb,
+    var(--contrast-sidebar-muted-foreground) 65%,
+    var(--contrast-foreground)
+  );
+  --sidebar-icon-color: var(--thread-sidebar-muted);
   --background: var(--color-zinc-25);
   --foreground: var(--color-zinc-900);
   --card: var(--color-white);
@@ -2070,6 +2090,7 @@ body {
 
 /* Keep tight Markdown lists compact while preserving paragraph breaks in loose lists. */
 .chat-markdown :is(h1, h2, h3, h4, h5, h6) + p:has(+ :is(ul, ol)),
+.chat-markdown li > p:has(+ :is(ul, ol)),
 .chat-markdown :is(ul, ol):has(+ p) {
   margin-bottom: 0.375rem;
 }
@@ -2079,7 +2100,6 @@ body {
   margin-top: 0.375rem;
 }
 
-.chat-markdown li + li,
 .chat-markdown li > :is(ul, ol) {
   margin-block: 0.125rem 0;
 }
@@ -2114,7 +2134,11 @@ body {
   font-size: 1.25rem;
 }
 
-:is(.chat-markdown, .composer-tiptap) h2 {
+.chat-markdown h2 {
+  font-size: 1.25em;
+}
+
+.composer-tiptap h2 {
   font-size: 1.125rem;
 }
 
@@ -2144,15 +2168,6 @@ body {
   box-shadow: none;
 }
 
-/* A PR body sits under the PR title, so its headings stay a step below it. */
-[data-pr-markdown] .chat-markdown :is(h1, h2) {
-  font-size: 1rem;
-}
-
-[data-pr-markdown] .chat-markdown h3 {
-  font-size: 0.9375rem;
-}
-
 :is(.chat-markdown, .composer-tiptap) ul {
   /* Reset for nested uls under a widened ol. --list-gutter is an inherited
      custom property, so without this a task-list under a multi-digit ordered
@@ -2171,22 +2186,23 @@ body {
   list-style-type: decimal;
 }
 
-/* Replies indent lists further than the composer, where the text stays under the typed marker. */
-.chat-markdown ul {
+/* Reserve the wider gutter only at the start of a list. Nested lists use the
+   compact gutter above, including the per-font minimum for ordered markers. */
+.chat-markdown ul:not(li > ul) {
   --list-gutter: 1.75rem;
-  padding-inline-start: 1.375rem;
 }
 
-/* The rest of the gutter sits between the marker and the text. */
-.chat-markdown ul > li {
-  padding-inline-start: 0.375rem;
-}
-
-.chat-markdown ol {
+.chat-markdown ol:not(li > ol) {
   --list-gutter: max(1.75rem, var(--list-marker-sans, 0px));
 }
 
-.chat-markdown ol > li {
+/* The rest of the gutter sits between the bullet and the text. */
+.chat-markdown ul {
+  padding-inline-start: calc(var(--list-gutter) - 0.375rem);
+}
+
+.chat-markdown ul > li,
+.chat-markdown ol:not(li > ol) > li {
   padding-inline-start: 0.375rem;
 }
 
@@ -2378,6 +2394,32 @@ body {
   }
 }
 
+/* PRs and issues share the transcript's type scale. Limit prose at the block level
+   so tables, code blocks and media can still use the full review pane. */
+[data-pr-markdown] .chat-markdown {
+  & :is(h1, h2, h3, h4, h5, h6, hr),
+  & :is(p, ul, ol, blockquote):not(:has(img, video, pre, table)) {
+    max-inline-size: 50rem;
+  }
+
+  & li > :is(ul, ol) {
+    margin-block-start: 0.375rem;
+  }
+
+  & li:has(> :is(ul, ol)) + li {
+    margin-block-start: 0.625rem;
+  }
+
+  & :is(ul, ol):has(+ p) {
+    margin-block-end: 0.875rem;
+  }
+
+  & hr {
+    margin-block: 1.25rem;
+    border-color: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+}
+
 .composer-tiptap hr {
   margin: 0.65rem 0;
 }
@@ -2443,7 +2485,7 @@ body {
 }
 
 .chat-markdown strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .chat-markdown pre {
@@ -2569,15 +2611,13 @@ body {
   border-collapse: collapse;
   overflow-wrap: normal;
   word-break: normal;
-  /* One step under 15px prose. */
-  font-size: 0.875rem;
+  font-size: 0.9375em;
 }
 
-/* Top-aligned so wrapped rows share a first line, and the outer columns sit
-   flush with the surrounding prose. */
+/* Top-aligned so wrapped rows share a first line. */
 .chat-markdown th,
 .chat-markdown td {
-  padding: 0.55rem 0.75rem;
+  padding: 0.59375rem 0.75rem;
   text-wrap: pretty;
   text-align: start;
   vertical-align: top;
@@ -2588,6 +2628,10 @@ body {
 }
 
 .chat-markdown :is(th, td):last-child {
+  padding-inline-end: 1.25rem;
+}
+
+.chat-markdown :is(th, td):only-child {
   padding-inline-end: 0;
 }
 

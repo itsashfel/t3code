@@ -1121,7 +1121,7 @@ export function WorkflowInbox({
           hidden={listHidden}
           className="flex min-h-0 w-full flex-col border-r md:w-[42%] md:max-w-[620px] md:min-w-[340px]"
         >
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b px-2 py-1.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/60 p-2.5">
             <div className="relative min-w-36 flex-1">
               <Input
                 ref={filterInput}
@@ -1236,7 +1236,7 @@ export function WorkflowInbox({
           {snapshot === undefined ? (
             <div role="status" aria-label={gt`Loading workflow runs`} className="flex-1 py-1">
               {SKELETON_ROWS.map((index) => (
-                <div key={index} className="flex h-8 items-center gap-2 px-3">
+                <div key={index} className="flex h-14 items-center gap-2 px-3">
                   <span className="size-3.5 rounded-full bg-muted" />
                   <span
                     className="h-2.5 rounded bg-muted"
@@ -1297,7 +1297,7 @@ export function WorkflowInbox({
               />
             </div>
           )}
-          <footer className="flex shrink-0 items-center gap-3 border-t px-3 py-1.5 text-xs text-muted-foreground">
+          <footer className="flex shrink-0 items-center gap-3 border-t border-border/60 px-4 py-2 text-xs text-muted-foreground">
             <span className="min-w-0 flex-1 truncate tabular-nums">
               {allRuns
                 ? `${gt`${plural({ count: queue.length }, { one: part`${{ count: queue.length }} run`, other: part`${{ count: queue.length }} runs` })}`} · ${gt`${{ count: waiting }} waiting on you`}`
@@ -1461,10 +1461,9 @@ function InboxList({
         if (event.target !== event.currentTarget) return;
         event.currentTarget.closest<HTMLElement>("[role=listbox]")?.focus({ preventScroll: true });
       }}
-      // Measured, not fixed: the row is 2rem, which the interface font size setting scales.
-      estimatedItemSize={32}
+      estimatedItemSize={56}
       // Legend counts style padding (not class padding) in its size and row positions.
-      style={{ paddingTop: 4, paddingBottom: 4 }}
+      style={{ paddingTop: 6, paddingBottom: 6 }}
       className="min-h-0 flex-1 overflow-x-hidden overscroll-y-contain"
     />
   );
@@ -1513,10 +1512,10 @@ function InboxRowItem({
       aria-setsize={count}
       data-inbox-row={row.key}
       className={cn(
-        "group flex h-8 cursor-pointer items-center gap-2 border-l-2 pr-3 pl-2.5 text-sm",
+        "group mx-1.5 grid min-h-14 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-lg px-3 py-2 text-sm [&>:first-child]:row-span-2",
         current
-          ? "border-l-primary bg-accent group-focus-visible/list:ring-1 group-focus-visible/list:ring-ring group-focus-visible/list:ring-inset forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "border-l-transparent hover:bg-accent/50",
+          ? "bg-interaction-selected group-focus-visible/list:ring-1 group-focus-visible/list:ring-ring group-focus-visible/list:ring-inset forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-interaction-hover",
         answered !== null && "text-muted-foreground",
       )}
       onClick={onPick}
@@ -1528,15 +1527,25 @@ function InboxRowItem({
       ) : (
         <ItemGlyph item={row.item} />
       )}
-      <span className={cn("min-w-0 flex-1 truncate", answered !== null && "line-through")}>
+      <span
+        className={cn(
+          "col-start-2 row-start-1 min-w-0 truncate font-medium",
+          answered !== null && "line-through",
+        )}
+      >
         {title}
       </span>
-      {node === null ? null : <WorkflowRunTrack node={node} className="hidden sm:flex" />}
+      {node === null || (node.run.endedAt !== null && !node.run.progress?.done) ? null : (
+        <WorkflowRunTrack
+          node={node}
+          className="col-start-3 row-start-2 hidden justify-self-end sm:flex"
+        />
+      )}
       {answered !== null || pending !== null || asks || node === null ? (
         <>
           <span
             className={cn(
-              "w-28 shrink-0 truncate text-xs",
+              "col-start-2 row-start-2 truncate text-xs",
               failed
                 ? "text-destructive-foreground"
                 : asks && pending === null
@@ -1559,7 +1568,12 @@ function RunPhase({ node, nowMs }: { readonly node: WorkflowRunNode; readonly no
   const phase = useWorkflowRunPhase(node, nowMs);
   return (
     <>
-      <span className={cn("w-28 shrink-0 truncate text-xs", WORKFLOW_TONE_TEXT[phase.tone])}>
+      <span
+        className={cn(
+          "col-start-2 row-start-2 truncate text-xs",
+          phase.tone === "done" ? "text-success-foreground" : WORKFLOW_TONE_TEXT[phase.tone],
+        )}
+      >
         {phase.text}
       </span>
       <RowAge value={phase.since} nowMs={nowMs} />
@@ -1571,7 +1585,7 @@ function RowAge({ value, nowMs }: { readonly value: string | null; readonly nowM
   return (
     <span
       data-row-age
-      className="w-16 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+      className="col-start-3 row-start-1 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
     >
       {value === null ? null : formatRelativeTimeLabel(value, nowMs)}
     </span>

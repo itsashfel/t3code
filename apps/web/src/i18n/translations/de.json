@@ -9725,7 +9725,6 @@
   "ffabe82493bb2edc": "Die Auswahl ist zu lang zum Zitieren",
   "dcb66ca96253d444": "Auswahl im Eingabefeld zitieren",
   "3f14c9a413fb5094": "Auswahl kürzen",
-  "4890679e56d95cb0": "Quote",
   "b6b373dd217d8ca9": "Im Nebenchat fragen",
   "a64fc1719e73c34e": "Ab hier vorlesen",
   "f6b33f6c6ccc404d": "Auswahlaktionen",
@@ -10717,13 +10716,11 @@
     ]
   ],
   "5d10a3131a8d5949": "Automatisierung",
-  "5582011065039481": "Agent",
   "d506b798402041ab": "Jetzt senden",
   "0a390286be34ef82": "Wird gespeichert",
   "aa48b4d278b7fae5": "Wird im Eingabefeld bearbeitet",
   "49414ffb9aed57ab": "Aus der Warteschlange entfernen",
   "de5c52c3f47ff209": "Von T3 Code gesendet",
-  "ded43a280aed9f20": "Thread öffnen",
   "7635dd64bbbe10ec": "Automatisierung öffnen",
   "a5f0bcfda41e0b8c": "Vorlesen fortsetzen",
   "945aec5c9eb93728": "Vorlesen pausieren",
@@ -23415,5 +23412,8 @@
   "8a7fde7c3ead39fc": "Review-Leitfaden bereit",
   "6d7f7e9d1c304fbf": "Review-Leitfaden fehlgeschlagen",
   "3c0251c48f1b09b1": "Leitfaden öffnen",
-  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden"
+  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden",
+  "edef310e9bb851f0": "Erfolgreich",
+  "bdb6ce8e9bed8463": "Shell",
+  "4e7c2a355bae7758": ["Subagent von ", ["title"]]
 }

@@ -16,7 +16,7 @@ import {
   SearchIcon,
   SmartphoneIcon,
   SquarePenIcon,
-  TerminalIcon,
+  SquareTerminalIcon,
   HammerIcon,
   WrenchIcon,
   Code2Icon,
@@ -27,7 +27,7 @@ import { useAssetUrlState } from "../../assets/assetUrls";
 import { cn } from "~/lib/utils";
 import { TimelineRowCtx } from "./timelineRowContext";
 
-export const failedToolIconClassName = "text-tool-error-icon/40";
+export const failedToolIconClassName = "text-tool-error-icon/80";
 
 export function toolIconAcceptsTint(toolIcon: ToolActivityIcon | undefined): boolean {
   return toolIcon === undefined;
@@ -82,7 +82,7 @@ export function ToolActivityIconView(props: {
   className: string;
   muted: boolean;
 }) {
-  const fallbackClassName = cn(props.className, props.muted && "opacity-70 light:brightness-60");
+  const fallbackClassName = cn(props.className, props.muted && "opacity-90 light:brightness-60");
   if (!props.icon) {
     return <WorkEntryIcon name={props.fallbackName} className={fallbackClassName} />;
   }
@@ -123,7 +123,7 @@ export function ToolActivityIconView(props: {
     <NativeAppToolActivityIcon
       app={props.icon.app}
       fallbackName={props.fallbackName}
-      className={cn(props.className, "size-5")}
+      className={props.className}
       muted={props.muted}
     />
   );
@@ -144,7 +144,7 @@ function NativeAppToolActivityIcon(props: {
     return (
       <WorkEntryIcon
         name={props.fallbackName}
-        className={cn(props.className, props.muted && "opacity-70 light:brightness-60")}
+        className={cn(props.className, props.muted && "opacity-90 light:brightness-60")}
       />
     );
   }
@@ -189,7 +189,7 @@ function ToolActivityImageIcon(props: {
       {displayedSrc === null ? (
         <WorkEntryIcon
           name={props.fallbackName}
-          className={cn(props.className, props.muted && "opacity-70 light:brightness-60")}
+          className={cn(props.className, props.muted && "opacity-90 light:brightness-60")}
         />
       ) : null}
       {displayedSrc ? (
@@ -266,7 +266,7 @@ function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className
     case "square-pen":
       return <SquarePenIcon className={className} aria-hidden />;
     case "terminal":
-      return <TerminalIcon className={className} aria-hidden />;
+      return <SquareTerminalIcon className={className} aria-hidden />;
     case "wrench":
       return <WrenchIcon className={className} aria-hidden />;
     case "x":

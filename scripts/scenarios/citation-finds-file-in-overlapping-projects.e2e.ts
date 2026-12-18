@@ -23,7 +23,6 @@ test(
     await runPromise(cli(["project", "add", nested, "--title", "Report docs"]));
     try {
       await t3.open(thread);
-      await screen.getByRole("button", /^Agent See/).tap();
       await screen.getByRole("link", /^quarterly-handoff\.txt/).tap();
 
       try {

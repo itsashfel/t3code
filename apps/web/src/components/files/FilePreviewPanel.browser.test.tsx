@@ -8,7 +8,7 @@ import {
 import { AsyncResult } from "effect/reactivity";
 import { StrictMode, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { cdp, userEvent } from "vite-plus/test/browser";
+import { cdp, page, userEvent } from "vite-plus/test/browser";
 import { act, fakeTimers, render } from "../../../test/render";
 import appCss from "~/index.css?inline";
 import { isMacPlatform } from "~/lib/utils";
@@ -943,17 +943,10 @@ describe("source file highlight quoting", () => {
     });
 
     await userEvent.keyboard("{Shift>}{ArrowDown}{ArrowDown}{ArrowRight}{/Shift}");
-    const quoteButton = await vi.waitFor(() => {
-      const toolbar = document.querySelector("[data-file-selection-toolbar]");
-      expect(toolbar).not.toBeNull();
-      const button = toolbar!.querySelector<HTMLButtonElement>(
-        'button[aria-label="Quote selection in composer"]',
-      );
-      expect(button).not.toBeNull();
-      return button!;
-    });
-
-    await userEvent.click(quoteButton);
+    await page
+      .getByRole("toolbar", { name: "Selection actions" })
+      .getByRole("button", { name: "Add to chat" })
+      .click();
     await vi.waitFor(() => {
       const comments =
         useComposerDraftStore.getState().getComposerDraft(quoteThread)?.reviewComments ?? [];

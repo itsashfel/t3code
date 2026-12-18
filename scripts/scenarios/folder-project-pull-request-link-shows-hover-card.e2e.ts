@@ -71,7 +71,6 @@ test(
       messages: [`Please look at ${URL}`],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent Please/).tap();
     await browser.locator(`a[href="${URL}"]`).last().hover();
     const card = screen.getByText("Edited README via GitHub", { exact: true });
     await card.waitFor({ timeout: 5_000 }).catch(() => undefined);

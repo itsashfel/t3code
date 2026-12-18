@@ -98,7 +98,7 @@ export function V2LifecycleRow(props: {
         wrapLabel
         icon={
           <span className="flex size-4 items-center justify-center text-icon-muted">
-            <CircleStopIcon aria-hidden className="block size-4 shrink-0 stroke-2" />
+            <CircleStopIcon aria-hidden className="block size-3.5 shrink-0 stroke-2" />
           </span>
         }
         label={
@@ -166,7 +166,7 @@ export function V2LifecycleRow(props: {
     return (
       <WorkLogRow
         data-v2-item-type={item.type}
-        icon={<T3Wordmark className="size-4 text-icon-muted" aria-hidden />}
+        icon={<T3Wordmark className="size-3.5 text-icon-muted" aria-hidden />}
         label={
           item.title ? (
             <T>

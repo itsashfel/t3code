@@ -28,7 +28,6 @@ test(
     await runPromise(cli(["theme", "set", `${project}/nightfall.json`], [0, 1]));
 
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^notes\.txt/).tap();
 
     try {

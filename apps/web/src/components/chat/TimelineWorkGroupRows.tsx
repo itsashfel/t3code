@@ -125,7 +125,7 @@ function WorkingTimer({ createdAt }: { createdAt: string }) {
   );
 }
 
-const groupedWorkEntryHeight = 28;
+const groupedWorkEntryHeight = 32;
 const workGroupOverflowAllowance = 2 * groupedWorkEntryHeight;
 const workGroupOverflowAllowanceVar = "--work-group-overflow-allowance";
 
@@ -284,7 +284,7 @@ function ExpandedWorkGroupEntries({
   }, [updateScrollFades]);
 
   const renderEntry = ({ item }: { item: TimelineWorkEntry }) => (
-    <div className="min-h-7">
+    <div className="min-h-8">
       <SimpleWorkEntryRow key={item.id} workEntry={item} workspaceRoot={workspaceRoot} />
     </div>
   );
@@ -368,8 +368,8 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     <T>Working...</T>
   );
   return (
-    <div className="border-b border-border/80 pb-2 pt-1">
-      <div className="flex h-6 min-w-0 items-baseline gap-2 px-1 text-sm leading-relaxed text-muted-foreground tabular-nums">
+    <div className="pb-2 pt-1">
+      <div className="flex h-6 min-w-0 items-baseline gap-2 pe-1 text-sm leading-relaxed text-muted-foreground tabular-nums">
         <span
           ref={shimmer ? observeVisibleAnimation : undefined}
           className="relative shrink-0 overflow-hidden whitespace-nowrap"
@@ -583,7 +583,7 @@ function LiveActivityContent({
               <ToolActivityIconView
                 icon={toolIcon}
                 fallbackName={iconName}
-                className="block size-4 shrink-0 stroke-2"
+                className="block size-3.5 shrink-0 stroke-2"
                 muted={!highlighted}
               />
             )}
@@ -661,7 +661,7 @@ export function LiveWorkEntryTimelineRow({
               <ToolActivityIconView
                 icon={undefined}
                 fallbackName="brain"
-                className="block size-4 shrink-0 stroke-2"
+                className="block size-3.5 shrink-0 stroke-2"
                 muted
               />
             </span>
@@ -756,7 +756,7 @@ function WorkGroupHeader(props: {
         <ToolActivityIconView
           icon={props.toolIcon}
           fallbackName={props.iconName}
-          className="size-4 shrink-0 stroke-2 text-icon-muted"
+          className="size-3.5 shrink-0 stroke-2 text-icon-muted"
           muted
         />
       }

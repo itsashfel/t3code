@@ -14,7 +14,6 @@ test(
       messages: ["Steps:\n\n1. Install\n2. Configure\n3. Deploy\n\nThen report back."],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent Steps/).tap();
     await screen.getByText("Configure", { exact: true }).waitFor();
 
     await browser.evaluate(() => {

@@ -1337,11 +1337,7 @@ export function PullRequestsPage() {
   const openPanelControls = (
     <div
       className={cn(
-        "absolute top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex items-center gap-1 [-webkit-app-region:no-drag]",
-        // Over a docked panel, center in its compact tab bar, as the thread view does.
-        rightPanelState.isOpen && !rightPanelMaximized
-          ? "h-10 wco:h-[var(--workspace-topbar-height)]"
-          : "h-[var(--workspace-topbar-height)]",
+        "absolute top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex h-[var(--workspace-topbar-height)] items-center gap-1 [-webkit-app-region:no-drag]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-workspace-titlebar-controls

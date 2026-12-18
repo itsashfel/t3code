@@ -489,7 +489,7 @@ export function PullRequestSection({
         ref={headingRef}
         className="sticky top-0 z-10 flex w-full items-center bg-background pr-4 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent"
       >
-        <CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-3 text-left text-xs font-medium text-muted-foreground hover:text-foreground">
+        <CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-3.5 text-left text-panel font-medium text-muted-foreground hover:text-foreground">
           <span>{title}</span>
           <ChevronRightIcon
             aria-hidden
@@ -502,7 +502,7 @@ export function PullRequestSection({
         {actions}
       </div>
       <CollapsiblePanel keepMounted={keepMounted} animate={open !== "revealed"}>
-        <div className="px-4 pb-4">{children}</div>
+        <div className="px-4 pb-5">{children}</div>
       </CollapsiblePanel>
     </Collapsible>
   );
@@ -991,7 +991,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
       className="h-full overflow-y-auto pb-16 outline-none"
       data-pull-request-summary-scroll
     >
-      <section className="px-4 pt-2.5 pb-1">
+      <section className="px-4 pt-3 pb-2">
         <div className="space-y-2">
           <PullRequestMetaRow icon={<UsersIcon className="size-3.5" />} label={gt`Reviewers`}>
             <span className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -1343,7 +1343,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
                     )}`}
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {commentOrder === "oldest" ? showOldestCommentsButton : null}
                 {visibleItems.map(renderItem)}
                 {commentOrder === "newest" ? showOldestCommentsButton : null}

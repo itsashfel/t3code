@@ -28,7 +28,6 @@ test(
       messages: ['See :codex-file-citation{path="results.ipynb"}'],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^results\.ipynb/).tap();
 
     const output = screen.getByText(/a done$/);

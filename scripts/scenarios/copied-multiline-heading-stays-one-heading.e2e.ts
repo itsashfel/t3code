@@ -13,8 +13,6 @@ test(
     const project = await t3.project("demo");
     const thread = await t3.thread({ project, title: "Headings", messages: [MESSAGE] });
     await t3.open(thread);
-    // A message sent through the CLI shows collapsed under its sender.
-    await screen.getByRole("button", /^Agent one/).tap();
     await expect(screen.getByText("after")).toBeVisible();
 
     await browser.evaluate(() => {

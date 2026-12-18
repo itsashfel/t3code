@@ -6,7 +6,7 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { ArrowUpIcon, MessageCircleIcon, TextQuoteIcon, Volume2Icon } from "lucide-react";
+import { ArrowUpIcon } from "lucide-react";
 import { use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
@@ -21,10 +21,10 @@ import {
   resolveSelectionToolbarMaxWidth,
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
-import { cn } from "~/lib/utils";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { Button } from "../ui/button";
+import { SelectionToolbar } from "../ui/selection-toolbar";
 import { usePortalContainer } from "../ui/portal-container";
 import { BackgroundThreadContext, HiddenThreadContext } from "./backgroundThread";
 
@@ -295,85 +295,55 @@ export function AssistantSelectionToolbar({
         key="quote"
         ref={citeButtonRef}
         type="button"
-        size="compact"
+        size="toolbar-item"
         variant="ghost"
         disabled={tooLong}
         data-assistant-cite-action={hiddenThread ? undefined : tooLong ? "disabled" : "enabled"}
-        aria-label={tooLong ? gt`Selection is too long to cite` : gt`Quote selection in composer`}
+        aria-description={
+          tooLong ? gt`Selection is too long to cite` : gt`Quote selection in composer`
+        }
         onClick={cite}
       >
-        <TextQuoteIcon aria-hidden="true" strokeWidth={1.5} />
-        {tooLong
-          ? gt`Shorten selection`
-          : gt({ context: "verb, button that quotes the selected text" })`Quote`}
+        {tooLong ? gt`Shorten selection` : gt`Add to chat`}
       </Button>
     ) : null,
     onAskInSideChat && !tooLong ? (
       <Button
         key="ask"
         type="button"
-        size="compact"
+        size="toolbar-item"
         variant="ghost"
         onClick={() => setQuestion("")}
       >
-        <MessageCircleIcon aria-hidden="true" strokeWidth={1.5} />
         {gt`Ask in side chat`}
       </Button>
     ) : null,
     readFromHere?.canRead(messageId) ? (
-      <Button key="read" type="button" size="compact" variant="ghost" onClick={read}>
-        <Volume2Icon aria-hidden="true" strokeWidth={1.5} />
+      <Button key="read" type="button" size="toolbar-item" variant="ghost" onClick={read}>
         {gt`Read from here`}
       </Button>
     ) : null,
   ].filter((button) => button !== null);
   if (question === null && buttons.length === 0) return null;
   return createPortal(
-    <div
+    <SelectionToolbar
+      onDismiss={dismiss}
       ref={toolbarRef}
-      role="toolbar"
-      aria-label={gt`Selection actions`}
-      className={cn(
-        "fixed z-50 flex flex-wrap items-center gap-0.5 rounded-xl border bg-message p-0.5 text-message-foreground shadow-lg",
-        question !== null && "w-80",
-      )}
+      className={question === null ? undefined : "w-80"}
       onPointerDown={(event) => {
         if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
       }}
-      onKeyDown={(event) => {
-        event.stopPropagation();
-        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-          event.preventDefault();
-          dismiss();
-        }
-      }}
     >
       {question === null ? (
-        buttons.flatMap((button, index) =>
-          index === 0
-            ? [button]
-            : [
-                <span
-                  key={`separator-${button.key}`}
-                  aria-hidden="true"
-                  className="mx-0.5 h-4 w-px bg-border"
-                />,
-                button,
-              ],
-        )
+        buttons
       ) : (
         <form
-          className="flex min-w-0 flex-1 items-center gap-1.5 ps-2"
+          className="flex min-w-0 flex-1 items-center gap-1.5 py-0.5 ps-2 pe-0.5"
           onSubmit={(event) => {
             event.preventDefault();
             ask();
           }}
         >
-          <MessageCircleIcon
-            aria-hidden="true"
-            strokeWidth={1.5}
-            className="size-3.5 shrink-0 text-muted-foreground"
-          />
           <input
             autoFocus
             aria-label={gt`Question for the side chat`}
@@ -392,7 +362,7 @@ export function AssistantSelectionToolbar({
           </Button>
         </form>
       )}
-    </div>,
+    </SelectionToolbar>,
     portalContainer ?? document.body,
   );
 }

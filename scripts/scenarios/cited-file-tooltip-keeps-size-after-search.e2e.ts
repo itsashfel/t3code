@@ -19,7 +19,6 @@ test(
     await screen.getByRole("textbox").pressSequentially(`@${FILE}`);
     await screen.getByRole("option", FILE, { exact: false }).hover();
     await browser.keyboard.press("Escape");
-    await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^quarterly-figures\.md/).hover();
 
     try {

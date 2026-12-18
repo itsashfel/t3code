@@ -10596,7 +10596,6 @@
   "ffabe82493bb2edc": "Zaznaczenie jest za długie do zacytowania",
   "dcb66ca96253d444": "Zacytuj zaznaczenie w kompozytorze",
   "3f14c9a413fb5094": "Skróć zaznaczenie",
-  "4890679e56d95cb0": "Quote",
   "b6b373dd217d8ca9": "Zapytaj w czacie bocznym",
   "a64fc1719e73c34e": "Czytaj od tego miejsca",
   "f6b33f6c6ccc404d": "Działania na zaznaczeniu",
@@ -11600,13 +11599,11 @@
     ]
   ],
   "5d10a3131a8d5949": "Automatyzacja",
-  "5582011065039481": "Agent",
   "d506b798402041ab": "Wyślij teraz",
   "0a390286be34ef82": "Zapisywanie",
   "aa48b4d278b7fae5": "Edytowanie w kompozytorze",
   "49414ffb9aed57ab": "Usuń z kolejki",
   "de5c52c3f47ff209": "Wysłane przez T3 Code",
-  "ded43a280aed9f20": "Otwórz wątek",
   "7635dd64bbbe10ec": "Otwórz automatyzację",
   "a5f0bcfda41e0b8c": "Wznów czytanie",
   "945aec5c9eb93728": "Wstrzymaj czytanie",
@@ -25011,5 +25008,8 @@
   "8a7fde7c3ead39fc": "Przewodnik przeglądu gotowy",
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
-  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu"
+  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
+  "edef310e9bb851f0": "Sukces",
+  "bdb6ce8e9bed8463": "Powłoka",
+  "4e7c2a355bae7758": ["Podagent wątku „", ["title"], "”"]
 }

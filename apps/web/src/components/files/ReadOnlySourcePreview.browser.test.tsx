@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 
 import { render } from "../../../test/render";
@@ -205,15 +205,10 @@ describe("ReadOnlySourcePreview", () => {
     );
     window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
 
-    const quoteButton = await vi.waitFor(() => {
-      const button = document.querySelector<HTMLButtonElement>(
-        '[data-file-selection-toolbar] button[aria-label="Quote selection in composer"]',
-      );
-      expect(button).not.toBeNull();
-      return button!;
-    });
-
-    await userEvent.click(quoteButton);
+    await page
+      .getByRole("toolbar", { name: "Selection actions" })
+      .getByRole("button", { name: "Add to chat" })
+      .click();
     expect(onQuoteSelection).toHaveBeenCalledWith({
       startLine: 2,
       endLine: 4,

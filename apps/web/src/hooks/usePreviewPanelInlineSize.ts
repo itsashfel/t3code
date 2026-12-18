@@ -16,7 +16,7 @@ const PREVIEW_PANEL_MAX_WIDTH_FRACTION = 0.7;
 /** Below this, the sibling chat column's composer overflows. */
 const SIBLING_COLUMN_MIN_WIDTH = 360;
 const PREVIEW_PANEL_DEFAULT_WIDTH = 540;
-/** Until the user drags it, the panel takes this share of the row it splits with the chat. */
+/** Initial share of the row the panel splits with the chat. */
 const PREVIEW_PANEL_DEFAULT_ROW_FRACTION = 0.5;
 
 export function usePreviewPanelInlineSize(
@@ -25,6 +25,7 @@ export function usePreviewPanelInlineSize(
     readonly widthStorageKey?: string | undefined;
     readonly defaultWidth?: number | undefined;
     readonly container?: HTMLElement | null | undefined;
+    readonly proportional?: boolean;
   } = {},
 ): PreviewPanelInlineSize {
   const enabled = options.enabled ?? true;
@@ -32,10 +33,15 @@ export function usePreviewPanelInlineSize(
   const [maxWidth, setMaxWidth] = useState(() =>
     getPreviewPanelMaxWidth(typeof window === "undefined" ? 1280 : window.innerWidth),
   );
-  const [rowDefaultWidth, setRowDefaultWidth] = useState(PREVIEW_PANEL_DEFAULT_WIDTH);
+  const [rowWidth, setRowWidth] = useState(0);
   const { width, handlers } = useResizableWidth({
     storageKey: options.widthStorageKey ?? PREVIEW_PANEL_WIDTH_STORAGE_KEY,
-    defaultWidth: options.defaultWidth ?? rowDefaultWidth,
+    defaultWidth:
+      options.defaultWidth ??
+      (rowWidth
+        ? Math.round(rowWidth * PREVIEW_PANEL_DEFAULT_ROW_FRACTION)
+        : PREVIEW_PANEL_DEFAULT_WIDTH),
+    relativeTo: options.proportional ? rowWidth : undefined,
     minWidth: PREVIEW_PANEL_MIN_WIDTH,
     maxWidth,
     edge: "left",
@@ -45,13 +51,10 @@ export function usePreviewPanelInlineSize(
     // The panel's own window: a thread pop-out has its own width.
     const view = host.ownerDocument.defaultView ?? window;
     // Ref callbacks run before paint, so the width is clamped without an over-wide
-    // flash on mount. Only derived sizes are stored: the row resizes every frame
-    // of a sidebar drag, but unchanged values skip re-rendering the owner.
+    // flash on mount.
     const measure = () => {
       setMaxWidth(getPreviewPanelMaxWidth(view.innerWidth, row?.clientWidth));
-      if (row) {
-        setRowDefaultWidth(Math.round(row.clientWidth * PREVIEW_PANEL_DEFAULT_ROW_FRACTION));
-      }
+      if (row) setRowWidth(row.clientWidth);
     };
     measure();
     let frame = 0;

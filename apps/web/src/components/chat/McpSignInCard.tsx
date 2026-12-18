@@ -61,7 +61,7 @@ export function McpSignInCard({
         : { ok: true, value: result.value };
     },
   });
-  const icon = <McpServerIcon icon={listed?.icon} />;
+  const icon = <McpServerIcon icon={listed?.icon} className="size-3.5" />;
 
   if (signedIn || !allowed) {
     return (

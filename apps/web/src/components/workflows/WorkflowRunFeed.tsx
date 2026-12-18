@@ -504,7 +504,7 @@ export function WorkflowRunFeed({
   return (
     <AnswerDrafts.Provider value={answerDrafts}>
       <article aria-label={run.title} className="flex w-full min-w-0 flex-col px-5 pt-5 pb-10">
-        <header className="space-y-1">
+        <header className="space-y-1.5">
           {context}
           <Button
             size="sm"
@@ -528,7 +528,7 @@ export function WorkflowRunFeed({
             </button>
           )}
           <div className="flex items-center gap-2">
-            <h2 className="min-w-0 flex-1 text-base font-semibold break-words">{run.title}</h2>
+            <h2 className="min-w-0 flex-1 text-lg font-semibold break-words">{run.title}</h2>
             <WorkflowStateWord node={node} />
             {ended ? null : (
               <Button
@@ -627,7 +627,7 @@ export function WorkflowRunFeed({
           </div>
         ))}
         {withoutSteps ? null : (
-          <div className="mt-4 flex flex-col gap-4 @2xl/feed:flex-row @2xl/feed:items-start">
+          <div className="mt-5 flex flex-col gap-5 @2xl/feed:flex-row @2xl/feed:items-start">
             <WorkflowTimeline
               environmentId={environmentId}
               rows={feed}
@@ -846,7 +846,7 @@ function TimelineRow({
       aria-current={selected}
       className={cn(
         "group/row relative flex w-full min-w-0 cursor-pointer items-center gap-2.5 pe-2 text-left",
-        sub ? "py-1 ps-1" : "py-1.5",
+        sub ? "py-1.5 ps-1" : "py-2",
         enters ? "motion-safe:animate-step-in" : null,
       )}
       onClick={onPick}
@@ -855,7 +855,7 @@ function TimelineRow({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-y-0 end-0 rounded-md",
+          "pointer-events-none absolute inset-y-0 end-0 rounded-lg",
           "start-6",
           selected ? "bg-interaction-selected" : "group-hover/row:bg-interaction-hover",
         )}

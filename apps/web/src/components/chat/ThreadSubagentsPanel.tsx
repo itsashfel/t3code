@@ -93,11 +93,11 @@ import {
 } from "./threadSubagentsPanel.logic";
 
 const ROW_CLASS =
-  "group/subagent-row relative flex w-full items-center gap-2.5 rounded-md py-1.5 pr-1.5 text-left transition-colors hover:bg-interaction-hover";
+  "group/subagent-row relative flex w-full items-center gap-3 rounded-lg py-2.5 pr-2.5 text-left transition-colors hover:bg-interaction-hover";
 const HOVER_HIDE_CLASS =
   "transition-opacity group-hover/subagent-row:opacity-0 group-has-[[data-subagent-action]:focus-visible]/subagent-row:opacity-0 pointer-coarse:opacity-0";
 const TRIGGER_CLASS =
-  "flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
+  "flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
 
 interface PanelCtxValue {
   readonly threadRef: ScopedThreadRef;
@@ -184,6 +184,7 @@ function RowActionButton(props: {
 }
 
 function SubagentRowTrailing(props: {
+  readonly grouped?: boolean | undefined;
   readonly status: ThreadSubagentOverviewRow["status"];
   readonly active: boolean;
   readonly attention?: string | null;
@@ -192,7 +193,8 @@ function SubagentRowTrailing(props: {
   const m = useMessages();
   const failed = props.status === "failed";
   const hasElapsed = deriveSubagentElapsedMs(props.timing, 0) !== null;
-  const showLabel = props.active || failed || Boolean(props.attention) || !hasElapsed;
+  const showLabel =
+    props.active || failed || Boolean(props.attention) || (!hasElapsed && !props.grouped);
   return (
     <span
       className={cn(
@@ -250,7 +252,7 @@ function SubagentRowLayout(props: {
           {props.trailing ? (
             <span
               className={cn(
-                "ml-auto flex shrink-0 items-center gap-1 text-2xs tabular-nums",
+                "ml-auto flex shrink-0 items-center gap-1 text-xs tabular-nums",
                 hasActions && HOVER_HIDE_CLASS,
               )}
             >
@@ -259,7 +261,7 @@ function SubagentRowLayout(props: {
           ) : null}
         </span>
         {props.meta || props.updatedAt ? (
-          <span className="flex min-w-0 items-center gap-1.5 overflow-hidden text-2xs text-muted-foreground">
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
             {props.meta}
             {props.updatedAt ? (
               <span
@@ -299,7 +301,7 @@ function SubagentRowLayout(props: {
               props.triggerProps ? (
                 <button type="button" {...props.triggerProps} className={TRIGGER_CLASS} />
               ) : (
-                <div className="flex min-w-0 flex-1 items-center gap-2.5 text-left" />
+                <div className="flex min-w-0 flex-1 items-center gap-3 text-left" />
               )
             }
           >
@@ -312,13 +314,13 @@ function SubagentRowLayout(props: {
           {body}
         </button>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 text-left">{body}</div>
+        <div className="flex min-w-0 flex-1 items-center gap-3 text-left">{body}</div>
       )}
       {props.endAccessory}
       {props.actions ? (
         <span
           className={cn(
-            "absolute top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-r-md bg-background py-0.5 pr-0.5 pl-4",
+            "absolute top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-r-lg bg-background py-0.5 pr-0.5 pl-4",
             props.endAccessory ? "right-9" : "right-1",
             "[mask-image:linear-gradient(to_right,transparent,black_1rem)]",
             "pointer-events-none opacity-0 group-hover/subagent-row:pointer-events-auto group-hover/subagent-row:opacity-100",
@@ -335,6 +337,7 @@ function SubagentRowLayout(props: {
 }
 
 function RemoteSubagentRow(props: {
+  readonly grouped?: boolean | undefined;
   readonly row: ThreadSubagentOverviewRow;
   readonly subagent: OrchestrationV2Subagent & {
     readonly remoteChild: NonNullable<OrchestrationV2Subagent["remoteChild"]>;
@@ -392,6 +395,7 @@ function RemoteSubagentRow(props: {
         }
         trailing={
           <SubagentRowTrailing
+            grouped={props.grouped}
             status={row.status}
             active={row.active}
             timing={toSubagentElapsedInput(row)}
@@ -401,7 +405,7 @@ function RemoteSubagentRow(props: {
           preview ? (
             <span
               className={cn(
-                "min-w-0 flex-1 truncate",
+                "min-w-0 max-w-[56ch] truncate",
                 row.status === "failed" ? "text-destructive/90" : "text-muted-foreground/85",
               )}
             >
@@ -427,6 +431,7 @@ function RemoteSubagentRow(props: {
 }
 
 function SubagentRowItem(props: {
+  readonly grouped?: boolean;
   readonly row: ThreadSubagentOverviewRow;
   readonly depthOverride?: number;
 }) {
@@ -444,7 +449,11 @@ function SubagentRowItem(props: {
 
   if (subagent?.remoteChild !== undefined) {
     return (
-      <RemoteSubagentRow row={row} subagent={{ ...subagent, remoteChild: subagent.remoteChild }} />
+      <RemoteSubagentRow
+        grouped={props.grouped}
+        row={row}
+        subagent={{ ...subagent, remoteChild: subagent.remoteChild }}
+      />
     );
   }
 
@@ -641,6 +650,7 @@ function SubagentRowItem(props: {
         }
         trailing={
           <SubagentRowTrailing
+            grouped={props.grouped}
             status={status}
             active={active}
             attention={attention}
@@ -650,7 +660,7 @@ function SubagentRowItem(props: {
         meta={
           modelLabel || branchLabel || preview ? (
             <>
-              {modelLabel ? <span className="shrink-0">{modelLabel}</span> : null}
+              {modelLabel ? <span className="max-w-[50%] truncate">{modelLabel}</span> : null}
               {branchLabel ? (
                 <span className="inline-flex min-w-0 max-w-28 shrink-0 items-center gap-0.5 font-mono">
                   <GitBranchIcon aria-hidden className="size-2.5 shrink-0" />
@@ -660,7 +670,7 @@ function SubagentRowItem(props: {
               {preview ? (
                 <span
                   className={cn(
-                    "min-w-0 flex-1 truncate",
+                    "min-w-0 max-w-[56ch] truncate",
                     failed ? "text-destructive/90" : "text-muted-foreground/85",
                   )}
                 >
@@ -802,6 +812,57 @@ function SubagentRowItem(props: {
         </div>
       ) : null}
     </li>
+  );
+}
+
+function SubagentList({ rows }: { rows: readonly ThreadSubagentOverviewRow[] }) {
+  const gt = useGT();
+  const m = useMessages();
+  const groups: Record<"current" | "completed" | "idle", ThreadSubagentOverviewRow[]> = {
+    current: [],
+    completed: [],
+    idle: [],
+  };
+  let group = groups.current;
+  // Keep a whole subtree together, including finished parents with live children.
+  for (const row of rows) {
+    if (row.depth === 0) {
+      group =
+        !row.subtreeActive && (row.status === "completed" || row.status === "idle")
+          ? groups[row.status]
+          : groups.current;
+    }
+    group.push(row);
+  }
+  const list = (items: ThreadSubagentOverviewRow[], status?: "completed" | "idle") => (
+    <ul aria-label={gt`Subagents`} className="m-0 flex list-none flex-col gap-0.5 p-0">
+      {items.map((row) => (
+        <SubagentRowItem key={row.key} row={row} grouped={row.status === status} />
+      ))}
+    </ul>
+  );
+  return (
+    <>
+      {groups.current.length > 0 && list(groups.current)}
+      {(["completed", "idle"] as const).map((status) => {
+        const items = groups[status];
+        if (!items.length) return null;
+        return (
+          <details
+            key={status}
+            open
+            className="group/section not-first:border-t not-first:border-border/60 not-first:pt-2"
+          >
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-interaction-hover hover:text-foreground">
+              <ChevronDownIcon className="size-3.5 -rotate-90 group-open/section:rotate-0" />
+              {threadRelationshipStatusLabel(status, m)}
+              <span className="tabular-nums">{items.length}</span>
+            </summary>
+            {list(items, status)}
+          </details>
+        );
+      })}
+    </>
   );
 }
 
@@ -949,12 +1010,8 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
       >
         <div data-testid="thread-subagents-panel" className="flex h-full min-h-0 flex-col">
           <ScrollArea scrollFade className="min-h-0 flex-1">
-            <div className="flex flex-col p-1.5">
-              <ul aria-label={gt`Subagents`} className="m-0 flex list-none flex-col p-0">
-                {overview.rows.map((row) => (
-                  <SubagentRowItem key={row.key} row={row} />
-                ))}
-              </ul>
+            <div className="flex flex-col gap-2 p-2">
+              <SubagentList rows={overview.rows} />
               {familyReadState === "failed" ? (
                 <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/60 px-2 pt-2 text-xs text-muted-foreground">
                   <span className="min-w-0 truncate">
@@ -972,7 +1029,7 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
             </div>
           </ScrollArea>
 
-          <footer className="flex items-center justify-between border-t border-border/60 px-2.5 py-1.5 text-2xs text-muted-foreground">
+          <footer className="flex items-center justify-between border-t border-border/60 px-4 py-2 text-xs text-muted-foreground">
             <span className="min-w-0 truncate tabular-nums">
               {summarizeSubagentStatuses(overview.statuses, m)}
               {" · "}

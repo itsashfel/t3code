@@ -71,14 +71,13 @@ test(
 
     const activeTab = browser.locator('[data-active-tab="true"]');
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^cited-note\.txt/).tap();
     await browser.evaluate(async () => {
       await (window as unknown as { citationRequested: Promise<void> }).citationRequested;
       return null;
     });
 
-    await browser.keyboard.press("Control+p");
+    await browser.keyboard.press("ControlOrMeta+p");
     await screen.getByPlaceholder("Search files…").fill(PICKED);
     await screen.getByRole("option", PICKED, { exact: false }).tap();
     await activeTab.getByText(PICKED, { exact: true }).waitFor();
@@ -135,10 +134,6 @@ test(
       return null;
     });
     await app.screenshot("active-file-after-citation-search");
-    const activeFile = await browser.evaluate(
-      () =>
-        document.querySelector('[data-active-tab="true"] button:last-of-type')?.textContent ?? null,
-    );
-    expect(activeFile).toBe(PICKED);
+    await expect(activeTab.getByText(PICKED, { exact: true })).toBeVisible();
   },
 );

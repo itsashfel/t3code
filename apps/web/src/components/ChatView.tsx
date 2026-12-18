@@ -1145,16 +1145,15 @@ export default function ChatView(props: ChatViewProps) {
       };
     }
     if (parentSubagentThreadRef !== null) {
-      const title = parentSubagentThread?.title ?? gt`Parent thread`;
-      // Embedded in its parent's panel, the parent is the view around it.
+      // Only nested subagents need a link back to a different parent in the panel.
       if (
         parentPanel !== undefined &&
         scopedThreadKey(parentPanel.hostRef) === scopedThreadKey(parentSubagentThreadRef)
       ) {
-        return { title };
+        return null;
       }
       return {
-        title,
+        title: parentSubagentThread?.title ?? gt`Parent thread`,
         open: (): void => {
           void navigate({
             to: "/$environmentId/$threadId",

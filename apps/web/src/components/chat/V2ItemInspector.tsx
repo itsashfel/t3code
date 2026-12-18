@@ -18,7 +18,7 @@ import {
   turnItemOutputText,
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
-import { ExternalLinkIcon } from "lucide-react";
+import { CheckIcon, ExternalLinkIcon } from "lucide-react";
 import { memo, type ReactNode, Suspense, use } from "react";
 
 import { canOpenLinksInApp, resolveLinkTarget } from "../../browser/browserLinkTarget";
@@ -57,6 +57,7 @@ interface V2ItemInspectorProps {
   readonly onImageExpand?: ((preview: ExpandedImagePreview) => void) | undefined;
   readonly source?: TurnItemSource | undefined;
   readonly rowLabel?: string | undefined;
+  readonly failed: boolean;
 }
 
 function jsonWithWrapPoints(text: string): ReactNode {
@@ -329,21 +330,80 @@ function WebSearchResultLink(props: {
   );
 }
 
+type CommandItem = Extract<OrchestrationV2TurnItem, { type: "command_execution" }>;
+
+function CommandResult({ item, failed }: { item: CommandItem; failed: boolean }) {
+  const gt = useGT();
+  if (item.exitCode !== undefined && item.exitCode !== 0) {
+    return (
+      <span className="text-error-foreground">
+        <T>
+          exit <Var>{item.exitCode}</Var>
+        </T>
+      </span>
+    );
+  }
+  if (item.status === "interrupted") return gt`Interrupted`;
+  if (item.status === "cancelled") return gt`Cancelled`;
+  if (item.status === "failed" || (item.exitCode === undefined && failed)) {
+    return <span className="text-error-foreground">{gt`Failed`}</span>;
+  }
+  if (item.status === "completed") {
+    return (
+      <>
+        <CheckIcon aria-hidden className="size-3.5" />
+        {gt({ context: "shell command result" })`Success`}
+      </>
+    );
+  }
+  if (item.status === "idle") return gt`Idle`;
+  if (item.status === "pending") return gt`Pending`;
+  if (item.status === "waiting") return gt`Waiting`;
+  return gt`Running`;
+}
+
+function CommandBody({
+  item,
+  failed,
+  children,
+}: {
+  item: CommandItem;
+  failed: boolean;
+  children: ReactNode;
+}) {
+  const { command } = toolCallLines({ command: item.input });
+  return (
+    <div className="min-w-0 rounded-surface border border-foreground/15 bg-foreground/[0.07] px-2.5 py-1.5 text-panel text-foreground/75">
+      <div className="mb-2.5">
+        <T context="command interpreter">Shell</T>
+      </div>
+      <div className="space-y-1 font-mono text-(length:--font-size-code,var(--text-panel)) leading-relaxed whitespace-pre-wrap wrap-anywhere select-text">
+        {command ? (
+          <div className="flex max-h-40 items-start gap-2 overflow-auto">
+            <span aria-hidden className="select-none text-muted-foreground">
+              $
+            </span>
+            <ShellCommandBlock command={command} />
+          </div>
+        ) : null}
+        {children}
+      </div>
+      <div className="mt-2 flex items-center justify-end gap-1 text-muted-foreground">
+        <CommandResult item={item} failed={failed} />
+      </div>
+    </div>
+  );
+}
+
 function ToolCallBody(
   props: ToolOutputState & {
-    readonly command?: string;
-    readonly args?: unknown;
-    readonly tool?: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>;
-    readonly exitCode?: number | undefined;
-    /** Replaces fetched output. */
-    readonly outputSlot?: ReactNode;
+    readonly tool: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>;
   },
 ) {
-  const call = toolCallLines({ command: props.command, args: props.args });
+  const call = toolCallLines({ args: props.tool.input });
   return (
     <div className={cn("space-y-1.5", monoClassName)}>
       <ToolOutputImages {...props} />
-      {call.command ? <ShellCommandBlock command={call.command} /> : null}
       {call.args ? (
         <div className="text-foreground/85">
           {call.args.map((argument) => {
@@ -363,14 +423,7 @@ function ToolCallBody(
         </div>
       ) : null}
       {call.argsText ? <StructuredValue value={call.argsText} highlightJson /> : null}
-      {props.outputSlot ?? <ToolOutput {...props} />}
-      {props.exitCode !== undefined && props.exitCode !== 0 ? (
-        <div className="text-destructive">
-          <T>
-            exit <Var>{props.exitCode}</Var>
-          </T>
-        </div>
-      ) : null}
+      <ToolOutput {...props} />
     </div>
   );
 }
@@ -423,22 +476,19 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       ) : null}
 
       {item.type === "command_execution" ? (
-        <ToolCallBody
-          command={item.input}
-          exitCode={item.exitCode}
-          {...outputState}
-          onImageExpand={props.onImageExpand}
-          outputSlot={
-            streamsOutput ? (
-              <CommandOutputPanel
-                environmentId={props.environmentId}
-                threadId={props.projectedItem.sourceThreadId}
-                itemId={props.projectedItem.sourceItemId}
-                source={props.source?.commandOutput}
-              />
-            ) : undefined
-          }
-        />
+        <CommandBody item={item} failed={props.failed}>
+          <ToolOutputImages {...outputState} onImageExpand={props.onImageExpand} />
+          {streamsOutput ? (
+            <CommandOutputPanel
+              environmentId={props.environmentId}
+              threadId={props.projectedItem.sourceThreadId}
+              itemId={props.projectedItem.sourceItemId}
+              source={props.source?.commandOutput}
+            />
+          ) : (
+            <ToolOutput {...outputState} />
+          )}
+        </CommandBody>
       ) : null}
 
       {item.type === "file_change" && filePaths ? (
@@ -544,12 +594,7 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       ) : null}
 
       {item.type === "dynamic_tool" ? (
-        <ToolCallBody
-          tool={item}
-          args={item.input}
-          {...outputState}
-          onImageExpand={props.onImageExpand}
-        />
+        <ToolCallBody tool={item} {...outputState} onImageExpand={props.onImageExpand} />
       ) : null}
 
       {item.type === "approval_request" ? <StructuredValue value={item.prompt} /> : null}

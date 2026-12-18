@@ -32,24 +32,36 @@ function collapsedRangeRect(range: Range, scroller: HTMLElement): DOMRect | null
 /** Native anchoring keeps a paragraph's start fixed, losing the visible line in a long paragraph. */
 export function preserveReadingPosition(
   scroller: HTMLElement,
-  enabled: () => boolean = () => true,
+  resizeAnchor: () => "text" | "end" | null = () => "text",
 ): () => void {
+  const doc = scroller.ownerDocument;
+  const view = doc.defaultView ?? window;
   // Seeded by the observer's first report or an earlier scroll, never read here: that would force
   // a layout mid-commit. A resize before either is not corrected.
   let width: number | null = null;
+  let height: number | null = null;
   let anchor: { range: Range; top: number; container: Node } | null = null;
+  let restoredTop: number | null = null;
   let frame: number | null = null;
 
   const capture = () => {
     width ??= scroller.clientWidth;
     if (frame !== null || scroller.clientWidth !== width) return;
+    // A correction emits its own scroll event. Picking another word on the
+    // rewrapped line each time makes repeated pane toggles drift by whole lines.
+    if (
+      !scroller.isContentEditable &&
+      anchor &&
+      restoredTop === scroller.scrollTop &&
+      scroller.contains(anchor.container)
+    )
+      return;
+    restoredTop = null;
     anchor = null;
-    if (!enabled() || scroller.scrollTop === 0) return;
+    if (resizeAnchor() !== "text" || scroller.scrollTop === 0) return;
     const box = scroller.getBoundingClientRect();
     const selection =
-      scroller.isContentEditable && document.activeElement === scroller
-        ? document.getSelection()
-        : null;
+      scroller.isContentEditable && doc.activeElement === scroller ? doc.getSelection() : null;
     if (selection?.isCollapsed && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0).cloneRange();
       const rect = collapsedRangeRect(range, scroller);
@@ -68,25 +80,39 @@ export function preserveReadingPosition(
     // The first point can land in paragraph spacing. Look only within the first few lines.
     for (let inset = Math.min(24, box.height / 2); inset < Math.min(64, box.height); inset += 8) {
       const y = box.top + inset;
-      const position = document.caretPositionFromPoint?.(x, y);
-      const fallback = position ? null : document.caretRangeFromPoint?.(x, y);
+      const position = doc.caretPositionFromPoint?.(x, y);
+      const fallback = position ? null : doc.caretRangeFromPoint?.(x, y);
       // Inside an <input> or <textarea> the caret node is the element and the offset indexes its value.
       const node = position?.offsetNode ?? fallback?.startContainer;
       if (!node || node.nodeType !== Node.TEXT_NODE || !scroller.contains(node)) continue;
-      const range = document.createRange();
-      range.setStart(node, position?.offset ?? fallback?.startOffset ?? 0);
+      const range = doc.createRange();
+      const offset = position?.offset ?? fallback?.startOffset ?? 0;
+      range.setStart(node, offset);
       range.collapse(true);
       const top = range.getBoundingClientRect().top - box.top;
       if (top >= 0 && top < scroller.clientHeight) {
+        // Prefer the start of a visible paragraph when the probe hit its first line.
+        range.setStart(node, 0);
+        range.collapse(true);
+        if (Math.abs(range.getBoundingClientRect().top - box.top - top) > 1) {
+          range.setStart(node, offset);
+          range.collapse(true);
+        }
         anchor = { range, top, container: node };
         break;
       }
     }
   };
   const restore = () => {
+    const mode = resizeAnchor();
+    if (mode === "end") {
+      const end = scroller.scrollHeight - scroller.clientHeight;
+      if (end - scroller.scrollTop > 0.5) scroller.scrollTop = end;
+      return;
+    }
     // Replacing an anchored node relocates a live Range onto its parent element.
     if (
-      !enabled() ||
+      mode !== "text" ||
       !anchor ||
       anchor.range.startContainer !== anchor.container ||
       !scroller.contains(anchor.container)
@@ -96,35 +122,43 @@ export function preserveReadingPosition(
     if (!rect) return;
     const delta = rect.top - scroller.getBoundingClientRect().top - anchor.top;
     if (Math.abs(delta) > 0.5) scroller.scrollTop += delta;
+    restoredTop = scroller.scrollTop;
   };
   const stop = observeResize(scroller, () => {
     const nextWidth = scroller.clientWidth;
+    const nextHeight = scroller.clientHeight;
+    const heightChanged = height !== null && nextHeight !== height;
+    height = nextHeight;
     if (width === null) width = nextWidth;
-    if (nextWidth === width) {
+    if (nextWidth === width && !(heightChanged && resizeAnchor() === "end")) {
       capture();
       return;
     }
     width = nextWidth;
     restore();
-    if (frame !== null) cancelAnimationFrame(frame);
-    // Virtualized rows can finish measuring in the next frame. Keep the same text anchor then.
-    frame = requestAnimationFrame(() => {
+    if (frame !== null) view.cancelAnimationFrame(frame);
+    // Keep one anchor through a continuous drag or transition. The next frame
+    // runs before resize observers, and virtual rows may still be measuring.
+    frame = view.requestAnimationFrame(() => {
       restore();
-      frame = null;
-      capture();
+      frame = view.requestAnimationFrame(() => {
+        restore();
+        frame = null;
+        capture();
+      });
     });
   });
   scroller.addEventListener("scroll", capture, { passive: true });
   scroller.addEventListener("input", capture);
   const captureSelection = () => {
-    if (document.activeElement === scroller) capture();
+    if (doc.activeElement === scroller) capture();
   };
-  if (scroller.isContentEditable) document.addEventListener("selectionchange", captureSelection);
+  if (scroller.isContentEditable) doc.addEventListener("selectionchange", captureSelection);
   const interrupt = () => {
-    if (frame !== null) cancelAnimationFrame(frame);
+    if (frame !== null) view.cancelAnimationFrame(frame);
     anchor = null;
     // Scrolling wins over a pending resize correction; the next frame captures the reader's new place.
-    frame = requestAnimationFrame(() => {
+    frame = view.requestAnimationFrame(() => {
       frame = null;
       width = scroller.clientWidth;
       capture();
@@ -134,10 +168,10 @@ export function preserveReadingPosition(
   scroller.addEventListener("touchmove", interrupt, { passive: true });
   return () => {
     stop();
-    if (frame !== null) cancelAnimationFrame(frame);
+    if (frame !== null) view.cancelAnimationFrame(frame);
     scroller.removeEventListener("scroll", capture);
     scroller.removeEventListener("input", capture);
-    document.removeEventListener("selectionchange", captureSelection);
+    doc.removeEventListener("selectionchange", captureSelection);
     scroller.removeEventListener("wheel", interrupt);
     scroller.removeEventListener("touchmove", interrupt);
   };

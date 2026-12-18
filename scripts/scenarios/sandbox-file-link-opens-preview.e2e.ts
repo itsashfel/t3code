@@ -30,7 +30,6 @@ test(
       messages: [`See [${LABEL}](${destination})`],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent See/).tap();
 
     try {
       const link = screen.getByRole("link", LABEL);

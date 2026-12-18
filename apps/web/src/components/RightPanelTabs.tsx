@@ -13,6 +13,7 @@ import {
 } from "@t3tools/client-runtime/state/shell";
 import {
   useProjects,
+  useQuietThreadProjection,
   useQuietThreadShell,
   useServerConfigs,
   useThreadShells,
@@ -29,7 +30,7 @@ import type {
   ProjectId,
   PullRequestState,
   ResolvedKeybindingsConfig,
-  ThreadId,
+  ScopedThreadRef,
 } from "@t3tools/contracts";
 import { getTerminalLabel } from "@t3tools/shared/terminalLabelsCopy";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
@@ -758,20 +759,22 @@ function previewFaviconOf(
 
 function SurfaceIcon({
   surface,
+  isSubagent,
+  tabActivityState,
   previewUrl,
   previewCapturedUrl,
   theme,
   environmentId,
   pullRequestStatusSeed,
-  subagentsStatus,
 }: {
   surface: RightPanelSurface;
+  isSubagent: boolean;
+  tabActivityState: ReturnType<typeof sideChatTabState>;
   previewUrl: string | null;
   previewCapturedUrl: string | null;
   theme: "light" | "dark";
   environmentId: EnvironmentId | null;
   pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
-  subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
 }) {
   switch (surface.kind) {
     case "preview":
@@ -801,25 +804,28 @@ function SurfaceIcon({
       );
     case "pull-requests":
       return <PullRequestGlyph.link className="size-3 shrink-0" />;
+    case "issue":
+      return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "subagents":
+    case "thread":
       return (
         <>
-          <Bot className="size-3 shrink-0" />
-          {subagentsStatus ? (
+          {surface.kind === "subagents" || isSubagent ? (
+            <Bot className={cn("size-3 shrink-0", isSubagent && "text-info-foreground")} />
+          ) : (
+            <MessagesSquare className="size-3 shrink-0" />
+          )}
+          {tabActivityState ? (
             <span
               className={cn(
                 "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-                subagentsStatus === "running" ? "bg-muted-foreground" : "bg-info",
+                tabActivityState === "running" ? "bg-muted-foreground" : "bg-info",
               )}
               aria-hidden
             />
           ) : null}
         </>
       );
-    case "issue":
-      return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
-    case "thread":
-      return <SideChatTabIcon environmentId={environmentId} threadId={surface.threadId} />;
     case "linked-thread":
       return <MessagesSquare className="size-3 shrink-0" />;
     case "workflow-run":
@@ -853,26 +859,16 @@ function sideChatTabState(shell: EnvironmentThreadShell | null) {
   return threadRuntimeIsActive(shell.runtime) ? "running" : null;
 }
 
-// Static dots: a side chat or subagent tab can stay open for a whole run.
-function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId: ThreadId }) {
-  const shell = useQuietThreadShell(
-    props.environmentId === null ? null : scopeThreadRef(props.environmentId, props.threadId),
-  );
-  const state = sideChatTabState(shell);
-  const Icon = shell !== null && shell.lineage.sideChat !== true ? Bot : MessagesSquare;
+function SubagentTabTooltip(props: { parentRef: ScopedThreadRef; title: string }) {
+  const gt = useGT();
+  const parent = useQuietThreadShell(props.parentRef);
   return (
-    <>
-      <Icon className="size-3 shrink-0" />
-      {state === null ? null : (
-        <span
-          className={cn(
-            "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-            state === "running" ? "bg-muted-foreground" : "bg-info",
-          )}
-          aria-hidden
-        />
-      )}
-    </>
+    <div className="flex flex-col gap-0.5">
+      <span dir="auto">{props.title}</span>
+      <span className="text-muted-foreground">
+        {parent ? gt`Subagent of ${{ title: parent.title }}` : gt`Subagent`}
+      </span>
+    </div>
   );
 }
 
@@ -1140,17 +1136,27 @@ function RightPanelTab(
       strip.style.removeProperty("--selected-tab-drag-transform");
     };
   }, [groupTranslation, tabListRef]);
-  const sideChatShell = useQuietThreadShell(
+  const threadRef =
     surface.kind === "thread" && props.environmentId !== null
       ? scopeThreadRef(props.environmentId, surface.threadId)
-      : null,
-  );
+      : null;
+  const sideChatShell = useQuietThreadShell(threadRef);
+  // Idle subagents can be absent from the shell even while their tab is open.
+  const detail = useQuietThreadProjection(sideChatShell ? null : threadRef);
+  const thread = sideChatShell ?? detail?.projection.thread;
+  const subagentParent =
+    threadRef &&
+    thread?.lineage.relationshipToParent === "subagent" &&
+    !thread.lineage.sideChat &&
+    thread.lineage.parentThreadId !== null
+      ? scopeThreadRef(threadRef.environmentId, thread.lineage.parentThreadId)
+      : null;
   const title =
-    sideChatShell === null
+    thread === undefined
       ? props.title
-      : sideChatShell.lineage.sideChat === true
-        ? sideChatShell.title
-        : formatSubagentDisplayTitle(sideChatShell.title);
+      : subagentParent
+        ? formatSubagentDisplayTitle(thread.title)
+        : thread.title;
   const sideChatState = sideChatTabState(sideChatShell);
   const subagentsTabState =
     surface.kind !== "subagents" ||
@@ -1168,12 +1174,13 @@ function RightPanelTab(
       <span className="relative flex shrink-0 items-center">
         <SurfaceIcon
           surface={surface}
+          isSubagent={subagentParent !== null}
+          tabActivityState={tabActivityState}
           previewUrl={props.previewUrl}
           previewCapturedUrl={props.previewCapturedUrl}
           theme={props.theme}
           environmentId={props.environmentId}
           pullRequestStatusSeed={props.pullRequestStatusSeed}
-          subagentsStatus={props.subagentsStatus}
         />
         {props.pending ? (
           <span
@@ -1256,7 +1263,7 @@ function RightPanelTab(
                   "min-w-0 flex-1 truncate text-start group-hover/tab:tab-title-close-fade",
                   isPreviewFileSurface(surface) && "italic",
                 )}
-                dir={sideChatShell === null ? undefined : textDirection(title)}
+                dir={thread ? textDirection(title) : undefined}
               >
                 {title}
               </span>
@@ -1269,6 +1276,8 @@ function RightPanelTab(
                 environmentId={props.environmentId}
                 title={title}
               />
+            ) : subagentParent ? (
+              <SubagentTabTooltip parentRef={subagentParent} title={title} />
             ) : (
               title
             )

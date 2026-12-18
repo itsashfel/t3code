@@ -13,13 +13,12 @@ test(
       messages: ["See [src/notes.ts](src/notes.ts#L42-L64)"],
     });
     await t3.open(thread);
-    await screen.getByRole("button", /^Agent See/).tap();
     await browser
       .locator("[data-user-message-body]")
       .getByText("notes.ts · L42–64", { exact: true })
       .waitFor();
 
-    await browser.keyboard.press("Control+f");
+    await browser.keyboard.press("ControlOrMeta+f");
     await screen.getByRole("searchbox", "Find in thread").fill("L42–64");
     try {
       await expect

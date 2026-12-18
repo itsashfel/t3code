@@ -76,13 +76,13 @@ export function SubagentPaneHeader(props: {
 }) {
   const gt = useGT();
   return (
-    <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border/60 pr-1.5 pl-2">
+    <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-border/60 pr-2 pl-2">
       {props.onBackToSubagents ? (
         <SharedTooltipTrigger
           render={
             <Button
               variant="ghost-muted"
-              size="icon-xs"
+              size="icon-sm"
               aria-label={gt`Back to subagents`}
               onClick={props.onBackToSubagents}
             >
@@ -95,7 +95,7 @@ export function SubagentPaneHeader(props: {
       ) : null}
       {props.leading}
       <h2
-        className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
+        className="min-w-0 flex-1 truncate text-panel font-medium text-foreground"
         dir={textDirection(props.title)}
       >
         {props.title}
@@ -106,7 +106,7 @@ export function SubagentPaneHeader(props: {
           render={
             <Button
               variant="ghost-muted"
-              size="icon-xs"
+              size="icon-sm"
               aria-label={gt`Open in main view`}
               onClick={props.onOpenInMainView}
             >
@@ -118,7 +118,7 @@ export function SubagentPaneHeader(props: {
         />
       ) : null}
       {props.onClose ? (
-        <Button variant="ghost-muted" size="icon-xs" aria-label={gt`Close`} onClick={props.onClose}>
+        <Button variant="ghost-muted" size="icon-sm" aria-label={gt`Close`} onClick={props.onClose}>
           <XIcon />
         </Button>
       ) : null}
@@ -347,15 +347,22 @@ export default function SideThreadPane(props: {
       className="flex h-full min-h-0 flex-col"
     >
       {isSideChat ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
-          <h2 className="min-w-0 flex-1 truncate text-xs font-medium" dir={textDirection(title)}>
-            {title}
+        <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border/60 pr-2 pl-4">
+          <h2 className="min-w-0 flex-1 truncate text-panel font-medium">
+            {gt`Side chat`}
+            <span className="sr-only"> {title}</span>
           </h2>
+          {timingSource?.activityRunStatus === "running" ? (
+            <span className="me-2 flex shrink-0 items-center gap-1.5 text-xs text-info-foreground">
+              <span className="size-1.5 rounded-full bg-info" />
+              {threadRelationshipStatusLabel("running", m)}
+            </span>
+          ) : null}
           <SharedTooltipTrigger
             render={
               <Button
-                variant="ghost"
-                size="xs"
+                variant="secondary"
+                size="sm"
                 aria-disabled={!canAddToChat || undefined}
                 onClick={addToChat}
               >
@@ -370,8 +377,8 @@ export default function SideThreadPane(props: {
             side="bottom"
           />
           <Button
-            variant="ghost"
-            size="icon-xs"
+            variant="ghost-destructive"
+            size="icon-sm"
             aria-label={gt`Delete side chat`}
             disabled={!canOperate || shell === null || deleting}
             onClick={() => void deleteSideChat()}
@@ -379,8 +386,8 @@ export default function SideThreadPane(props: {
             <Trash2Icon />
           </Button>
           <Button
-            variant="ghost"
-            size="icon-xs"
+            variant="ghost-muted"
+            size="icon-sm"
             aria-label={gt`Close side chat`}
             onClick={props.onClose}
           >
@@ -428,7 +435,7 @@ export default function SideThreadPane(props: {
                   render={
                     <Button
                       variant="ghost-muted"
-                      size="icon-xs"
+                      size="icon-sm"
                       aria-label={
                         stopTarget.kind === "workflow"
                           ? gt`Stop entire workflow`

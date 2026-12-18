@@ -9677,7 +9677,6 @@
   "ffabe82493bb2edc": "A seleção é longa demais para citar",
   "dcb66ca96253d444": "Citar seleção no editor de mensagens",
   "3f14c9a413fb5094": "Encurtar seleção",
-  "4890679e56d95cb0": "Quote",
   "b6b373dd217d8ca9": "Perguntar no chat paralelo",
   "a64fc1719e73c34e": "Ler a partir daqui",
   "f6b33f6c6ccc404d": "Ações da seleção",
@@ -10648,13 +10647,11 @@
     ]
   ],
   "5d10a3131a8d5949": "Automação",
-  "5582011065039481": "Agente",
   "d506b798402041ab": "Enviar agora",
   "0a390286be34ef82": "Salvando",
   "aa48b4d278b7fae5": "Editando no editor de mensagens",
   "49414ffb9aed57ab": "Remover da fila",
   "de5c52c3f47ff209": "Enviado pelo T3 Code",
-  "ded43a280aed9f20": "Abrir thread",
   "7635dd64bbbe10ec": "Abrir automação",
   "a5f0bcfda41e0b8c": "Retomar leitura",
   "945aec5c9eb93728": "Pausar a leitura",
@@ -23377,5 +23374,8 @@
   "8a7fde7c3ead39fc": "Guia de revisão pronto",
   "6d7f7e9d1c304fbf": "O guia de revisão falhou",
   "3c0251c48f1b09b1": "Abrir guia",
-  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão"
+  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão",
+  "edef310e9bb851f0": "Sucesso",
+  "bdb6ce8e9bed8463": "Shell",
+  "4e7c2a355bae7758": ["Subagente de ", ["title"]]
 }
