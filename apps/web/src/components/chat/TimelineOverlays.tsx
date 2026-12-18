@@ -1,5 +1,5 @@
 import { T } from "gt-react";
-import { ChevronDownIcon, PaperclipIcon } from "lucide-react";
+import { ArrowDownIcon, PaperclipIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
 
@@ -39,17 +39,14 @@ export function ScrollToEndButton(props: {
         onPointerDown={(event) => event.preventDefault()}
         onClick={props.onScrollToEnd}
         className="pointer-events-auto"
-        size="xs"
+        size={props.summary === null ? "icon" : "default"}
         variant="glass"
       >
-        <ChevronDownIcon className="size-3.5" />
-        <T>Scroll to end</T>
-        {props.summary === null ? null : (
-          <span className="text-muted-foreground">
-            <span aria-hidden>· </span>
-            {props.summary}
-          </span>
-        )}
+        <ArrowDownIcon className="size-4" />
+        <span className="sr-only">
+          <T>Scroll to end</T>
+        </span>
+        {props.summary}
       </Button>
     </div>
   );

@@ -338,7 +338,7 @@ function CodexArtifactTemplateCard(props: {
       aria-label={gt`${{ name: props.template.displayName }} template`}
       dir={textDirection(props.template.displayName)}
       data-chat-markdown-artifact-template
-      className="my-[0.65rem] flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/90 bg-card/60 px-3 py-2.5 text-foreground shadow-xs"
+      className="my-3.5 flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/90 bg-card/60 px-3 py-2.5 text-foreground shadow-xs"
       data-artifact-kind={props.template.artifactKind}
       data-markdown-copy={`${props.template.displayName} (${presentationLabel})\n\n`}
       data-skill-name={props.template.skillName}
@@ -2388,8 +2388,7 @@ function ChatMarkdown({
       ref={bindMarkdownRef}
       className={cn(
         "chat-markdown w-full min-w-0 [overflow-wrap:anywhere] [word-break:break-word]",
-        !inline &&
-          "text-sm leading-relaxed text-foreground/[calc(90%+var(--appearance-contrast-boost)/10)]",
+        !inline && "text-sm leading-relaxed font-prose text-foreground",
         className,
       )}
       data-streaming={
