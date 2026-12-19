@@ -16,8 +16,6 @@ const PREVIEW_PANEL_MAX_WIDTH_FRACTION = 0.7;
 /** Below this, the sibling chat column's composer overflows. */
 const SIBLING_COLUMN_MIN_WIDTH = 360;
 const PREVIEW_PANEL_DEFAULT_WIDTH = 540;
-/** Initial share of the row the panel splits with the chat. */
-const PREVIEW_PANEL_DEFAULT_ROW_FRACTION = 0.5;
 
 export function usePreviewPanelInlineSize(
   options: {
@@ -26,24 +24,39 @@ export function usePreviewPanelInlineSize(
     readonly defaultWidth?: number | undefined;
     readonly container?: HTMLElement | null | undefined;
     readonly proportional?: boolean;
+    readonly open?: boolean | undefined;
   } = {},
 ): PreviewPanelInlineSize {
   const enabled = options.enabled ?? true;
   const container = options.container;
-  const [maxWidth, setMaxWidth] = useState(() =>
-    getPreviewPanelMaxWidth(typeof window === "undefined" ? 1280 : window.innerWidth),
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window === "undefined" ? 1280 : window.innerWidth,
   );
-  const [rowWidth, setRowWidth] = useState(0);
+  const [rowWidth, setRowWidth] = useState<number>();
+  // The panel opens at half the window, sidebar included. Remembering what the sidebar took then
+  // lets the panel keep its share of the row when the sidebar is toggled, as a dragged split does.
+  const open = options.open ?? true;
+  const [opening, setOpening] = useState<{ open: boolean; outsideRow: number }>({
+    open: false,
+    outsideRow: 0,
+  });
+  if (opening.open !== open && (!open || rowWidth !== undefined)) {
+    setOpening({
+      open,
+      outsideRow: open && rowWidth !== undefined ? viewportWidth - rowWidth : opening.outsideRow,
+    });
+  }
+  const defaultShare = options.proportional
+    ? viewportWidth / 2 / (viewportWidth - opening.outsideRow)
+    : 0.5;
   const { width, handlers } = useResizableWidth({
     storageKey: options.widthStorageKey ?? PREVIEW_PANEL_WIDTH_STORAGE_KEY,
     defaultWidth:
       options.defaultWidth ??
-      (rowWidth
-        ? Math.round(rowWidth * PREVIEW_PANEL_DEFAULT_ROW_FRACTION)
-        : PREVIEW_PANEL_DEFAULT_WIDTH),
+      (rowWidth ? Math.round(rowWidth * defaultShare) : PREVIEW_PANEL_DEFAULT_WIDTH),
     relativeTo: options.proportional ? rowWidth : undefined,
     minWidth: PREVIEW_PANEL_MIN_WIDTH,
-    maxWidth,
+    maxWidth: getPreviewPanelMaxWidth(viewportWidth, rowWidth),
     edge: "left",
   });
   const observeRow = (host: HTMLElement) => {
@@ -53,8 +66,8 @@ export function usePreviewPanelInlineSize(
     // Ref callbacks run before paint, so the width is clamped without an over-wide
     // flash on mount.
     const measure = () => {
-      setMaxWidth(getPreviewPanelMaxWidth(view.innerWidth, row?.clientWidth));
-      if (row) setRowWidth(row.clientWidth);
+      setViewportWidth(view.innerWidth);
+      setRowWidth(row?.clientWidth);
     };
     measure();
     let frame = 0;
