@@ -51,7 +51,7 @@ const buttonVariants = cva(
         "toolbar-item": "h-7 min-w-7 gap-1.5 px-1.75 font-normal text-panel sm:text-panel",
         search: "h-12 w-full justify-start px-4 font-normal sm:text-panel",
         "toolbar-start": "h-8.5 gap-2 ps-3 pe-1.5 font-normal",
-        "toolbar-end": "h-8.5 w-6 pe-2",
+        "toolbar-end": "h-8.5 w-7",
         toolbar: "h-8.5 gap-1.5 px-2.5 font-normal text-panel sm:text-panel",
         "sm-multiline":
           "min-h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal sm:min-h-7",
