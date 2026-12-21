@@ -7,10 +7,8 @@ import {
 } from "./chat/rightPanelSurfacePreload";
 import { m, type MessageResolver } from "../i18n/messages";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  threadRuntimeIsActive,
-  type EnvironmentThreadShell,
-} from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { sideChatActivity, SideChatIndicator } from "./chat/SideChatActivity";
 import {
   useProjects,
   useQuietThreadProjection,
@@ -60,7 +58,7 @@ import {
   FileDiff,
   Files,
   Globe2,
-  MessagesSquare,
+  MessageSquare,
   Plus,
   SearchIcon,
   TerminalSquare,
@@ -485,7 +483,7 @@ function RightPanelEmptyState(props: {
           {
             label: msg("Side chat"),
             description: msg("Ask a side question while this thread keeps working."),
-            icon: MessagesSquare,
+            icon: MessageSquare,
             shortcut: "S",
             available: props.sideChatAvailable && !props.sideChatDisabledReason,
             disabledReason:
@@ -769,7 +767,7 @@ function SurfaceIcon({
 }: {
   surface: RightPanelSurface;
   isSubagent: boolean;
-  tabActivityState: ReturnType<typeof sideChatTabState>;
+  tabActivityState: ReturnType<typeof sideChatActivity>;
   previewUrl: string | null;
   previewCapturedUrl: string | null;
   theme: "light" | "dark";
@@ -811,15 +809,15 @@ function SurfaceIcon({
       return (
         <>
           {surface.kind === "subagents" || isSubagent ? (
-            <Bot className={cn("size-3 shrink-0", isSubagent && "text-info-foreground")} />
+            <Bot className={cn("size-3 shrink-0", isSubagent && "text-activity-foreground")} />
           ) : (
-            <MessagesSquare className="size-3 shrink-0" />
+            <MessageSquare className="size-3 shrink-0" />
           )}
           {tabActivityState ? (
             <span
               className={cn(
                 "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-                tabActivityState === "running" ? "bg-muted-foreground" : "bg-info",
+                tabActivityState === "running" ? "bg-activity" : "bg-warning",
               )}
               aria-hidden
             />
@@ -827,7 +825,7 @@ function SurfaceIcon({
         </>
       );
     case "linked-thread":
-      return <MessagesSquare className="size-3 shrink-0" />;
+      return <MessageSquare className="size-3 shrink-0" />;
     case "workflow-run":
       return <WorkflowIcon className="size-3 shrink-0" />;
     case "device":
@@ -846,18 +844,6 @@ const SIDE_CHAT_STATE_LABELS = {
   "needs input": msg("needs input"),
   running: msg({ context: "side chat status" })`running`,
 } as const;
-
-/** What a side chat tab's dot shows and its title's accessible name says. */
-function sideChatTabState(shell: EnvironmentThreadShell | null) {
-  if (shell === null) return null;
-  if (shell.hasPendingApprovals || shell.pendingSubagentRequest === "approval") {
-    return "needs approval";
-  }
-  if (shell.hasPendingUserInput || shell.pendingSubagentRequest === "user_input") {
-    return "needs input";
-  }
-  return threadRuntimeIsActive(shell.runtime) ? "running" : null;
-}
 
 function SubagentTabTooltip(props: { parentRef: ScopedThreadRef; title: string }) {
   const gt = useGT();
@@ -1157,7 +1143,8 @@ function RightPanelTab(
       : subagentParent
         ? formatSubagentDisplayTitle(thread.title)
         : thread.title;
-  const sideChatState = sideChatTabState(sideChatShell);
+  const isSideChat = thread?.lineage.sideChat === true;
+  const sideChatState = sideChatActivity(sideChatShell);
   const subagentsTabState =
     surface.kind !== "subagents" ||
     props.subagentsStatus === null ||
@@ -1175,7 +1162,7 @@ function RightPanelTab(
         <SurfaceIcon
           surface={surface}
           isSubagent={subagentParent !== null}
-          tabActivityState={tabActivityState}
+          tabActivityState={isSideChat ? null : tabActivityState}
           previewUrl={props.previewUrl}
           previewCapturedUrl={props.previewCapturedUrl}
           theme={props.theme}
@@ -1267,6 +1254,11 @@ function RightPanelTab(
               >
                 {title}
               </span>
+              {isSideChat && sideChatState ? (
+                <span className="ms-1.5 shrink-0">
+                  <SideChatIndicator status={sideChatState} />
+                </span>
+              ) : null}
             </button>
           }
           label={
@@ -1287,7 +1279,7 @@ function RightPanelTab(
       <PanelTabCloseButton
         label={gt`Close ${{ title }}`}
         onClick={() => onClose(surface)}
-        visible={surface.kind === "file" && props.active}
+        visible={(surface.kind === "file" || isSideChat) && props.active}
       />
     </>
   );
@@ -1309,12 +1301,13 @@ function RightPanelTab(
         // Tab icons are drawn at 12px across the app; the tab bar shows them a step larger.
         "cursor-pointer group/tab relative isolate flex h-7.5 max-w-60 min-w-24 shrink-0 items-center gap-1.5 rounded-md pr-5 pl-2.5 text-panel [&_img]:size-3.5 [&_svg]:size-3.5",
         surface.kind === "file" && "grow pr-7",
+        isSideChat && "pr-7",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
           ? "bg-interaction-selected text-foreground"
           : "text-muted-foreground hover:bg-interaction-hover hover:text-foreground",
         props.selected &&
-          "bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20",
+          "bg-activity/15 text-foreground ring-1 ring-inset ring-activity/50 hover:bg-activity/20",
         props.selected &&
           !isDragging &&
           "in-data-dragging-selection:relative in-data-dragging-selection:z-10 in-data-dragging-selection:transform-(--selected-tab-drag-transform)! in-data-dragging-selection:transition-none!",
@@ -1486,7 +1479,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           {
             label: msg("Side chat"),
             group: "other",
-            icon: MessagesSquare,
+            icon: MessageSquare,
             shortcut: "S",
             available: props.sideChatAvailable === true && !props.sideChatDisabledReason,
             disabledReason:

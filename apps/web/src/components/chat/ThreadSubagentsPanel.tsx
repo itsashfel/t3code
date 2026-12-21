@@ -200,7 +200,7 @@ function SubagentRowTrailing(props: {
       className={cn(
         "flex items-center gap-1",
         props.attention || props.active
-          ? "text-info"
+          ? "text-activity-foreground"
           : failed
             ? "text-destructive"
             : "text-muted-foreground",
@@ -520,7 +520,7 @@ function SubagentRowItem(props: {
     id !== null ? trigger((intent) => ctx.openSideThread(id, intent)) : null;
   const openDot = (id: ThreadId | null) =>
     id !== null && ctx.openSurfaceIds.has(`thread:${id}`) ? (
-      <span className="size-1.5 shrink-0 rounded-full bg-primary/70" />
+      <span className="size-1.5 shrink-0 rounded-full bg-activity/70" />
     ) : null;
 
   const renderWorkflowMembers = (members: ReadonlyArray<RuntimeSubagent>) => (

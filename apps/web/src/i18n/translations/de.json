@@ -7868,6 +7868,7 @@
   "cdf3e0b86fa4f6c9": ["Halte ", ["shortcut"], " gedrückt oder drücke zweimal zum Beenden"],
   "d71dae2d1974f886": ["Drücke ", ["shortcut"], " erneut zum Beenden"],
   "95edd468c7119d8f": "Ansicht konnte nicht wieder geöffnet werden",
+  "af7eb4f9c7f0f575": "Filter",
   "158a785cabe10dda": "Arbeitsbereichspanel",
   "bd64f274f3a7c225": "Browservorschauen sind nur in der T3-Code-Desktop-App verfügbar.",
   "0391227db64b87f9": "Terminals sind nur aus einem Projekt-Thread verfügbar.",
@@ -7904,6 +7905,7 @@
   "b89d7e6572690055": "Eine Ansicht öffnen",
   "25a3381da355603a": "Dateien durchsuchen…",
   "2793dc72905c1a3f": "Browser in einem Profil öffnen",
+  "4e7c2a355bae7758": ["Subagent von ", ["title"]],
   "6e4a986b9b073dd8": ["Ton für ", ["title"], " einschalten"],
   "95a2c55a4faf398d": [["title"], " stummschalten"],
   "875970433cb2726c": "Name des Geräte-Tabs",
@@ -9727,20 +9729,11 @@
   "3f14c9a413fb5094": "Auswahl kürzen",
   "b6b373dd217d8ca9": "Im Nebenchat fragen",
   "a64fc1719e73c34e": "Ab hier vorlesen",
-  "f6b33f6c6ccc404d": "Auswahlaktionen",
   "15937f0381eed513": "Question for the side chat",
   "e8f9851a4035bcae": "Ask about this selection…",
   "709c7350c8808911": "Start side chat",
-  "b4e94c16db1d9373": "Subagent",
-  "a296bc3c238859b9": "Befehl",
-  "b6ef047cb7b6c0dd": "Monitor",
-  "c3395b0598ed5d35": "Hintergrundaufgabe",
-  "87d9fff2bd603dde": "Befehl",
-  "014fa4b777e09303": "Wartet",
-  "d3287679a6193a80": "Läuft",
-  "2188eee8f81b0f51": "Subagent öffnen",
-  "b90e87f4b7125237": "Details",
-  "16dc67f5429d8bae": "Hintergrundarbeit",
+  "58ac05b9fbce58ce": "Wird gestoppt...",
+  "4bf9327818b58241": "Stoppen",
   "cd4d7b3556bc9fdf": "Das eingefügte Bild ist noch nicht vollständig kopiert. Füge es gleich noch einmal ein.",
   "3a630343c380cc91": "Terminal-Ausgabe kann nicht zu einer Antwort auf eine Frage hinzugefügt werden.",
   "f18898795b277134": "Beantworte oder verwirf zuerst die Frage und füge sie dann zum Chat hinzu.",
@@ -10443,7 +10436,7 @@
   "42b5d2e261922d73": "Ersetzter Versuch",
   "c2cd1abeed1da46d": "Kontextkomprimierung",
   "96596a9c1cf43dcc": "Vorlesen fehlgeschlagen",
-  "b155a9a21242207e": "Kontext aus",
+  "86b5c44d69a1073d": "Nebenchat aus",
   "fe3b3460786d3529": "Subagent von",
   "06eaa31e4413f4f0": "Übergeordneten Thread öffnen",
   "54667f9a590bed16": "Frühere Runden laden",
@@ -10715,7 +10708,6 @@
       }
     ]
   ],
-  "5d10a3131a8d5949": "Automatisierung",
   "d506b798402041ab": "Jetzt senden",
   "0a390286be34ef82": "Wird gespeichert",
   "aa48b4d278b7fae5": "Wird im Eingabefeld bearbeitet",
@@ -10744,12 +10736,11 @@
   "a35ead4a249eb413": "Der Nebenchat konnte nicht gelöscht werden",
   "82da957e7e4f0b27": "Workflow konnte nicht gestoppt werden",
   "4366cec76d6e7174": "Subagent konnte nicht gestoppt werden",
+  "3e3e6ec6997813ee": "Zum Hauptchat hinzufügen",
   "1c6364f171ad0ff0": "Fügt diesen Nebenchat der nächsten Nachricht des Haupt-Threads hinzu.",
   "45c215da3febd92d": "Nebenchat löschen",
-  "62f78eb2a68beddf": "Nebenchat schließen",
   "8d085c9ed0273724": "Gesamten Workflow stoppen",
   "e7f34f4a3a1ad8ad": "Subagent stoppen",
-  "a5e57fdfde50aade": "Zum Chat hinzufügen",
   "70821a606b7a7b4f": "Gesamten Workflow stoppen",
   "3237699bd13dd4bb": "Subagent stoppen",
   "492a438bf9dbd45d": "Dieser Nebenchat wurde gelöscht.",
@@ -10797,22 +10788,6 @@
   "aae1e87a3919b642": "Möglicherweise ist der Speicher knapp. „Stopp erzwingen“ beendet seine Prozesse.",
   "e9d48e7c2bae2f68": "Stopp wird erzwungen...",
   "b9a547b1936fb658": "Stopp erzwingen",
-  "3ec95125ff90f5aa": [
-    "Wartet · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9c5f184018ed82ab": [
-    "Läuft · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "58ac05b9fbce58ce": "Wird gestoppt...",
-  "4bf9327818b58241": "Stoppen",
   "b39e709c216e32ce": [
     "Dieser Thread lief zuletzt auf ",
     {
@@ -11109,13 +11084,13 @@
   "7d547d8ad2bdb1a6": "Ersetzt",
   "63cba75f47f3e20a": "Inaktiv",
   "0591b6893eeba4d0": "Unbekannt",
-  "318dd11ac35246e4": "Nebenchat öffnen",
   "0f8308bcf13f9677": "Kontextübergabe in diesem Chat öffnen",
   "f1026d907399cab9": "Subagent öffnen",
   "6742274b2a6874d7": "Übergeordneten Agenten in diesem Chat öffnen",
   "2f99392641dd648d": "Fork in diesem Chat öffnen",
   "d953677bb0d9bf59": "Übergeordneten Thread in diesem Chat öffnen",
   "9700c9049eca60f7": "Verwandte Threads",
+  "ab3eb29c2afd79f9": "Eingabe erforderlich",
   "a0670e2dc3d3c7af": ["Auf ", ["label"], " öffnen"],
   "658f0fb266dfb29d": "Der übergeordnete Thread konnte nicht geöffnet werden",
   "7e2cba596d81ca14": "Der übergeordnete Thread wurde gelöscht",
@@ -11139,7 +11114,6 @@
   "205aebd39280171b": "Abstammung",
   "06dea1c0b1c820eb": "Subagenten im Panel öffnen",
   "e9cc11706d0f04d4": "Weitere Thread-Aktionen",
-  "e570baebc968676c": ["Nebenchats · ", ["runningSideChats"], " laufen"],
   "f3867dc4375508d8": "Nebenchats",
   "89dbdb4e59a009c0": [
     {
@@ -11190,7 +11164,6 @@
   ],
   "92347683e33e9f02": "An diesen Rechner weiterleiten, für jede App hier",
   "3c7763243445b28d": "Server stoppen",
-  "ab3eb29c2afd79f9": "Eingabe erforderlich",
   "bb587c71ad619254": "Subagenten konnten nicht geladen werden",
   "56a3cb02e961194c": "Noch keine Subagenten",
   "98221e86b713e652": "Wird geprüft…",
@@ -11236,6 +11209,7 @@
   "ff8499f923b0d7d6": "Thread verschoben von",
   "f58539dda26ef3a3": "Thread verschoben",
   "bec2ae5558e973aa": "von einem anderen Rechner",
+  "5d10a3131a8d5949": "Automatisierung",
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "Der Snapshot ist zu groß zum Kopieren.",
   "dfcaa7a8efd41b6e": "Du",
@@ -11360,6 +11334,7 @@
   ],
   "91aadfc843c600de": "Google-Konto bestätigen",
   "a2aaca7ff8310186": "Chat öffnen",
+  "2188eee8f81b0f51": "Subagent öffnen",
   "3a02a2fef4bc8115": "Aktivität",
   "2e3883e61e916493": "Bild",
   "ba2e438fdf4bed98": "Tool-Aufrufe",
@@ -11438,6 +11413,8 @@
   "3bc2316a45168232": ["Vorschau-Anmerkung, ", ["label"]],
   "cebc83d08a9ca1ac": "Die Ausgabe ist nicht mehr verfügbar.",
   "9a96cfddf03ad9f6": "Bild aus Tool-Ausgabe",
+  "edef310e9bb851f0": "Erfolgreich",
+  "915c92ecde05b381": "Ausstehend",
   "518ab3d00c796a64": "Suchergebnis",
   "772c8a1e8bbce185": [
     "Exit ",
@@ -11446,6 +11423,7 @@
       "v": "v"
     }
   ],
+  "bdb6ce8e9bed8463": "Shell",
   "55b936e3014e16c8": "Diff öffnen",
   "61ec59d311a6d89f": "Eingereiht",
   "faafe7a671300409": "Läuft",
@@ -11545,6 +11523,7 @@
   "6769d95831ddd2d2": "Basis",
   "8a26eab2f53bfc4e": "Pfad",
   "dc60a55261658ce6": "Setup",
+  "b90e87f4b7125237": "Details",
   "23b8c1f7de1c0d65": "Terminal öffnen",
   "d493907255bf9f03": "Lokal arbeiten",
   "ca5397d714dca11e": [["name"], ", zoombares Bild"],
@@ -13138,7 +13117,6 @@
   "c6cd4fa0f73cfbee": "Beliebig",
   "74f2a3cac928b01b": "Alle anzeigen",
   "012b7628608bc604": "Keine passenden Projekte.",
-  "af7eb4f9c7f0f575": "Filter",
   "08247dd39b0c85ff": "Zugewiesene Person",
   "5cad5a7879c8d38c": "Keine Labels gefunden",
   "74452d03a978e159": "Die Labels konnten nicht gelesen werden",
@@ -13188,11 +13166,11 @@
   "487e4bdd845ad99f": "Issue-Pfad",
   "d1e2a4e443e39c86": "Wähle zuerst ein Issue aus",
   "e680f3baa388d993": "Issues durchsuchen",
+  "bae60e3f04d27020": "Issues aktualisieren",
   "259ecde6f0782070": "Issues sortieren",
   "690ededdfdb226e2": "Sortieren",
   "ffe4790c5f4692ce": "Group by status",
   "05853523f71247da": "Nach Tracker filtern",
-  "bae60e3f04d27020": "Issues aktualisieren",
   "df23678c28c56593": "Alle Projekte sind ausgeblendet",
   "2ccf231996dc89c2": "Keine Tracker zum Lesen",
   "ffdb63a22901a1fa": "Füge ein Projekt hinzu, dessen Remote bei einem unterstützten Tracker liegt.",
@@ -13204,7 +13182,9 @@
     " Die geladenen Issues werden angezeigt."
   ],
   "952ef13679903db1": "Nichts passt dazu.",
+  "3e2e4940c7332c07": "Suche leeren",
   "50d0eefcbc70f840": "Keine Issues mit diesen Filtern.",
+  "6d49999f19231b80": "Zurücksetzen",
   "c9cae7bac5f42342": "Mehr laden",
   "54f59582f641cbaf": "Issues",
   "c0e62963b7fddd20": "Urgent",
@@ -14309,6 +14289,7 @@
       }
     ]
   ],
+  "d5028d0a82898ae7": "Review",
   "af431acfc9a22dfc": [
     [
       "term",
@@ -14322,7 +14303,6 @@
   ],
   "6c2d0fc2a693a5d9": "Modus des Eingabefelds",
   "628f5a2b4d213790": ["Review (", ["count"], ")"],
-  "d5028d0a82898ae7": "Review",
   "23185f14edb9c8ae": "Ausstehende Zeilenkommentare verwerfen",
   "9864e63ca4ff358a": "Eingabefeld schließen",
   "29fb3b6df867952f": "Kommentar",
@@ -14833,7 +14813,6 @@
     "“"
   ],
   "335f16c766b675f9": "Die Hosts wurden danach durchsucht. Versuche weniger Wörter oder suche nach Nummer, Autor oder Branch.",
-  "3e2e4940c7332c07": "Suche leeren",
   "904ba7dd648e09c0": "Alle",
   "497c9e51db9e4bce": "Nur Entwürfe",
   "2d1a5f9429b12bf0": "Entwürfe ausblenden",
@@ -14940,6 +14919,7 @@
   "e5cfa2ed817ba430": "Auf diese Unterhaltung antworten",
   "8fa405d27bb3180a": "Ausstehend. Wird gesendet, wenn du das Review abschickst",
   "2bc15e77eb0c700f": "Veraltet",
+  "a5e57fdfde50aade": "Zum Chat hinzufügen",
   "9dde74668b73ad29": "Antworten",
   "0bfeccb3889fefd7": "Kommentieren",
   "c92c71007261fb79": "Review abgeschickt",
@@ -19239,9 +19219,9 @@
   "e9cb2528597b7ea5": "Geplante Aufgabe konnte nicht gespeichert werden",
   "9c285087ff3b7120": "Aufgabe bearbeiten",
   "0bb229440fb631b5": "Neue Aufgabe",
+  "7fb7c49543b38696": "z. B. Nach Sentry-Issues suchen",
   "54a91ff60df73f67": "Läuft auf",
   "38a217dd7e45602f": "Umgebung nicht verfügbar",
-  "7fb7c49543b38696": "z. B. Nach Sentry-Issues suchen",
   "fcc3128b08de70fe": "Projekt auswählen",
   "855b8ea5de8616f2": "Checkout-Pfad",
   "86d681e02962bb29": "Prompt",
@@ -19978,7 +19958,6 @@
   "d2bbafbd1f0b3c3f": "Anpassen",
   "d09966287c279086": "Thread-Zeilen der Seitenleiste",
   "7d30d1a52baa9b9e": "Wähle, was jede Thread-Zeile zeigt und wo.",
-  "6d49999f19231b80": "Zurücksetzen",
   "5a0b65cefe9ba43f": "Anordnung · Elemente zum Verschieben ziehen",
   "7a867ef413c4517b": "Abstand",
   "0f7bd4a3bc5eb8e5": "Der Status eines Threads, etwa „Arbeitet“ oder „Fertig“, erscheint anstelle der Zeit. Ist die Zeit ausgeblendet, bleibt der Status am Ende der oberen Zeile.",
@@ -21958,7 +21937,6 @@
   "f2c2d92538d121a6": "Fehlgeschlagen",
   "615d2fdc0a93bb24": "Aufgeweckt",
   "3289313a9cc92802": "Fertig",
-  "915c92ecde05b381": "Ausstehend",
   "5d951bbad16901a1": "Angeheftet",
   "c44f94c59e5d5430": [
     [
@@ -22468,6 +22446,7 @@
   "acf04563f65f2f57": ["Helligkeit ", ["value"], " %"],
   "9c015d3d034316cb": "Verwende die Pfeiltasten, um den fokussierten Wert anzupassen. Halte Shift für größere Schritte. Pos1 und Ende setzen Minimum und Maximum. Mit Tab wechselst du zwischen Sättigung und Helligkeit.",
   "d1e37949be64f38d": "Schließen",
+  "f6b33f6c6ccc404d": "Auswahlaktionen",
   "38f796092bf8ccab": "Schließen",
   "01b207e2441ffb52": "Seitenleiste einblenden",
   "5cf7212ba26f2046": "Seitenleiste skalieren",
@@ -23412,8 +23391,5 @@
   "8a7fde7c3ead39fc": "Review-Leitfaden bereit",
   "6d7f7e9d1c304fbf": "Review-Leitfaden fehlgeschlagen",
   "3c0251c48f1b09b1": "Leitfaden öffnen",
-  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden",
-  "edef310e9bb851f0": "Erfolgreich",
-  "bdb6ce8e9bed8463": "Shell",
-  "4e7c2a355bae7758": ["Subagent von ", ["title"]]
+  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden"
 }

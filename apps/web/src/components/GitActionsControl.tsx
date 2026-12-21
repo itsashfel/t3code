@@ -1958,7 +1958,7 @@ function CheckoutGitActionsControl({
                   </p>
                 ) : (
                   <div className="space-y-2">
-                    <div className="h-44 rounded-lg bg-card ring-1 ring-black/5 dark:bg-white/[0.025] dark:ring-white/5">
+                    <div className="h-44 rounded-lg bg-card [--inset-row-radius:calc(var(--radius-lg)-var(--spacing))] ring-1 ring-black/5 dark:bg-white/[0.025] dark:ring-white/5">
                       <ScrollArea>
                         <div className="space-y-1 p-1">
                           {allFiles.map((file) => {
@@ -1966,7 +1966,7 @@ function CheckoutGitActionsControl({
                             return (
                               <div
                                 key={file.path}
-                                className="flex w-full items-center gap-2 rounded-md px-2 py-1 tabular-nums hover:bg-accent/50"
+                                className="flex w-full items-center gap-2 rounded-inset-row px-2 py-1 tabular-nums hover:bg-accent/50"
                               >
                                 {isEditingFiles && (
                                   <Checkbox

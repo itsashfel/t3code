@@ -206,7 +206,7 @@ function ThreadServersList(props: ThreadServersPanelProps) {
             <li
               key={key}
               data-thread-details-server-overflow={index >= SERVER_PAGE_COUNT || undefined}
-              className="group relative flex items-center rounded-lg"
+              className="group relative flex items-center rounded-inset-row"
             >
               <Tooltip>
                 <TooltipTrigger

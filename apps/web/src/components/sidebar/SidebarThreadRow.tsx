@@ -984,8 +984,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 ? gt({ context: "thread status: working on a goal" })`Goal`
                 : gt({ context: "thread status" })`Working`,
           icon: "working" as const,
-          className: "text-info-foreground dark:text-blue-300",
-          pillClassName: "bg-info/22",
+          className: "text-activity-foreground",
+          pillClassName: "bg-activity/22",
         }
       : status === "waiting"
         ? {
@@ -1005,8 +1005,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             ? {
                 label: gt({ context: "thread status: needs user input" })`Input`,
                 icon: "input" as const,
-                className: "text-indigo-600 dark:text-indigo-300",
-                pillClassName: "bg-indigo-500/14 dark:bg-indigo-400/22",
+                className: "text-activity-foreground",
+                pillClassName: "bg-activity/14 dark:bg-activity/22",
               }
             : status === "request"
               ? {
@@ -1961,7 +1961,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       <PendingSyncLabel />
                     </span>
                   ) : variantAction === "unsnooze" && props.snoozeWakeLabelText !== null ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-info-foreground tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-xs text-activity-foreground tabular-nums">
                       {/* The clock tells a wake time from an age at a glance. */}
                       <AlarmClockIcon aria-hidden className="size-3" />
                       {props.snoozeWakeLabelText}

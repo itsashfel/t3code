@@ -814,6 +814,8 @@ export interface PendingBackgroundWorkItem {
 
 export interface PendingBackgroundWorkPresentation {
   readonly title: string;
+  /** The title without a single task's own name, for a view that lists the tasks under it. */
+  readonly heading: string;
   readonly items: ReadonlyArray<PendingBackgroundWorkItem>;
   readonly waiting: boolean;
 }
@@ -916,7 +918,12 @@ export function presentPendingBackgroundWork(
         ? resolve(msg`Waiting · ${{ label: only.label }}`)
         : resolve(msg`Running · ${{ label: only.label }}`)
       : backgroundWorkSingleTitle(only.kind, waiting, resolve);
-    return { title, items, waiting };
+    return {
+      title,
+      heading: backgroundWorkSingleTitle(only.kind, waiting, resolve),
+      items,
+      waiting,
+    };
   }
   const counts = new Map<BackgroundWorkKind, number>();
   for (const item of items) counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);
@@ -924,8 +931,12 @@ export function presentPendingBackgroundWork(
     Array.from(counts, ([kind, count]) => resolve(BACKGROUND_WORK_KINDS[kind].count({ count }))),
     resolve,
   );
+  const title = waiting
+    ? resolve(msg`Waiting on ${{ groups }}`)
+    : resolve(msg`Running ${{ groups }}`);
   return {
-    title: waiting ? resolve(msg`Waiting on ${{ groups }}`) : resolve(msg`Running ${{ groups }}`),
+    title,
+    heading: title,
     items,
     waiting,
   };

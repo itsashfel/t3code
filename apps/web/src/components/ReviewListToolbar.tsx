@@ -36,7 +36,7 @@ export function ReviewFiltersTrigger({ count }: { count: number }) {
         <T>Filters</T>
       </span>
       {count > 0 ? (
-        <span className="rounded-full bg-toolbar-selected px-1.5 text-xs text-toolbar-selected-icon tabular-nums">
+        <span className="rounded-full bg-toolbar-selected px-1.5 text-xs text-activity-foreground tabular-nums">
           {count}
         </span>
       ) : null}

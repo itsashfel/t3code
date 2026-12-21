@@ -103,7 +103,7 @@ function AutocompletePopup({
       >
         <span
           className={cn(
-            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-surface border bg-popover not-dark:bg-clip-padding shadow-lg/5 transition-[scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) dropdown-rows rounded-surface border bg-popover not-dark:bg-clip-padding shadow-lg/5 transition-[scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-surface)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
             className,
           )}
         >
@@ -125,7 +125,7 @@ function AutocompleteItem({ className, children, ...props }: AutocompletePrimiti
   return (
     <AutocompletePrimitive.Item
       className={cn(
-        "flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2 py-1 text-base outline-none hover:bg-interaction-selected data-disabled:pointer-events-none data-selected:bg-interaction-hover data-selected:text-foreground data-highlighted:bg-interaction-selected data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-interaction-selected [&[data-highlighted][data-selected]]:text-foreground data-disabled:opacity-64 sm:min-h-7.5 sm:text-sm [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "flex min-h-8 cursor-default select-none items-center gap-2 rounded-inset-row px-2 py-1 text-base outline-none hover:bg-interaction-selected data-disabled:pointer-events-none data-selected:bg-interaction-hover data-selected:text-foreground data-highlighted:bg-interaction-selected data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-interaction-selected [&[data-highlighted][data-selected]]:text-foreground data-disabled:opacity-64 sm:min-h-7.5 sm:text-sm [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}
       data-slot="autocomplete-item"

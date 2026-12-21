@@ -20,7 +20,14 @@ import {
 import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
 import { T, useGT, useMessages } from "gt-react";
-import { ArrowLeftIcon, ArrowUpRightIcon, SquareIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowUpRightIcon,
+  CornerUpLeftIcon,
+  SquareIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useClosedViewStore } from "../../closedViewStore";
@@ -331,14 +338,44 @@ export default function SideThreadPane(props: {
   const showSubagentElapsed =
     subagentTiming !== null && deriveSubagentElapsedMs(subagentTiming, 0) !== null;
 
-  const title =
-    thread === null
-      ? isSideChat
-        ? gt`Side chat`
-        : gt`Subagent`
-      : isSideChat
-        ? thread.title
-        : formatSubagentDisplayTitle(thread.title);
+  const sideChatActions = isSideChat ? (
+    <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-5">
+      <SharedTooltipTrigger
+        render={
+          <Button
+            variant="ghost-muted"
+            size="icon-xs"
+            aria-label={gt`Add to main`}
+            aria-disabled={!canAddToChat || undefined}
+            onClick={addToChat}
+          >
+            <CornerUpLeftIcon className="size-3.5" />
+          </Button>
+        }
+        label={
+          canAddToChat
+            ? gt`Adds this side chat to the main thread's next message.`
+            : gt`Available after the first message.`
+        }
+        side="bottom"
+      />
+      <SharedTooltipTrigger
+        render={
+          <Button
+            variant="ghost-destructive"
+            size="icon-xs"
+            aria-label={gt`Delete side chat`}
+            disabled={!canOperate || shell === null || deleting}
+            onClick={() => void deleteSideChat()}
+          >
+            <Trash2Icon className="size-3.5" />
+          </Button>
+        }
+        label={gt`Delete side chat`}
+        side="bottom"
+      />
+    </div>
+  ) : null;
 
   return (
     <div
@@ -346,57 +383,9 @@ export default function SideThreadPane(props: {
       data-testid="side-thread-pane"
       className="flex h-full min-h-0 flex-col"
     >
-      {isSideChat ? (
-        <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border/60 pr-2 pl-4">
-          <h2 className="min-w-0 flex-1 truncate text-panel font-medium">
-            {gt`Side chat`}
-            <span className="sr-only"> {title}</span>
-          </h2>
-          {timingSource?.activityRunStatus === "running" ? (
-            <span className="me-2 flex shrink-0 items-center gap-1.5 text-xs text-info-foreground">
-              <span className="size-1.5 rounded-full bg-info" />
-              {threadRelationshipStatusLabel("running", m)}
-            </span>
-          ) : null}
-          <SharedTooltipTrigger
-            render={
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-disabled={!canAddToChat || undefined}
-                onClick={addToChat}
-              >
-                <T>Add to chat</T>
-              </Button>
-            }
-            label={
-              canAddToChat
-                ? gt`Adds this side chat to the main thread's next message.`
-                : gt`Available after the first message.`
-            }
-            side="bottom"
-          />
-          <Button
-            variant="ghost-destructive"
-            size="icon-sm"
-            aria-label={gt`Delete side chat`}
-            disabled={!canOperate || shell === null || deleting}
-            onClick={() => void deleteSideChat()}
-          >
-            <Trash2Icon />
-          </Button>
-          <Button
-            variant="ghost-muted"
-            size="icon-sm"
-            aria-label={gt`Close side chat`}
-            onClick={props.onClose}
-          >
-            <XIcon />
-          </Button>
-        </div>
-      ) : (
+      {isSideChat ? null : (
         <SubagentPaneHeader
-          title={title}
+          title={thread === null ? gt`Subagent` : formatSubagentDisplayTitle(thread.title)}
           onBackToSubagents={props.onBackToSubagents}
           onOpenInMainView={thread !== null ? props.onOpenInMainView : undefined}
           onClose={props.onClose}
@@ -414,7 +403,7 @@ export default function SideThreadPane(props: {
                   <span
                     className={
                       subagentRunning
-                        ? "text-info"
+                        ? "text-activity-foreground"
                         : subagentStatus === "failed"
                           ? "text-destructive"
                           : undefined
@@ -488,6 +477,7 @@ export default function SideThreadPane(props: {
               threadId={threadId}
               routeKind="server"
               embedded={props.parentPanel}
+              sideChatActions={sideChatActions}
             />
           </ComposerHandleContext>
         </BackgroundThreadContext>

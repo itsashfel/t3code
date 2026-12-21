@@ -7,7 +7,7 @@ import {
   CircleDashedIcon,
   ImageIcon,
   MessageCircleIcon,
-  MessagesSquareIcon,
+  MessageSquareIcon,
   MonitorIcon,
   MousePointerClickIcon,
   QuoteIcon,
@@ -38,7 +38,7 @@ const CONTEXT_REFERENCE_ICONS: Record<
   terminal: () => <TerminalIcon />,
   "preview-annotation": () => <MousePointerClickIcon />,
   "review-comment": () => <MessageCircleIcon />,
-  thread: () => <MessagesSquareIcon />,
+  thread: () => <MessageSquareIcon />,
   environment: () => <MonitorIcon />,
 };
 

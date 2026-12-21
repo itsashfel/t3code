@@ -162,6 +162,7 @@ import { resolveTerminalSessionLabel } from "@t3tools/shared/terminalLabelsCopy"
 import { useAtomValue } from "@effect/atom-react";
 import {
   type CSSProperties,
+  type ReactNode,
   type MouseEvent as ReactMouseEvent,
   type SetStateAction,
   use,
@@ -505,6 +506,7 @@ type ChatViewProps =
       forceExpandedMobileComposer?: boolean;
       /** A side chat in its parent's right panel; the parent keeps the keyboard and workspace UI. */
       embedded?: SideChatParentPanel;
+      sideChatActions?: ReactNode;
       routeKind: "server";
       draftId?: never;
     }
@@ -1131,11 +1133,17 @@ export default function ChatView(props: ChatViewProps) {
   const parentThreadLink = (() => {
     if (sideChatParentRef !== null) {
       const title = sideChatParent?.title ?? gt`Parent thread`;
-      // Embedded, the parent is the view around it.
-      if (embedded) return { title, sideChat: true };
+      const actions = props.routeKind === "server" ? props.sideChatActions : null;
+      if (
+        parentPanel?.focusHost &&
+        scopedThreadKey(parentPanel.hostRef) === scopedThreadKey(sideChatParentRef)
+      ) {
+        return { title, sideChat: true, actions, open: parentPanel.focusHost };
+      }
       return {
         title,
         sideChat: true,
+        actions,
         open: (): void => {
           void navigate({
             to: "/$environmentId/$threadId",
@@ -2881,7 +2889,8 @@ export default function ChatView(props: ChatViewProps) {
     acknowledgeActiveThreadWoke,
     activeBranchMismatchKey,
     attentionNow,
-    workNow,
+    stoppingNow,
+    backgroundWork,
     childInputNow,
     goalNow,
     handleSwitchCheckoutToThread,
@@ -3761,7 +3770,8 @@ export default function ChatView(props: ChatViewProps) {
   ]);
 
   const shownThreadSyncPhase = activeEnvironmentUnavailable ? null : delayedThreadSyncPhase;
-  const hasThreadNow = attentionNow !== null || workNow !== null || goalNow !== null;
+  const hasThreadNow =
+    attentionNow !== null || stoppingNow !== null || backgroundWork !== null || goalNow !== null;
   const queuedRunCount = serverProjection ? getUserQueuedThreadRuns(serverProjection).length : 0;
   // The queue control is mounted for every server thread but joins the footer only while it shows
   // something, by its own rule: an optimistic message stops counting once the server has it.
@@ -3807,7 +3817,13 @@ export default function ChatView(props: ChatViewProps) {
             />
           </div>
         )}
-        <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
+        <ThreadNow
+          key={routeThreadKey}
+          attention={attentionNow}
+          stopping={stoppingNow}
+          work={backgroundWork}
+          goal={goalNow}
+        />
         {threadStatusLine}
         {pendingGuestMessageCount > 0 && isServerThread && activeThread ? (
           <GuestPendingMessages
@@ -3871,7 +3887,15 @@ export default function ChatView(props: ChatViewProps) {
       composerRef.current?.addDroppedFolders(folders),
   );
   // Above the early return, where React Compiler can cache it for the side chat pane.
+  const focusPanelHost = useStableCallback(() => {
+    if (prefersPlanSidebarSheet) closePreviewPanelStable();
+    else if (rightPanelMaximized && activeThreadRef) {
+      useRightPanelStore.getState().setMaximized(activeThreadRef, false);
+    }
+    scheduleComposerFocusStable();
+  });
   const sideChatParentPanel = {
+    focusHost: focusPanelHost,
     hostRef: scopeThreadRef(environmentId, threadId),
     openToolDiff: onOpenToolDiffStable,
     runShellCommand: runSideChatShellCommandStable,

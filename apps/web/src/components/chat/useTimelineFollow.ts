@@ -466,7 +466,11 @@ export function useTimelineFollow(input: TimelineFollowInput) {
   // The list ignores footer layout, so a new queued turn or status line there would land
   // under the composer. Follow it when the reader was following the end.
   const onTimelineFooterGrow = () => {
-    if (readFollow().mode === "following") scrollToEndStable();
+    if (readFollow().mode !== "following") return;
+    // scrollToEnd lands a frame later, which would paint the growth under the composer first.
+    const element = legendListRef.current?.getScrollableNode();
+    if (element && timelineAnchorMessageId === null) element.scrollTop = measuredEndOffset(element);
+    scrollToEndStable();
   };
   const onTimelineFooterGrowStable = useStableCallback(onTimelineFooterGrow);
 

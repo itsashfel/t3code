@@ -216,9 +216,9 @@ const STATUS_VISUALS: Record<
   OrchestrationV2TurnItem["status"],
   { dotClass: string; label: string | Msg }
 > = {
-  pending: { dotClass: "bg-info", label: msg({ context: "subagent status" })`Queued` },
-  running: { dotClass: "bg-info", label: msg({ context: "subagent status" })`Running` },
-  waiting: { dotClass: "bg-info", label: msg({ context: "subagent status" })`Waiting` },
+  pending: { dotClass: "bg-activity", label: msg({ context: "subagent status" })`Queued` },
+  running: { dotClass: "bg-activity", label: msg({ context: "subagent status" })`Running` },
+  waiting: { dotClass: "bg-activity", label: msg({ context: "subagent status" })`Waiting` },
   idle: {
     dotClass: "bg-muted-foreground/50",
     label: msg({ context: "subagent status" })`Idle · resumable`,

@@ -121,7 +121,7 @@ export function FileSurfaceAction(props: {
             disabled={props.disabled ?? false}
             onPressedChange={props.onPress}
             aria-label={props.label}
-            variant="soft"
+            variant="file-toolbar"
             size="icon-toolbar"
           >
             {props.children}

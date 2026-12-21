@@ -18,7 +18,7 @@ import {
 import {
   BlocksIcon,
   FolderIcon,
-  MessagesSquareIcon,
+  MessageSquareIcon,
   PackageIcon,
   SettingsIcon,
   UserRoundIcon,
@@ -348,7 +348,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
         />
       ) : null}
       {props.item.type === "thread" ? (
-        <MessagesSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+        <MessageSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
       ) : null}
       {props.item.type === "environment" ? (
         <EnvironmentMachineIcon

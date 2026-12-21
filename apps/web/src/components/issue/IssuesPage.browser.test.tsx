@@ -52,6 +52,7 @@ vi.mock(import("~/state/environments"), async (original) => ({
     environments: [
       {
         environmentId: "env-1",
+        entry: { enabled: true },
         label: "Local",
         serverConfig: { environment: { capabilities: { issues: true } } },
       },

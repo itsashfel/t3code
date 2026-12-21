@@ -271,11 +271,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-info-foreground: var(--info-foreground);
   --color-interaction-hover: var(--interaction-hover);
   --color-interaction-selected: var(--interaction-selected);
-  --color-toolbar-selected: color-mix(in srgb, var(--info) 12%, var(--background));
-  --color-toolbar-selected-icon: light-dark(
-    var(--info-foreground),
-    color-mix(in srgb, var(--info-foreground) 82%, white)
-  );
+  --color-activity: var(--activity);
+  --color-activity-foreground: var(--activity-foreground);
+  --color-toolbar-selected: color-mix(in srgb, var(--activity) 12%, var(--background));
   --color-info: var(--info);
   --color-guest: var(--guest);
   --color-guest-foreground: var(--guest-foreground);
@@ -285,10 +283,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-input: var(--contrast-input);
   --color-border: var(--contrast-border);
   --color-destructive: var(--destructive);
-  --color-usage-critical: var(--color-red-500);
-  --color-usage-critical-foreground: light-dark(var(--color-red-700), var(--color-red-400));
-  --color-generation-stop: var(--color-red-500);
-  --color-generation-stop-hover: var(--color-red-600);
   --color-accent-foreground: var(--contrast-accent-foreground);
   --color-accent: var(--contrast-accent);
   --color-muted-foreground: var(--contrast-muted-foreground);
@@ -340,6 +334,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
+  --radius-inset-row: var(--inset-row-radius, var(--radius-md));
   @keyframes skeleton {
     /* The single loading-bar breath used by every skeleton: one opacity pulse
        per container, stepped so however many bars sit under it, the compositor
@@ -578,6 +573,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     black calc(100% - 1.75rem),
     transparent calc(100% - 0.75rem)
   );
+}
+
+/* Dropdowns have a one-pixel border around the padded list. */
+@utility dropdown-rows {
+  --inset-row-radius: calc(var(--radius-surface) - var(--spacing) - 1px);
 }
 
 @utility dropdown-glass {
@@ -1296,6 +1296,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --input: var(--color-zinc-300);
   --ring: var(--primary);
   --destructive-foreground: var(--error-foreground);
+  /* The theme accent can differ from both the action button and the neutral accent surface. */
+  --activity: var(--app-theme-accent, var(--primary));
+  --activity-foreground: color-mix(in srgb, var(--activity) 65%, var(--foreground));
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
   /* Read aloud: a soft wash on the block being read and a strong one on the spoken word. */
@@ -1789,7 +1792,7 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   );
   --interaction-selected: color-mix(
     in srgb,
-    color-mix(in srgb, var(--contrast-foreground) 10%, transparent),
+    color-mix(in srgb, var(--activity-foreground) 14%, transparent),
     var(--foreground) var(--appearance-contrast-border-boost)
   );
   --contrast-border: color-mix(

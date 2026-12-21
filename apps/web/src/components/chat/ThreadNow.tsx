@@ -89,18 +89,22 @@ export function ThreadSyncStatus({ phase }: { readonly phase: ThreadSyncPhase })
  */
 export function ThreadNow({
   attention,
+  stopping,
   work,
   goal,
 }: {
   /** Something that needs you elsewhere, such as a subagent's question. */
   readonly attention: ThreadNowItem | null;
-  readonly work: ThreadNowItem | null;
+  /** A Stop in progress, which stands in for the work it is ending. */
+  readonly stopping: ThreadNowItem | null;
+  /** Background commands and subagents. */
+  readonly work: ReactNode;
   readonly goal: ThreadNowItem | null;
 }): ReactNode {
   return (
     <>
       {attention ? <ThreadNowLine item={attention} announce /> : null}
-      {work ? <ThreadNowLine item={work} /> : null}
+      {stopping ? <ThreadNowLine item={stopping} /> : work}
       {goal ? <ThreadNowLine item={goal} /> : null}
     </>
   );

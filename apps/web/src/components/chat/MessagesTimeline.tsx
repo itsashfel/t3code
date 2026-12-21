@@ -77,12 +77,14 @@ import {
   BotIcon,
   CircleAlertIcon,
   MessageSquareIcon,
-  MessagesSquareIcon,
+  CornerDownRightIcon,
+  ArrowUpRightIcon,
   Minimize2Icon,
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { InlineButton } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
@@ -320,6 +322,7 @@ interface MessagesTimelineProps {
     readonly title: string;
     /** A side chat's inherited rows collapse into this link. */
     readonly sideChat?: boolean;
+    readonly actions?: ReactNode;
     /** Where it runs, when that is another environment. */
     readonly environmentLabel?: string;
     /** What this thread is to it, when not its subagent or side chat: `Step of`, say. */
@@ -1425,30 +1428,54 @@ const ConversationTimeline = memo(function ConversationTimeline({
     ) : (
       <div className="messages-timeline-row-frame">
         <div className="chat-content-lane pt-1 sm:pt-2">
-          <TimelineSystemDivider
-            label={
-              parentThreadLink.relation?.label ??
-              (parentThreadLink.sideChat
-                ? gt({
-                    context: "divider label; the parent thread title follows as a link",
-                  })`Context from`
-                : gt({
-                    context: "divider label; the parent thread title follows as a link",
-                  })`Subagent of`)
-            }
-            detail={
-              parentThreadLink.environmentLabel === undefined
-                ? parentThreadLink.title
-                : gt`${{ title: parentThreadLink.title }} on ${{ environment: parentThreadLink.environmentLabel }}`
-            }
-            icon={parentThreadLink.sideChat ? MessagesSquareIcon : BotIcon}
-            {...(parentThreadLink.open === undefined
-              ? {}
-              : {
-                  actionLabel: parentThreadLink.relation?.actionLabel ?? gt`Open parent thread`,
-                  onAction: parentThreadLink.open,
-                })}
-          />
+          {parentThreadLink.sideChat ? (
+            <div className="flex min-w-0 items-center justify-between gap-2 pt-1.5 pb-3 text-xs text-muted-foreground">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <CornerDownRightIcon className="size-3.5 shrink-0" />
+                <span className="shrink-0">{gt({
+                  context: "the title of the parent thread follows",
+                })`Side chat from`}</span>
+                <div className="min-w-0 truncate">
+                  {parentThreadLink.open ? (
+                    <InlineButton
+                      className="max-w-full"
+                      onClick={parentThreadLink.open}
+                      title={parentThreadLink.title}
+                    >
+                      <span className="truncate" dir="auto">
+                        {parentThreadLink.title}
+                      </span>
+                      <ArrowUpRightIcon className="size-3 shrink-0 text-muted-foreground" />
+                    </InlineButton>
+                  ) : (
+                    parentThreadLink.title
+                  )}
+                </div>
+              </div>
+              {parentThreadLink.actions}
+            </div>
+          ) : (
+            <TimelineSystemDivider
+              label={
+                parentThreadLink.relation?.label ??
+                gt({
+                  context: "divider label; the parent thread title follows as a link",
+                })`Subagent of`
+              }
+              detail={
+                parentThreadLink.environmentLabel === undefined
+                  ? parentThreadLink.title
+                  : gt`${{ title: parentThreadLink.title }} on ${{ environment: parentThreadLink.environmentLabel }}`
+              }
+              icon={BotIcon}
+              {...(parentThreadLink.open === undefined
+                ? {}
+                : {
+                    actionLabel: parentThreadLink.relation?.actionLabel ?? gt`Open parent thread`,
+                    onAction: parentThreadLink.open,
+                  })}
+            />
+          )}
         </div>
       </div>
     );

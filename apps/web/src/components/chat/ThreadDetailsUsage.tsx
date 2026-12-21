@@ -411,7 +411,7 @@ export function UsageRow({
     "aria-label": gt`${{ label }}: ${{ value: ariaValue }}`,
     "aria-describedby": description.length > 0 ? descriptionId : undefined,
     className: cn(
-      "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-md px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+      "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-inset-row px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
       THREAD_DETAILS_PANEL_TEXT_CLASS,
       opensUsage ? "cursor-pointer hover:bg-interaction-hover" : "cursor-default",
     ),
@@ -439,7 +439,7 @@ export function UsageRow({
                   "absolute inset-y-0 left-0 rounded-full",
                   "forced-colors:bg-[Highlight]",
                   tone === "error"
-                    ? "bg-usage-critical"
+                    ? "bg-error"
                     : tone === "warning"
                       ? "bg-warning"
                       : muted
@@ -464,7 +464,7 @@ export function UsageRow({
             "text-end text-xs font-medium whitespace-nowrap tabular-nums",
             fill === null && "col-span-2",
             tone === "error"
-              ? "text-usage-critical-foreground"
+              ? "text-error-foreground"
               : tone === "warning"
                 ? "text-warning-foreground"
                 : "text-foreground/80",

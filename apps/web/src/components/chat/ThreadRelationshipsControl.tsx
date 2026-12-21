@@ -51,7 +51,7 @@ import {
   ChevronDownIcon,
   CornerLeftUpIcon,
   GitForkIcon,
-  MessagesSquareIcon,
+  MessageSquareIcon,
   MoreHorizontalIcon,
   PanelRightIcon,
   PlusIcon,
@@ -88,6 +88,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useEnvironmentQuery } from "../../state/query";
 import { AgentElapsed } from "./AgentElapsed";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
+import { sideChatActivity, SideChatIndicator } from "./SideChatActivity";
 import { ThreadLineageWorkflowRow } from "./ThreadLineageWorkflowRow";
 import { reconcileProjectedSubagent } from "./threadSubagentsPanel.logic";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
@@ -150,7 +151,7 @@ function ThreadLineageRowList(props: {
         <button
           type="button"
           onClick={showMore}
-          className={`flex h-8 w-full cursor-pointer items-center rounded-md ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} ${THREAD_DETAILS_PANEL_TEXT_CLASS} font-medium text-muted-foreground/85 hover:bg-interaction-hover hover:text-foreground/80`}
+          className={`flex h-8 w-full cursor-pointer items-center rounded-inset-row ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} ${THREAD_DETAILS_PANEL_TEXT_CLASS} font-medium text-muted-foreground/85 hover:bg-interaction-hover hover:text-foreground/80`}
         >
           <PlusIcon aria-hidden className="size-4 shrink-0" />
           <T>
@@ -241,10 +242,8 @@ function ThreadLineageGroup<Row extends LineageRow>(props: {
 function relationshipHint(
   edge: ThreadRelationshipEdge,
   currentThreadId: ThreadId,
-  sideChat: boolean,
   resolve: MessageResolver,
 ) {
-  if (sideChat) return resolve(msg("Open side chat"));
   if (edge.kind === "transfer") return resolve(msg("Open context transfer in this chat"));
   if (edge.kind === "subagent") {
     return edge.sourceThreadId === currentThreadId
@@ -264,13 +263,59 @@ function relationshipThreadTitle(input: {
   return formatSubagentDisplayTitle(input.title);
 }
 
-/** The full title, since the row truncates it, with what a click does. */
 function LineageTooltipContent(props: { readonly title: string; readonly hint: string }) {
   return (
     <>
       <span className="block font-medium">{props.title}</span>
       <span className="block text-muted-foreground">{props.hint}</span>
     </>
+  );
+}
+
+function SideChatRow(props: {
+  threadRef: ScopedThreadRef;
+  title: string;
+  status: string | null;
+  onOpen: (threadId: ThreadId, intent: SideThreadOpenIntent) => void;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const trigger = useSideThreadTrigger();
+  const activity = sideChatActivity(useQuietThreadShell(props.threadRef));
+  const status = activity ?? props.status;
+  const indicator =
+    status === "failed" || status === "error"
+      ? "failed"
+      : status === "running" || status === "in_progress"
+        ? "running"
+        : activity;
+  const label =
+    activity === "needs approval"
+      ? gt`Needs approval`
+      : activity === "needs input"
+        ? gt`Needs input`
+        : threadRelationshipStatusLabel(status, m);
+  return (
+    <li>
+      <Tooltip>
+        <TooltipTrigger
+          delay={200}
+          render={
+            <ThreadDetailsControl
+              aria-label={gt`${{ title: props.title }}, ${{ state: label }}`}
+              {...trigger((intent) => props.onOpen(props.threadRef.threadId, intent))}
+            />
+          }
+        >
+          <MessageSquareIcon aria-hidden className="size-3.5 text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate">{props.title}</span>
+          {indicator && <SideChatIndicator status={indicator} />}
+        </TooltipTrigger>
+        <TooltipPopup side="left">
+          <LineageTooltipContent title={props.title} hint={label} />
+        </TooltipPopup>
+      </Tooltip>
+    </li>
   );
 }
 
@@ -347,7 +392,7 @@ function RemoteSubagentRow(props: {
   const opener = useLinkedThreadOpener(props.parentRef, remoteChild, title);
   const trigger = useSideThreadTrigger();
   return (
-    <li className="group relative flex h-8 items-center rounded-md">
+    <li className="group relative flex h-8 items-center rounded-inset-row">
       <Tooltip>
         <TooltipTrigger
           delay={200}
@@ -453,7 +498,7 @@ function DelegatedFromRow(props: {
     });
   };
   return (
-    <li className="group relative flex h-8 items-center rounded-md">
+    <li className="group relative flex h-8 items-center rounded-inset-row">
       <Tooltip>
         <TooltipTrigger
           delay={200}
@@ -746,7 +791,6 @@ export function ThreadRelationshipsPanel(props: {
       // Disconnect lives in this heading, so a thread with only side chats still shows it.
       (canDetach && sideChats.length > 0));
   const sideChatsVisible = props.showSideChats && sideChats.length > 0;
-  const runningSideChats = sideChats.filter(({ edge }) => edge.status === "running").length;
 
   if (!lineageVisible && !sideChatsVisible) {
     return null;
@@ -876,13 +920,7 @@ export function ThreadRelationshipsPanel(props: {
       (isParent && threadId === parentRef?.threadId
         ? (node?.thread?.activityRunStatus ?? parentNativeStatus)
         : undefined) ?? threadRelationshipRowStatus(graph, { threadId, edge });
-    const RelationshipIcon = isParent
-      ? CornerLeftUpIcon
-      : isSubagent
-        ? BotIcon
-        : node?.thread?.lineage.sideChat === true
-          ? MessagesSquareIcon
-          : GitForkIcon;
+    const RelationshipIcon = isParent ? CornerLeftUpIcon : isSubagent ? BotIcon : GitForkIcon;
 
     const projectedAgent = isSubagent && !isParent ? subagentsByThreadId.get(threadId) : undefined;
     const workflowGroup =
@@ -914,6 +952,17 @@ export function ThreadRelationshipsPanel(props: {
         threadId,
       isSubagent,
     });
+    if (node?.thread?.lineage.sideChat && !isParent) {
+      return (
+        <SideChatRow
+          key={threadId}
+          threadRef={scopeThreadRef(props.environmentId, threadId)}
+          title={threadTitle}
+          status={rowStatus}
+          onOpen={openSideThreadRow}
+        />
+      );
+    }
     const childSelection = agent?.origin === "app_owned" ? childThread?.modelSelection : undefined;
     const providerInstanceId =
       childSelection?.instanceId ?? agent?.providerInstanceId ?? childThread?.providerInstanceId;
@@ -928,10 +977,9 @@ export function ThreadRelationshipsPanel(props: {
       ? "group-hover:opacity-0 group-focus-within:opacity-0 pointer-coarse:opacity-0 [@media(hover:none)]:opacity-0"
       : "";
     const project = projects.find((project) => project.id === childThread?.projectId);
-    const isSideChat = node?.thread?.lineage.sideChat === true && !isParent;
-    const hint = relationshipHint(edge, props.threadId, isSideChat, m);
+    const hint = relationshipHint(edge, props.threadId, m);
     const openProps =
-      isSideChat || (isSubagent && !isParent)
+      isSubagent && !isParent
         ? trigger((intent) => openSideThreadRow(threadId, intent))
         : { onClick: () => openThread(threadId) };
     const RelationshipPopup = agent ? ThreadHoverCardPopup : TooltipPopup;
@@ -1030,7 +1078,7 @@ export function ThreadRelationshipsPanel(props: {
       );
     }
     return (
-      <li key={threadId} className="group relative flex h-8 items-center rounded-md">
+      <li key={threadId} className="group relative flex h-8 items-center rounded-inset-row">
         {isMergeTarget ? (
           <div className={THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS}>
             <Tooltip>
@@ -1240,9 +1288,7 @@ export function ThreadRelationshipsPanel(props: {
       {sideChatsVisible ? (
         <ThreadDetailsSection
           headingId="thread-details-side-chats-heading"
-          title={
-            runningSideChats > 0 ? gt`Side chats · ${{ runningSideChats }} running` : gt`Side chats`
-          }
+          title={gt`Side chats`}
           data-thread-side-chats-panel
         >
           <ThreadLineageGroup

@@ -8570,6 +8570,7 @@
   "cdf3e0b86fa4f6c9": ["Przytrzymaj ", ["shortcut"], " albo naciśnij dwukrotnie, aby wyjść"],
   "d71dae2d1974f886": ["Naciśnij ", ["shortcut"], " ponownie, aby wyjść"],
   "95edd468c7119d8f": "Nie udało się ponownie otworzyć widoku",
+  "af7eb4f9c7f0f575": "Filtry",
   "158a785cabe10dda": "Panel obszaru roboczego",
   "bd64f274f3a7c225": "Przeglądarka podglądu jest dostępna tylko w aplikacji desktopowej T3 Code.",
   "0391227db64b87f9": "Terminale są dostępne tylko z wątku projektu.",
@@ -8606,6 +8607,7 @@
   "b89d7e6572690055": "Otwórz powierzchnię",
   "25a3381da355603a": "Szukaj plików…",
   "2793dc72905c1a3f": "Otwórz przeglądarkę w profilu",
+  "4e7c2a355bae7758": ["Podagent wątku „", ["title"], "”"],
   "6e4a986b9b073dd8": ["Wznów dźwięk ", ["title"]],
   "95a2c55a4faf398d": ["Wycisz ", ["title"]],
   "875970433cb2726c": "Nazwa karty urządzenia",
@@ -10598,20 +10600,11 @@
   "3f14c9a413fb5094": "Skróć zaznaczenie",
   "b6b373dd217d8ca9": "Zapytaj w czacie bocznym",
   "a64fc1719e73c34e": "Czytaj od tego miejsca",
-  "f6b33f6c6ccc404d": "Działania na zaznaczeniu",
   "15937f0381eed513": "Question for the side chat",
   "e8f9851a4035bcae": "Ask about this selection…",
   "709c7350c8808911": "Start side chat",
-  "b4e94c16db1d9373": "subagent",
-  "a296bc3c238859b9": "polecenie",
-  "b6ef047cb7b6c0dd": "monitor",
-  "c3395b0598ed5d35": "zadanie w tle",
-  "87d9fff2bd603dde": "Polecenie",
-  "014fa4b777e09303": "Oczekiwanie",
-  "d3287679a6193a80": "Uruchomione",
-  "2188eee8f81b0f51": "Otwórz subagenta",
-  "b90e87f4b7125237": "Szczegóły",
-  "16dc67f5429d8bae": "Praca w tle",
+  "58ac05b9fbce58ce": "Zatrzymywanie...",
+  "4bf9327818b58241": "Zatrzymaj",
   "cd4d7b3556bc9fdf": "Wklejony obraz nie został jeszcze w pełni skopiowany. Wklej go ponownie za chwilę.",
   "3a630343c380cc91": "Wyjścia terminala nie można dodać do odpowiedzi na pytanie.",
   "f18898795b277134": "Najpierw odpowiedz na pytanie albo je odrzuć, a następnie dodaj je do czatu.",
@@ -11333,7 +11326,7 @@
   "42b5d2e261922d73": "Zastąpiona próba",
   "c2cd1abeed1da46d": "Kompaktowanie kontekstu",
   "96596a9c1cf43dcc": "Nie udało się przeczytać na głos",
-  "b155a9a21242207e": "Kontekst z",
+  "86b5c44d69a1073d": "Czat poboczny z",
   "fe3b3460786d3529": "Subagent od",
   "06eaa31e4413f4f0": "Otwórz wątek nadrzędny",
   "54667f9a590bed16": "Wczytaj wcześniejsze tury",
@@ -11598,7 +11591,6 @@
       }
     ]
   ],
-  "5d10a3131a8d5949": "Automatyzacja",
   "d506b798402041ab": "Wyślij teraz",
   "0a390286be34ef82": "Zapisywanie",
   "aa48b4d278b7fae5": "Edytowanie w kompozytorze",
@@ -11627,12 +11619,11 @@
   "a35ead4a249eb413": "Nie udało się usunąć czatu bocznego",
   "82da957e7e4f0b27": "Nie udało się zatrzymać przepływu pracy",
   "4366cec76d6e7174": "Nie udało się zatrzymać subagenta",
+  "3e3e6ec6997813ee": "Dodaj do głównego czatu",
   "1c6364f171ad0ff0": "Dodaje ten czat boczny do następnej wiadomości głównego wątku.",
   "45c215da3febd92d": "Usuń czat boczny",
-  "62f78eb2a68beddf": "Zamknij czat boczny",
   "8d085c9ed0273724": "Zatrzymaj cały przepływ pracy",
   "e7f34f4a3a1ad8ad": "Zatrzymaj subagenta",
-  "a5e57fdfde50aade": "Dodaj do czatu",
   "70821a606b7a7b4f": "Zatrzymaj cały przepływ pracy",
   "3237699bd13dd4bb": "Zatrzymaj subagenta",
   "492a438bf9dbd45d": "Ten czat boczny został usunięty.",
@@ -11680,22 +11671,6 @@
   "aae1e87a3919b642": "Może brakować mu pamięci. Wymuszone zatrzymanie kończy jego procesy.",
   "e9d48e7c2bae2f68": "Wymuszanie zatrzymania...",
   "b9a547b1936fb658": "Wymuś zatrzymanie",
-  "3ec95125ff90f5aa": [
-    "Oczekiwanie · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9c5f184018ed82ab": [
-    "W toku · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "58ac05b9fbce58ce": "Zatrzymywanie...",
-  "4bf9327818b58241": "Zatrzymaj",
   "b39e709c216e32ce": [
     "Ten wątek ostatnio działał na ",
     {
@@ -12003,13 +11978,13 @@
   "7d547d8ad2bdb1a6": "Zastąpiono",
   "63cba75f47f3e20a": "Bezczynne",
   "0591b6893eeba4d0": "Nieznane",
-  "318dd11ac35246e4": "Otwórz czat boczny",
   "0f8308bcf13f9677": "Otwórz transfer kontekstu w tym czacie",
   "f1026d907399cab9": "Otwórz subagenta",
   "6742274b2a6874d7": "Otwórz agenta nadrzędnego w tym czacie",
   "2f99392641dd648d": "Otwórz fork w tym czacie",
   "d953677bb0d9bf59": "Otwórz wątek nadrzędny w tym czacie",
   "9700c9049eca60f7": "Powiązane wątki",
+  "ab3eb29c2afd79f9": "Wymaga odpowiedzi",
   "a0670e2dc3d3c7af": ["Otwórz na ", ["label"]],
   "658f0fb266dfb29d": "Nie udało się otworzyć wątku nadrzędnego",
   "7e2cba596d81ca14": "Wątek nadrzędny został usunięty",
@@ -12033,7 +12008,6 @@
   "205aebd39280171b": "Pochodzenie",
   "06dea1c0b1c820eb": "Otwórz subagentów w panelu",
   "e9cc11706d0f04d4": "Więcej akcji wątku",
-  "e570baebc968676c": ["Czaty boczne · ", ["runningSideChats"], " w toku"],
   "f3867dc4375508d8": "Czaty boczne",
   "89dbdb4e59a009c0": [
     {
@@ -12084,7 +12058,6 @@
   ],
   "92347683e33e9f02": "Przekieruj na ten komputer, dla dowolnej aplikacji tutaj",
   "3c7763243445b28d": "Zatrzymaj serwer",
-  "ab3eb29c2afd79f9": "Wymaga odpowiedzi",
   "bb587c71ad619254": "Nie udało się załadować subagentów",
   "56a3cb02e961194c": "Brak subagentów",
   "98221e86b713e652": "Sprawdzanie…",
@@ -12130,6 +12103,7 @@
   "ff8499f923b0d7d6": "Wątek przeniesiony z",
   "f58539dda26ef3a3": "Wątek przeniesiony",
   "bec2ae5558e973aa": "z innego komputera",
+  "5d10a3131a8d5949": "Automatyzacja",
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "Migawka jest za duża, aby ją skopiować.",
   "dfcaa7a8efd41b6e": "Ty",
@@ -12254,6 +12228,7 @@
   ],
   "91aadfc843c600de": "Zweryfikuj konto Google",
   "a2aaca7ff8310186": "Otwórz czat",
+  "2188eee8f81b0f51": "Otwórz subagenta",
   "3a02a2fef4bc8115": "Aktywność",
   "2e3883e61e916493": "obraz",
   "ba2e438fdf4bed98": "Wywołania narzędzi",
@@ -12332,6 +12307,8 @@
   "3bc2316a45168232": ["Adnotacja podglądu, ", ["label"]],
   "cebc83d08a9ca1ac": "Wyjście nie jest już dostępne.",
   "9a96cfddf03ad9f6": "Obraz wyjścia narzędzia",
+  "edef310e9bb851f0": "Sukces",
+  "915c92ecde05b381": "Oczekujące",
   "518ab3d00c796a64": "Wynik wyszukiwania",
   "772c8a1e8bbce185": [
     "exit ",
@@ -12340,6 +12317,7 @@
       "v": "v"
     }
   ],
+  "bdb6ce8e9bed8463": "Powłoka",
   "55b936e3014e16c8": "Otwórz diff",
   "61ec59d311a6d89f": "W kolejce",
   "faafe7a671300409": "W toku",
@@ -12439,6 +12417,7 @@
   "6769d95831ddd2d2": "Baza",
   "8a26eab2f53bfc4e": "Ścieżka",
   "dc60a55261658ce6": "Konfiguracja",
+  "b90e87f4b7125237": "Szczegóły",
   "23b8c1f7de1c0d65": "Otwórz terminal",
   "d493907255bf9f03": "Pracuj lokalnie",
   "ca5397d714dca11e": [["name"], ", obraz z możliwością powiększenia"],
@@ -14117,7 +14096,6 @@
   "c6cd4fa0f73cfbee": "Każdy",
   "74f2a3cac928b01b": "Pokaż wszystkie",
   "012b7628608bc604": "Brak pasujących projektów.",
-  "af7eb4f9c7f0f575": "Filtry",
   "08247dd39b0c85ff": "Przypisany",
   "5cad5a7879c8d38c": "Nie znaleziono etykiet",
   "74452d03a978e159": "Nie udało się odczytać etykiet",
@@ -14171,11 +14149,11 @@
   "487e4bdd845ad99f": "Ścieżka zgłoszeń",
   "d1e2a4e443e39c86": "Najpierw wybierz zgłoszenie",
   "e680f3baa388d993": "Szukaj zgłoszeń",
+  "bae60e3f04d27020": "Odśwież zgłoszenia",
   "259ecde6f0782070": "Sortuj zgłoszenia",
   "690ededdfdb226e2": "Sortuj",
   "ffe4790c5f4692ce": "Group by status",
   "05853523f71247da": "Filtruj według trackera",
-  "bae60e3f04d27020": "Odśwież zgłoszenia",
   "df23678c28c56593": "Wszystkie projekty są ukryte",
   "2ccf231996dc89c2": "Brak trackerów do odczytu",
   "ffdb63a22901a1fa": "Dodaj projekt, którego zdalne repozytorium znajduje się na obsługiwanym trackerze.",
@@ -14187,7 +14165,9 @@
     " Pokazywane są wczytane zgłoszenia."
   ],
   "952ef13679903db1": "Nic nie pasuje.",
+  "3e2e4940c7332c07": "Wyczyść wyszukiwanie",
   "50d0eefcbc70f840": "Brak zgłoszeń przy tych filtrach.",
+  "6d49999f19231b80": "Resetuj",
   "c9cae7bac5f42342": "Wczytaj więcej",
   "54f59582f641cbaf": "Zgłoszenia",
   "c0e62963b7fddd20": "Urgent",
@@ -15395,6 +15375,7 @@
       }
     ]
   ],
+  "d5028d0a82898ae7": "Przegląd",
   "af431acfc9a22dfc": [
     "Edytor ",
     [
@@ -15409,7 +15390,6 @@
   ],
   "6c2d0fc2a693a5d9": "Tryb edytora",
   "628f5a2b4d213790": ["Przegląd (", ["count"], ")"],
-  "d5028d0a82898ae7": "Przegląd",
   "23185f14edb9c8ae": "Odrzuć oczekujące komentarze do wierszy",
   "9864e63ca4ff358a": "Zamknij edytor",
   "29fb3b6df867952f": "Skomentuj",
@@ -15963,7 +15943,6 @@
     "”"
   ],
   "335f16c766b675f9": "Przeszukano hosty. Spróbuj mniejszej liczby słów albo wyszukaj po numerze, autorze lub gałęzi.",
-  "3e2e4940c7332c07": "Wyczyść wyszukiwanie",
   "904ba7dd648e09c0": "Wszystkie",
   "497c9e51db9e4bce": "Tylko wersje robocze",
   "2d1a5f9429b12bf0": "Ukryj wersje robocze",
@@ -16078,6 +16057,7 @@
   "e5cfa2ed817ba430": "Odpowiedz na tę rozmowę",
   "8fa405d27bb3180a": "Oczekuje. Wysłane po przesłaniu przeglądu",
   "2bc15e77eb0c700f": "Nieaktualne",
+  "a5e57fdfde50aade": "Dodaj do czatu",
   "9dde74668b73ad29": "Odpowiedz",
   "0bfeccb3889fefd7": "Skomentuj",
   "c92c71007261fb79": "Przesłano przegląd",
@@ -20632,9 +20612,9 @@
   "e9cb2528597b7ea5": "Nie udało się zapisać zaplanowanego zadania",
   "9c285087ff3b7120": "Edytuj zadanie",
   "0bb229440fb631b5": "Nowe zadanie",
+  "7fb7c49543b38696": "np. Sprawdź zgłoszenia Sentry",
   "54a91ff60df73f67": "Uruchamia się na",
   "38a217dd7e45602f": "Niedostępne środowisko",
-  "7fb7c49543b38696": "np. Sprawdź zgłoszenia Sentry",
   "fcc3128b08de70fe": "Wybierz projekt",
   "855b8ea5de8616f2": "Ścieżka checkoutu",
   "86d681e02962bb29": "Prompt",
@@ -21383,7 +21363,6 @@
   "d2bbafbd1f0b3c3f": "Dostosuj",
   "d09966287c279086": "Wiersze wątków na pasku bocznym",
   "7d30d1a52baa9b9e": "Wybierz, co i gdzie pokazuje każdy wiersz wątku.",
-  "6d49999f19231b80": "Resetuj",
   "5a0b65cefe9ba43f": "Układ · przeciągnij elementy, aby je przenieść",
   "7a867ef413c4517b": "Odstęp",
   "0f7bd4a3bc5eb8e5": "Status wątku, np. Pracuje lub Gotowe, pojawia się w miejscu czasu. Gdy czas jest ukryty, status zostaje na końcu górnej linii.",
@@ -23473,7 +23452,6 @@
   "f2c2d92538d121a6": "Niepowodzenie",
   "615d2fdc0a93bb24": "Obudzony",
   "3289313a9cc92802": "Gotowe",
-  "915c92ecde05b381": "Oczekujące",
   "5d951bbad16901a1": "Przypięty",
   "c44f94c59e5d5430": [
     [
@@ -24048,6 +24026,7 @@
   "acf04563f65f2f57": ["Jasność ", ["value"], "%"],
   "9c015d3d034316cb": "Użyj klawiszy strzałek, aby dostosować zaznaczoną wartość. Przytrzymaj Shift, aby uzyskać większe kroki. Użyj Home i End dla wartości minimalnej i maksymalnej. Naciśnij Tab, aby przełączać się między nasyceniem a jasnością.",
   "d1e37949be64f38d": "Zamknij",
+  "f6b33f6c6ccc404d": "Działania na zaznaczeniu",
   "38f796092bf8ccab": "Zamknij",
   "01b207e2441ffb52": "Pokaż panel boczny",
   "5cf7212ba26f2046": "Zmień rozmiar panelu bocznego",
@@ -25008,8 +24987,5 @@
   "8a7fde7c3ead39fc": "Przewodnik przeglądu gotowy",
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
-  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
-  "edef310e9bb851f0": "Sukces",
-  "bdb6ce8e9bed8463": "Powłoka",
-  "4e7c2a355bae7758": ["Podagent wątku „", ["title"], "”"]
+  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu"
 }

@@ -168,7 +168,7 @@ export function SubagentTooltipContent(props: {
           className={cn(
             "inline-flex items-center gap-1 rounded-sm font-medium capitalize",
             working
-              ? "text-info"
+              ? "text-activity-foreground"
               : failed
                 ? "text-error"
                 : props.status === "completed"

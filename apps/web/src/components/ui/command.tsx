@@ -127,7 +127,7 @@ function CommandDialogPopup({
           ref={popupRef}
           className={cn(
             DIALOG_POPUP_CLASS,
-            "pointer-events-auto max-h-105 max-w-xl text-foreground data-ending-style:pointer-events-none",
+            "pointer-events-auto max-h-105 max-w-xl text-foreground [--inset-row-radius:calc(var(--radius-2xl)-var(--command-shell-inset)-1px)] data-ending-style:pointer-events-none",
             className,
           )}
           data-slot="command-dialog-popup"
@@ -248,7 +248,7 @@ function CommandItem({
   return (
     <AutocompleteItem
       className={cn(
-        "rounded-md py-1.5 data-selected:bg-interaction-hover data-highlighted:bg-interaction-selected data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-interaction-selected [&[data-highlighted][data-selected]]:text-foreground",
+        "py-1.5 data-selected:bg-interaction-hover data-highlighted:bg-interaction-selected data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-interaction-selected [&[data-highlighted][data-selected]]:text-foreground",
         active &&
           "forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_[data-slot=kbd]]:bg-transparent!",
         active !== undefined &&

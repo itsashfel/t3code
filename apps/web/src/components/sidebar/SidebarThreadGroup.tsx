@@ -309,12 +309,12 @@ export function SidebarThreadGroup(props: {
                   ? "bg-error"
                   : dot === "unread"
                     ? "bg-success"
-                    : "bg-info",
+                    : "bg-activity",
             )}
           />
         ) : null}
         {sharedWake ? (
-          <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-info-foreground">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-activity-foreground">
             <ClockIcon className="size-3" />
             {sharedWake}
           </span>

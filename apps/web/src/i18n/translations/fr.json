@@ -7853,6 +7853,7 @@
   "cdf3e0b86fa4f6c9": ["Maintenez ", ["shortcut"], " ou appuyez deux fois pour quitter"],
   "d71dae2d1974f886": ["Appuyez à nouveau sur ", ["shortcut"], " pour quitter"],
   "95edd468c7119d8f": "Impossible de rouvrir la vue",
+  "af7eb4f9c7f0f575": "Filtres",
   "158a785cabe10dda": "Panneau de l’espace de travail",
   "bd64f274f3a7c225": "Les aperçus du navigateur ne sont disponibles que dans l’app desktop T3 Code.",
   "0391227db64b87f9": "Les terminaux ne sont disponibles que depuis un fil de projet.",
@@ -7889,6 +7890,7 @@
   "b89d7e6572690055": "Ouvrir une surface",
   "25a3381da355603a": "Rechercher des fichiers…",
   "2793dc72905c1a3f": "Ouvrir le navigateur dans un profil",
+  "4e7c2a355bae7758": ["Sous-agent de ", ["title"]],
   "6e4a986b9b073dd8": ["Réactiver le son de ", ["title"]],
   "95a2c55a4faf398d": ["Couper le son de ", ["title"]],
   "875970433cb2726c": "Nom de l’onglet de l’appareil",
@@ -9705,20 +9707,11 @@
   "3f14c9a413fb5094": "Raccourcir la sélection",
   "b6b373dd217d8ca9": "Demander en discussion annexe",
   "a64fc1719e73c34e": "Lire à partir d'ici",
-  "f6b33f6c6ccc404d": "Actions sur la sélection",
   "15937f0381eed513": "Question for the side chat",
   "e8f9851a4035bcae": "Ask about this selection…",
   "709c7350c8808911": "Start side chat",
-  "b4e94c16db1d9373": "sous-agent",
-  "a296bc3c238859b9": "commande",
-  "b6ef047cb7b6c0dd": "moniteur",
-  "c3395b0598ed5d35": "tâche en arrière-plan",
-  "87d9fff2bd603dde": "Commande",
-  "014fa4b777e09303": "En attente",
-  "d3287679a6193a80": "En cours",
-  "2188eee8f81b0f51": "Ouvrir le sous-agent",
-  "b90e87f4b7125237": "Détails",
-  "16dc67f5429d8bae": "Travail en arrière-plan",
+  "58ac05b9fbce58ce": "Arrêt...",
+  "4bf9327818b58241": "Arrêter",
   "cd4d7b3556bc9fdf": "L’image collée n’a pas fini d’être copiée. Collez-la à nouveau dans un instant.",
   "3a630343c380cc91": "La sortie du terminal ne peut pas être ajoutée à la réponse à une question.",
   "f18898795b277134": "Répondez à la question ou ignorez-la d’abord, puis ajoutez-la à la discussion.",
@@ -10423,7 +10416,7 @@
   "42b5d2e261922d73": "Tentative remplacée",
   "c2cd1abeed1da46d": "Compactage du contexte",
   "96596a9c1cf43dcc": "Impossible de lire à voix haute",
-  "b155a9a21242207e": "Contexte de",
+  "86b5c44d69a1073d": "Discussion parallèle issue de",
   "fe3b3460786d3529": "Sous-agent de",
   "06eaa31e4413f4f0": "Ouvrir le fil parent",
   "54667f9a590bed16": "Charger les tours précédents",
@@ -10686,7 +10679,6 @@
       }
     ]
   ],
-  "5d10a3131a8d5949": "Automatisation",
   "d506b798402041ab": "Envoyer maintenant",
   "0a390286be34ef82": "Enregistrement",
   "aa48b4d278b7fae5": "Modification dans la zone de saisie",
@@ -10715,12 +10707,11 @@
   "a35ead4a249eb413": "Impossible de supprimer la discussion annexe",
   "82da957e7e4f0b27": "Impossible d’arrêter le workflow",
   "4366cec76d6e7174": "Impossible d’arrêter le sous-agent",
+  "3e3e6ec6997813ee": "Ajouter à la discussion principale",
   "1c6364f171ad0ff0": "Ajoute cette discussion annexe au prochain message du fil principal.",
   "45c215da3febd92d": "Supprimer la discussion annexe",
-  "62f78eb2a68beddf": "Fermer la discussion annexe",
   "8d085c9ed0273724": "Arrêter tout le flux de travail",
   "e7f34f4a3a1ad8ad": "Arrêter le sous-agent",
-  "a5e57fdfde50aade": "Ajouter à la discussion",
   "70821a606b7a7b4f": "Arrêter tout le workflow",
   "3237699bd13dd4bb": "Arrêter le sous-agent",
   "492a438bf9dbd45d": "Cette discussion annexe a été supprimée.",
@@ -10768,22 +10759,6 @@
   "aae1e87a3919b642": "Il manque peut-être de mémoire. Forcer l’arrêt tue ses processus.",
   "e9d48e7c2bae2f68": "Arrêt forcé...",
   "b9a547b1936fb658": "Forcer l’arrêt",
-  "3ec95125ff90f5aa": [
-    "En attente · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9c5f184018ed82ab": [
-    "En cours · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "58ac05b9fbce58ce": "Arrêt...",
-  "4bf9327818b58241": "Arrêter",
   "b39e709c216e32ce": [
     "Ce fil a tourné pour la dernière fois sur ",
     {
@@ -11081,13 +11056,13 @@
   "7d547d8ad2bdb1a6": "Remplacé",
   "63cba75f47f3e20a": "Inactif",
   "0591b6893eeba4d0": "Inconnu",
-  "318dd11ac35246e4": "Ouvrir la discussion annexe",
   "0f8308bcf13f9677": "Ouvrir le transfert de contexte dans cette discussion",
   "f1026d907399cab9": "Ouvrir le sous-agent",
   "6742274b2a6874d7": "Ouvrir l’agent parent dans cette discussion",
   "2f99392641dd648d": "Ouvrir le fork dans cette discussion",
   "d953677bb0d9bf59": "Ouvrir le fil parent dans cette discussion",
   "9700c9049eca60f7": "Fils liés",
+  "ab3eb29c2afd79f9": "Réponse requise",
   "a0670e2dc3d3c7af": ["Ouvrir sur ", ["label"]],
   "658f0fb266dfb29d": "Impossible d’ouvrir le fil parent",
   "7e2cba596d81ca14": "Le fil parent a été supprimé",
@@ -11111,7 +11086,6 @@
   "205aebd39280171b": "Lignée",
   "06dea1c0b1c820eb": "Ouvrir les sous-agents dans le panneau",
   "e9cc11706d0f04d4": "Plus d’actions sur le fil",
-  "e570baebc968676c": ["Discussions annexes · ", ["runningSideChats"], " en cours"],
   "f3867dc4375508d8": "Discussions annexes",
   "89dbdb4e59a009c0": [
     "Échec de ",
@@ -11162,7 +11136,6 @@
   ],
   "92347683e33e9f02": "Rediriger vers cette machine, pour toute app ici",
   "3c7763243445b28d": "Arrêter le serveur",
-  "ab3eb29c2afd79f9": "Réponse requise",
   "bb587c71ad619254": "Impossible de charger les sous-agents",
   "56a3cb02e961194c": "Aucun sous-agent pour le moment",
   "98221e86b713e652": "Vérification…",
@@ -11208,6 +11181,7 @@
   "ff8499f923b0d7d6": "Fil déplacé depuis",
   "f58539dda26ef3a3": "Fil déplacé",
   "bec2ae5558e973aa": "depuis une autre machine",
+  "5d10a3131a8d5949": "Automatisation",
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "L’instantané est trop volumineux pour être copié.",
   "dfcaa7a8efd41b6e": "Vous",
@@ -11332,6 +11306,7 @@
   ],
   "91aadfc843c600de": "Vérifier le compte Google",
   "a2aaca7ff8310186": "Ouvrir la discussion",
+  "2188eee8f81b0f51": "Ouvrir le sous-agent",
   "3a02a2fef4bc8115": "Activité",
   "2e3883e61e916493": "image",
   "ba2e438fdf4bed98": "Appels d’outils",
@@ -11410,6 +11385,8 @@
   "3bc2316a45168232": ["Annotation de l’aperçu, ", ["label"]],
   "cebc83d08a9ca1ac": "La sortie n’est plus disponible.",
   "9a96cfddf03ad9f6": "Image de sortie de l’outil",
+  "edef310e9bb851f0": "Réussite",
+  "915c92ecde05b381": "En attente",
   "518ab3d00c796a64": "Résultat de recherche",
   "772c8a1e8bbce185": [
     "code de sortie ",
@@ -11418,6 +11395,7 @@
       "v": "v"
     }
   ],
+  "bdb6ce8e9bed8463": "Shell",
   "55b936e3014e16c8": "Ouvrir le diff",
   "61ec59d311a6d89f": "En file d’attente",
   "faafe7a671300409": "En cours",
@@ -11517,6 +11495,7 @@
   "6769d95831ddd2d2": "Base",
   "8a26eab2f53bfc4e": "Chemin",
   "dc60a55261658ce6": "Configuration",
+  "b90e87f4b7125237": "Détails",
   "23b8c1f7de1c0d65": "Ouvrir le terminal",
   "d493907255bf9f03": "Travailler en local",
   "ca5397d714dca11e": [["name"], ", image zoomable"],
@@ -13113,7 +13092,6 @@
   "c6cd4fa0f73cfbee": "N’importe qui",
   "74f2a3cac928b01b": "Tout afficher",
   "012b7628608bc604": "Aucun projet correspondant.",
-  "af7eb4f9c7f0f575": "Filtres",
   "08247dd39b0c85ff": "Assigné",
   "5cad5a7879c8d38c": "Aucun libellé trouvé",
   "74452d03a978e159": "Les libellés n’ont pas pu être lus",
@@ -13163,11 +13141,11 @@
   "487e4bdd845ad99f": "Fil d’Ariane des tickets",
   "d1e2a4e443e39c86": "Sélectionnez d’abord un ticket",
   "e680f3baa388d993": "Rechercher des tickets",
+  "bae60e3f04d27020": "Actualiser les tickets",
   "259ecde6f0782070": "Trier les tickets",
   "690ededdfdb226e2": "Trier",
   "ffe4790c5f4692ce": "Group by status",
   "05853523f71247da": "Filtrer par gestionnaire de tickets",
-  "bae60e3f04d27020": "Actualiser les tickets",
   "df23678c28c56593": "Tous les projets sont masqués",
   "2ccf231996dc89c2": "Aucun gestionnaire de tickets à lire",
   "ffdb63a22901a1fa": "Ajoutez un projet dont le remote est sur un gestionnaire de tickets pris en charge.",
@@ -13179,7 +13157,9 @@
     " Affichage des tickets chargés."
   ],
   "952ef13679903db1": "Rien ne correspond.",
+  "3e2e4940c7332c07": "Effacer la recherche",
   "50d0eefcbc70f840": "Aucun ticket avec ces filtres.",
+  "6d49999f19231b80": "Réinitialiser",
   "c9cae7bac5f42342": "Charger plus",
   "54f59582f641cbaf": "Tickets",
   "c0e62963b7fddd20": "Urgent",
@@ -14288,6 +14268,7 @@
       }
     ]
   ],
+  "d5028d0a82898ae7": "Revue",
   "af431acfc9a22dfc": [
     "Zone de saisie de la ",
     [
@@ -14302,7 +14283,6 @@
   ],
   "6c2d0fc2a693a5d9": "Mode de la zone de saisie",
   "628f5a2b4d213790": ["Revue (", ["count"], ")"],
-  "d5028d0a82898ae7": "Revue",
   "23185f14edb9c8ae": "Abandonner les commentaires de ligne en attente",
   "9864e63ca4ff358a": "Fermer la zone de saisie",
   "29fb3b6df867952f": "Commentaire",
@@ -14850,7 +14830,6 @@
     " »"
   ],
   "335f16c766b675f9": "La recherche a porté sur les hôtes. Essayez moins de mots, ou cherchez par numéro, auteur ou branche.",
-  "3e2e4940c7332c07": "Effacer la recherche",
   "904ba7dd648e09c0": "Toutes",
   "497c9e51db9e4bce": "Brouillons uniquement",
   "2d1a5f9429b12bf0": "Masquer les brouillons",
@@ -14956,6 +14935,7 @@
   "e5cfa2ed817ba430": "Répondre à cette conversation",
   "8fa405d27bb3180a": "En attente. Envoyé quand vous soumettez la revue",
   "2bc15e77eb0c700f": "Obsolète",
+  "a5e57fdfde50aade": "Ajouter à la discussion",
   "9dde74668b73ad29": "Répondre",
   "0bfeccb3889fefd7": "Commenter",
   "c92c71007261fb79": "Revue soumise",
@@ -19296,9 +19276,9 @@
   "e9cb2528597b7ea5": "Impossible d’enregistrer la tâche planifiée",
   "9c285087ff3b7120": "Modifier la tâche",
   "0bb229440fb631b5": "Nouvelle tâche",
+  "7fb7c49543b38696": "ex. Vérifier les problèmes Sentry",
   "54a91ff60df73f67": "S’exécute sur",
   "38a217dd7e45602f": "Environnement indisponible",
-  "7fb7c49543b38696": "ex. Vérifier les problèmes Sentry",
   "fcc3128b08de70fe": "Sélectionnez un projet",
   "855b8ea5de8616f2": "Chemin du checkout",
   "86d681e02962bb29": "Prompt",
@@ -20036,7 +20016,6 @@
   "d2bbafbd1f0b3c3f": "Personnaliser",
   "d09966287c279086": "Lignes de fil de la barre latérale",
   "7d30d1a52baa9b9e": "Choisissez ce qu’affiche chaque ligne de fil, et où.",
-  "6d49999f19231b80": "Réinitialiser",
   "5a0b65cefe9ba43f": "Disposition · faites glisser les éléments pour les déplacer",
   "7a867ef413c4517b": "Espace",
   "0f7bd4a3bc5eb8e5": "Le statut d'un fil, comme En cours ou Terminé, s'affiche à la place de son heure. Si l'heure est masquée, le statut reste à la fin de la ligne du haut.",
@@ -22014,7 +21993,6 @@
   "f2c2d92538d121a6": "Échec",
   "615d2fdc0a93bb24": "Réveillé",
   "3289313a9cc92802": "Terminé",
-  "915c92ecde05b381": "En attente",
   "5d951bbad16901a1": "Épinglés",
   "c44f94c59e5d5430": [
     [
@@ -22519,6 +22497,7 @@
   "acf04563f65f2f57": ["Luminosité ", ["value"], " %"],
   "9c015d3d034316cb": "Utilisez les flèches pour ajuster la valeur active. Maintenez Shift pour des pas plus grands. Utilisez Home et End pour le minimum et le maximum. Appuyez sur Tab pour passer de la saturation à la luminosité.",
   "d1e37949be64f38d": "Fermer",
+  "f6b33f6c6ccc404d": "Actions sur la sélection",
   "38f796092bf8ccab": "Fermer",
   "01b207e2441ffb52": "Afficher la barre latérale",
   "5cf7212ba26f2046": "Redimensionner la barre latérale",
@@ -23473,8 +23452,5 @@
   "8a7fde7c3ead39fc": "Guide de revue prêt",
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
   "3c0251c48f1b09b1": "Ouvrir le guide",
-  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue",
-  "edef310e9bb851f0": "Réussite",
-  "bdb6ce8e9bed8463": "Shell",
-  "4e7c2a355bae7758": ["Sous-agent de ", ["title"]]
+  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue"
 }

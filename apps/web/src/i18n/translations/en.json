@@ -7663,6 +7663,7 @@
   "cdf3e0b86fa4f6c9": ["Hold ", ["shortcut"], " or press twice to quit"],
   "d71dae2d1974f886": ["Press ", ["shortcut"], " again to quit"],
   "95edd468c7119d8f": "Could not reopen view",
+  "af7eb4f9c7f0f575": "Filters",
   "158a785cabe10dda": "Workspace panel",
   "bd64f274f3a7c225": "Browser previews are only available in the T3 Code desktop app.",
   "0391227db64b87f9": "Terminal surfaces are only available from a project thread.",
@@ -7699,6 +7700,7 @@
   "b89d7e6572690055": "Open a surface",
   "25a3381da355603a": "Search files…",
   "2793dc72905c1a3f": "Open browser in a profile",
+  "4e7c2a355bae7758": ["Subagent of ", ["title"]],
   "6e4a986b9b073dd8": ["Unmute ", ["title"]],
   "95a2c55a4faf398d": ["Mute ", ["title"]],
   "875970433cb2726c": "Device tab name",
@@ -9497,20 +9499,11 @@
   "3f14c9a413fb5094": "Shorten selection",
   "b6b373dd217d8ca9": "Ask in side chat",
   "a64fc1719e73c34e": "Read from here",
-  "f6b33f6c6ccc404d": "Selection actions",
   "15937f0381eed513": "Question for the side chat",
   "e8f9851a4035bcae": "Ask about this selection…",
   "709c7350c8808911": "Start side chat",
-  "b4e94c16db1d9373": "subagent",
-  "a296bc3c238859b9": "command",
-  "b6ef047cb7b6c0dd": "monitor",
-  "c3395b0598ed5d35": "background task",
-  "87d9fff2bd603dde": "Command",
-  "014fa4b777e09303": "Waiting",
-  "d3287679a6193a80": "Running",
-  "2188eee8f81b0f51": "Open subagent",
-  "b90e87f4b7125237": "Details",
-  "16dc67f5429d8bae": "Background work",
+  "58ac05b9fbce58ce": "Stopping...",
+  "4bf9327818b58241": "Stop",
   "cd4d7b3556bc9fdf": "The pasted image has not finished copying. Paste again in a moment.",
   "3a630343c380cc91": "Terminal output can't be added to a question answer.",
   "f18898795b277134": "Answer or dismiss the question first, then add it to chat.",
@@ -10196,7 +10189,7 @@
   "42b5d2e261922d73": "Superseded attempt",
   "c2cd1abeed1da46d": "Context compaction",
   "96596a9c1cf43dcc": "Could not read aloud",
-  "b155a9a21242207e": "Context from",
+  "86b5c44d69a1073d": "Side chat from",
   "fe3b3460786d3529": "Subagent of",
   "06eaa31e4413f4f0": "Open parent thread",
   "54667f9a590bed16": "Load earlier turns",
@@ -10449,7 +10442,6 @@
       }
     ]
   ],
-  "5d10a3131a8d5949": "Automation",
   "d506b798402041ab": "Send now",
   "0a390286be34ef82": "Saving",
   "aa48b4d278b7fae5": "Editing in the composer",
@@ -10478,12 +10470,11 @@
   "a35ead4a249eb413": "Could not delete the side chat",
   "82da957e7e4f0b27": "Could not stop workflow",
   "4366cec76d6e7174": "Could not stop subagent",
+  "3e3e6ec6997813ee": "Add to main",
   "1c6364f171ad0ff0": "Adds this side chat to the main thread's next message.",
   "45c215da3febd92d": "Delete side chat",
-  "62f78eb2a68beddf": "Close side chat",
   "8d085c9ed0273724": "Stop entire workflow",
   "e7f34f4a3a1ad8ad": "Stop subagent",
-  "a5e57fdfde50aade": "Add to chat",
   "70821a606b7a7b4f": "Stop entire workflow",
   "3237699bd13dd4bb": "Stop subagent",
   "492a438bf9dbd45d": "This side chat was deleted.",
@@ -10531,22 +10522,6 @@
   "aae1e87a3919b642": "It may be short on memory. Force stop kills its processes.",
   "e9d48e7c2bae2f68": "Force stopping...",
   "b9a547b1936fb658": "Force stop",
-  "3ec95125ff90f5aa": [
-    "Waiting · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9c5f184018ed82ab": [
-    "Running · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "58ac05b9fbce58ce": "Stopping...",
-  "4bf9327818b58241": "Stop",
   "b39e709c216e32ce": [
     "This thread last ran on ",
     {
@@ -10844,13 +10819,13 @@
   "7d547d8ad2bdb1a6": "Superseded",
   "63cba75f47f3e20a": "Idle",
   "0591b6893eeba4d0": "Unknown",
-  "318dd11ac35246e4": "Open side chat",
   "0f8308bcf13f9677": "Open context transfer in this chat",
   "f1026d907399cab9": "Open subagent",
   "6742274b2a6874d7": "Open parent agent in this chat",
   "2f99392641dd648d": "Open fork in this chat",
   "d953677bb0d9bf59": "Open parent thread in this chat",
   "9700c9049eca60f7": "Related threads",
+  "ab3eb29c2afd79f9": "Needs input",
   "a0670e2dc3d3c7af": ["Open on ", ["label"]],
   "658f0fb266dfb29d": "Could not open the parent thread",
   "7e2cba596d81ca14": "The parent thread was deleted",
@@ -10870,7 +10845,6 @@
   "205aebd39280171b": "Lineage",
   "06dea1c0b1c820eb": "Open subagents in panel",
   "e9cc11706d0f04d4": "More thread actions",
-  "e570baebc968676c": ["Side chats · ", ["runningSideChats"], " running"],
   "f3867dc4375508d8": "Side chats",
   "89dbdb4e59a009c0": [
     {
@@ -10921,7 +10895,6 @@
   ],
   "92347683e33e9f02": "Forward to this machine, for any app here",
   "3c7763243445b28d": "Stop server",
-  "ab3eb29c2afd79f9": "Needs input",
   "bb587c71ad619254": "Could not load subagents",
   "56a3cb02e961194c": "No subagents yet",
   "98221e86b713e652": "Checking…",
@@ -10967,6 +10940,7 @@
   "ff8499f923b0d7d6": "Thread moved from",
   "f58539dda26ef3a3": "Thread moved",
   "bec2ae5558e973aa": "from another machine",
+  "5d10a3131a8d5949": "Automation",
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "The snapshot is too large to copy.",
   "dfcaa7a8efd41b6e": "You",
@@ -11091,6 +11065,7 @@
   ],
   "91aadfc843c600de": "Verify Google account",
   "a2aaca7ff8310186": "Open chat",
+  "2188eee8f81b0f51": "Open subagent",
   "3a02a2fef4bc8115": "Activity",
   "2e3883e61e916493": "image",
   "ba2e438fdf4bed98": "Tool calls",
@@ -11169,6 +11144,8 @@
   "3bc2316a45168232": ["Preview annotation, ", ["label"]],
   "cebc83d08a9ca1ac": "Output is no longer available.",
   "9a96cfddf03ad9f6": "Tool output image",
+  "edef310e9bb851f0": "Success",
+  "915c92ecde05b381": "Pending",
   "518ab3d00c796a64": "Search result",
   "772c8a1e8bbce185": [
     "exit ",
@@ -11177,6 +11154,7 @@
       "v": "v"
     }
   ],
+  "bdb6ce8e9bed8463": "Shell",
   "55b936e3014e16c8": "Open diff",
   "61ec59d311a6d89f": "Queued",
   "faafe7a671300409": "Running",
@@ -11276,6 +11254,7 @@
   "6769d95831ddd2d2": "Base",
   "8a26eab2f53bfc4e": "Path",
   "dc60a55261658ce6": "Setup",
+  "b90e87f4b7125237": "Details",
   "23b8c1f7de1c0d65": "Open terminal",
   "d493907255bf9f03": "Work locally",
   "ca5397d714dca11e": [["name"], ", zoomable image"],
@@ -12838,7 +12817,6 @@
   "c6cd4fa0f73cfbee": "Anyone",
   "74f2a3cac928b01b": "Show all",
   "012b7628608bc604": "No matching projects.",
-  "af7eb4f9c7f0f575": "Filters",
   "08247dd39b0c85ff": "Assignee",
   "5cad5a7879c8d38c": "No labels found",
   "74452d03a978e159": "The labels could not be read",
@@ -12888,11 +12866,11 @@
   "487e4bdd845ad99f": "Issues breadcrumb",
   "d1e2a4e443e39c86": "Select an issue first",
   "e680f3baa388d993": "Search issues",
+  "bae60e3f04d27020": "Refresh issues",
   "259ecde6f0782070": "Sort issues",
   "690ededdfdb226e2": "Sort",
   "ffe4790c5f4692ce": "Group by status",
   "05853523f71247da": "Filter by tracker",
-  "bae60e3f04d27020": "Refresh issues",
   "df23678c28c56593": "Every project is hidden",
   "2ccf231996dc89c2": "No trackers to read",
   "ffdb63a22901a1fa": "Add a project whose remote is on a supported tracker.",
@@ -12904,7 +12882,9 @@
     " Showing the issues that loaded."
   ],
   "952ef13679903db1": "Nothing matches that.",
+  "3e2e4940c7332c07": "Clear search",
   "50d0eefcbc70f840": "No issues under these filters.",
+  "6d49999f19231b80": "Reset",
   "c9cae7bac5f42342": "Load more",
   "54f59582f641cbaf": "Issues",
   "c0e62963b7fddd20": "Urgent",
@@ -14017,6 +13997,7 @@
       }
     ]
   ],
+  "d5028d0a82898ae7": "Review",
   "af431acfc9a22dfc": [
     [
       "term",
@@ -14031,7 +14012,6 @@
   ],
   "6c2d0fc2a693a5d9": "Composer mode",
   "628f5a2b4d213790": ["Review (", ["count"], ")"],
-  "d5028d0a82898ae7": "Review",
   "23185f14edb9c8ae": "Discard pending line comments",
   "9864e63ca4ff358a": "Close composer",
   "29fb3b6df867952f": "Comment",
@@ -14586,7 +14566,6 @@
     "”"
   ],
   "335f16c766b675f9": "The hosts were searched for it. Try fewer words, or search by number, author or branch.",
-  "3e2e4940c7332c07": "Clear search",
   "904ba7dd648e09c0": "All",
   "497c9e51db9e4bce": "Drafts only",
   "2d1a5f9429b12bf0": "Hide drafts",
@@ -14692,6 +14671,7 @@
   "e5cfa2ed817ba430": "Reply to this conversation",
   "8fa405d27bb3180a": "Pending. Sent when you submit the review",
   "2bc15e77eb0c700f": "Outdated",
+  "a5e57fdfde50aade": "Add to chat",
   "9dde74668b73ad29": "Reply",
   "0bfeccb3889fefd7": "Comment",
   "c92c71007261fb79": "Review submitted",
@@ -18975,9 +18955,9 @@
   "e9cb2528597b7ea5": "Could not save scheduled task",
   "9c285087ff3b7120": "Edit task",
   "0bb229440fb631b5": "New task",
+  "7fb7c49543b38696": "e.g. Check for Sentry issues",
   "54a91ff60df73f67": "Runs on",
   "38a217dd7e45602f": "Unavailable environment",
-  "7fb7c49543b38696": "e.g. Check for Sentry issues",
   "fcc3128b08de70fe": "Select a project",
   "855b8ea5de8616f2": "Checkout path",
   "86d681e02962bb29": "Prompt",
@@ -19715,7 +19695,6 @@
   "d2bbafbd1f0b3c3f": "Customize",
   "d09966287c279086": "Sidebar thread rows",
   "7d30d1a52baa9b9e": "Choose what each thread row shows, and where.",
-  "6d49999f19231b80": "Reset",
   "5a0b65cefe9ba43f": "Layout · drag items to move them",
   "7a867ef413c4517b": "Spacer",
   "0f7bd4a3bc5eb8e5": "A thread's status, such as Working or Done, shows in place of its time. With the time hidden, the status stays at the end of the top line.",
@@ -21636,7 +21615,6 @@
   "f2c2d92538d121a6": "Failed",
   "615d2fdc0a93bb24": "Woke",
   "3289313a9cc92802": "Done",
-  "915c92ecde05b381": "Pending",
   "5d951bbad16901a1": "Pinned",
   "c44f94c59e5d5430": [
     [
@@ -22134,6 +22112,7 @@
   "acf04563f65f2f57": ["Brightness ", ["value"], "%"],
   "9c015d3d034316cb": "Use arrow keys to adjust the focused value. Hold Shift for larger steps. Use Home and End for the minimum and maximum. Press Tab to move between saturation and brightness.",
   "d1e37949be64f38d": "Close",
+  "f6b33f6c6ccc404d": "Selection actions",
   "38f796092bf8ccab": "Close",
   "01b207e2441ffb52": "Show sidebar",
   "5cf7212ba26f2046": "Resize Sidebar",
@@ -23066,8 +23045,5 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide",
-  "edef310e9bb851f0": "Success",
-  "bdb6ce8e9bed8463": "Shell",
-  "4e7c2a355bae7758": ["Subagent of ", ["title"]]
+  "f105ebba00bd4f07": "Could not start a review guide"
 }

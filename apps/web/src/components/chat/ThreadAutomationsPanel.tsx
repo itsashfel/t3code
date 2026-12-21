@@ -39,7 +39,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const STATUS_DOT_CLASS: Record<ScheduledTask["lastRunStatus"], string> = {
   never: "bg-muted-foreground/40",
-  running: "bg-sky-500",
+  running: "bg-activity",
   succeeded: "bg-emerald-500",
   failed: "bg-destructive",
 };
@@ -183,7 +183,7 @@ export function ThreadAutomationsPanel(props: {
           <li
             key={task.id}
             className={cn(
-              "group flex items-center rounded-md py-1.5",
+              "group flex items-center rounded-inset-row py-1.5",
               THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
             )}
           >

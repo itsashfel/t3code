@@ -37,7 +37,9 @@ export function ThreadDetailsSection({
         </h3>
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
-      <div className="rounded-xl bg-popover p-0.5 dark:bg-foreground/6">{children}</div>
+      <div className="rounded-xl bg-popover p-0.5 [--inset-row-radius:calc(var(--radius-xl)_-_--spacing(0.5))] dark:bg-foreground/6">
+        {children}
+      </div>
     </section>
   );
 }

@@ -35,8 +35,28 @@ function CollapsiblePanel({
   );
 }
 
+/**
+ * For content that can resize while the panel opens, such as output that loads: grid rows
+ * track it, where CollapsiblePanel's height is measured once and would jump at the end.
+ */
+function CollapsibleGrowingPanel({
+  children,
+  ...props
+}: Omit<CollapsiblePrimitive.Panel.Props, "className">) {
+  return (
+    <CollapsiblePrimitive.Panel
+      className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none data-ending-style:grid-rows-[0fr] data-starting-style:grid-rows-[0fr]"
+      data-slot="collapsible-panel"
+      {...props}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </CollapsiblePrimitive.Panel>
+  );
+}
+
 export {
   Collapsible,
+  CollapsibleGrowingPanel,
   CollapsibleTrigger,
   CollapsiblePanel,
   CollapsiblePanel as CollapsibleContent,
