@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "chatgpt-desktop",
-  "name": "ChatGPT Desktop",
+  "name": "Codex Local",
   "appearance": "dark",
   "colors": {
     "canvas": "oklch(0.209036 0 0)",
@@ -29,9 +29,9 @@
     "placeholder": "oklch(0.626754 0 0)",
     "secondaryLabel": "oklch(0.705757 0 0)",
     "iconMuted": "oklch(0.643409 0 0)",
-    "error": "oklch(0.458704 0.169677 3.815)",
-    "errorForeground": "oklch(0.901233 0.057189 343.694)",
-    "errorSurface": "oklch(0.259022 0.04799 340.062)",
+    "error": "oklch(0.627955 0.257683 29.234)",
+    "errorForeground": "oklch(0.657813 0.228914 29.234)",
+    "errorSurface": "oklch(0.256943 0.06451 22.729)",
     "warning": "oklch(0.76859 0.164659 70.08)",
     "warningForeground": "oklch(0.836861 0.164422 84.429)",
     "warningSurface": "oklch(0.321706 0.036256 60.806)",
@@ -66,5 +66,97 @@
     "terminalScrollbar": "oklch(0.33289 0 0)",
     "terminalScrollbarHover": "oklch(0.513794 0 0)"
   },
-  "css": ".dark [data-slot=\"sidebar-inner\"] { --surface-grain: none; }\n.dark [data-slot=\"composer-shell\"] {\n  --chat-composer-glass-surface: var(--app-theme-surface-raised) !important;\n  --chat-composer-outline: var(--app-theme-surface-raised) !important;\n  --glass-opacity: 100%;\n}\n.dark [data-thread-details-card] { --glass-opacity: 100%; }\n.dark .chat-markdown :not(pre) > code { background-color: var(--app-theme-message-surface); }\n.dark .chat-markdown a:not(:has([data-slot=\"context-chip-label\"])) { color: var(--app-theme-accent); }\n.dark [data-right-panel-tabbar] [data-active-tab=\"true\"]:not([data-selected-tab]) { background-color: var(--app-theme-accent-surface); }\n.dark [data-surface-subheader] [data-file-breadcrumbs] nav,\n.dark [data-surface-subheader]:has([data-file-breadcrumbs]) button:not([data-file-breadcrumbs] button, :hover, :active, [aria-pressed=\"true\"], [data-popup-open]) { background-color: var(--app-theme-secondary); }"
+  "css": ".dark [data-slot=\"sidebar-inner\"] { --surface-grain: none; }\n.dark [data-slot=\"composer-shell\"] {\n  --chat-composer-glass-surface: var(--app-theme-surface-raised) !important;\n  --chat-composer-outline: var(--app-theme-surface-raised) !important;\n  --glass-opacity: 100%;\n}\n.dark [data-thread-details-card] { --glass-opacity: 100%; }\n.dark .chat-markdown :not(pre) > code { background-color: var(--app-theme-message-surface); }\n.dark .chat-markdown a:not(:has([data-slot=\"context-chip-label\"])) { color: var(--app-theme-accent); }\n.dark [data-right-panel-tabbar] [data-active-tab=\"true\"]:not([data-selected-tab]) { background-color: var(--app-theme-accent-surface); }\n.dark [data-surface-subheader] [data-file-breadcrumbs] nav,\n.dark [data-surface-subheader]:has([data-file-breadcrumbs]) button:not([data-file-breadcrumbs] button, :hover, :active, [aria-pressed=\"true\"], [data-popup-open]) { background-color: var(--app-theme-secondary); }",
+  "syntax": {
+    "dark": {
+      "foreground": {
+        "color": "#fcfcfc"
+      },
+      "comment": {
+        "color": "#999999"
+      },
+      "string": {
+        "color": "#85df7b"
+      },
+      "string.escape": {
+        "color": "#6dcbf4"
+      },
+      "string.regex": {
+        "color": "#3d8dff"
+      },
+      "keyword": {
+        "color": "#f67576"
+      },
+      "operator": {
+        "color": "#999999"
+      },
+      "preproc": {
+        "color": "#f67576"
+      },
+      "boolean": {
+        "color": "#6dcbf4"
+      },
+      "number": {
+        "color": "#6dcbf4"
+      },
+      "constant": {
+        "color": "#fa994c"
+      },
+      "variable": {
+        "color": "#fa994c"
+      },
+      "variable.special": {
+        "color": "#fa994c"
+      },
+      "variable.parameter": {
+        "color": "#999999"
+      },
+      "property": {
+        "color": "#999999"
+      },
+      "property.json_key": {
+        "color": "#f67576"
+      },
+      "function": {
+        "color": "#b06dff"
+      },
+      "constructor": {
+        "color": "#b06dff"
+      },
+      "type": {
+        "color": "#b06dff"
+      },
+      "attribute": {
+        "color": "#6dcbf4",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "tag": {
+        "color": "#f67576"
+      },
+      "punctuation": {
+        "color": "#999999"
+      },
+      "link_uri": {
+        "color": "#85df7b"
+      },
+      "diff.plus": {
+        "color": "#85df7b"
+      },
+      "diff.minus": {
+        "color": "#f67576"
+      },
+      "emphasis": {
+        "color": "#f67576",
+        "font_style": "italic",
+        "font_weight": 400
+      },
+      "emphasis.strong": {
+        "color": "#fa994c"
+      },
+      "title": {
+        "color": "#f67576"
+      }
+    }
+  }
 }
