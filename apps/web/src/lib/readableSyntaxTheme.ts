@@ -50,22 +50,18 @@ function readableSyntaxColor(color: string): string {
   );
 }
 
-function withReadableSyntax(
-  theme: ZedTheme,
-  name: string,
-  transform: (color: string) => string,
-): ZedTheme {
+function withReadableSyntax(theme: ZedTheme): ZedTheme {
   const syntax = Object.fromEntries(
     Object.entries(theme.style.syntax ?? {}).map(([scope, style]) => [
       scope,
       typeof style === "string"
-        ? transform(style)
+        ? readableSyntaxColor(style)
         : style.color
-          ? { ...style, color: transform(style.color) }
+          ? { ...style, color: readableSyntaxColor(style.color) }
           : style,
     ]),
   );
-  return { ...theme, name, style: { ...theme.style, syntax } };
+  return { ...theme, name: READABLE_LIGHT_THEME_NAME, style: { ...theme.style, syntax } };
 }
 
 // Themes resolve on the main thread and reach the diff workers already resolved.
@@ -74,7 +70,7 @@ registerCustomTheme(
   async () => {
     const base = await getResolvedOrResolveTheme("pierre-light", "highlights");
     if (!base.zed) throw new Error("pierre-light has no Highlights palette");
-    return withReadableSyntax(base.zed, READABLE_LIGHT_THEME_NAME, readableSyntaxColor);
+    return withReadableSyntax(base.zed);
   },
   "zed",
 );
@@ -82,29 +78,18 @@ registerCustomTheme(
 export const READABLE_DARK_THEME_NAME = "t3-dark";
 const DARK_COMMENT = "#a0a0a0";
 
-// Pierre paints opaque inline colors. Lift the palette once, leaving token alpha intact.
-function liftDarkSyntax(color: string): string {
-  if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(color)) return color;
-  const rgb = color.slice(1, 7).replace(/../g, (channel) =>
-    Math.min(255, Number.parseInt(channel, 16) + 18)
-      .toString(16)
-      .padStart(2, "0"),
-  );
-  return `#${rgb}${color.slice(7)}`;
-}
-
 registerCustomTheme(
   READABLE_DARK_THEME_NAME,
   async () => {
     const { zed } = await getResolvedOrResolveTheme("pierre-dark", "highlights");
     if (!zed) throw new Error("pierre-dark has no Highlights palette");
-    const theme = withReadableSyntax(zed, READABLE_DARK_THEME_NAME, liftDarkSyntax);
     return {
-      ...theme,
+      ...zed,
+      name: READABLE_DARK_THEME_NAME,
       style: {
-        ...theme.style,
+        ...zed.style,
         syntax: {
-          ...theme.style.syntax,
+          ...zed.style.syntax,
           comment: { color: DARK_COMMENT },
           "comment.doc": { color: DARK_COMMENT },
         },
@@ -123,17 +108,7 @@ registerCustomTheme(
       ...textmate,
       name: READABLE_DARK_THEME_NAME,
       settings: [
-        ...textmate.settings.map((rule) =>
-          rule.settings.foreground
-            ? {
-                ...rule,
-                settings: {
-                  ...rule.settings,
-                  foreground: liftDarkSyntax(rule.settings.foreground),
-                },
-              }
-            : rule,
-        ),
+        ...textmate.settings,
         {
           scope: ["comment", "punctuation.definition.comment", "comment markup.link"],
           settings: { foreground: DARK_COMMENT },
