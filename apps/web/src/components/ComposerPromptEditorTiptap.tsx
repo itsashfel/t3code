@@ -1,3 +1,4 @@
+import { ComposerAnnotationOverflow } from "./ComposerAnnotation";
 import { useNativeFileDrag } from "../useNativeFileDrag";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { useAtomValue } from "@effect/atom-react";
@@ -147,7 +148,7 @@ import { getTimelinePageScrollKey } from "./chat/pageScrollController";
 import { ContextChip } from "./ContextChip";
 import {
   ComposerContextActionsContext,
-  ComposerCodeCommentStrip,
+  ComposerCodeCommentChip,
   ComposerContextReferenceChip,
   useComposerCodeComment,
   ComposerContextRecordsContext,
@@ -692,7 +693,7 @@ function ComposerCitationNodeView({ node, editor, getPos }: NodeViewProps) {
   return (
     <NodeViewWrapper
       as="span"
-      className={cn(CHIP_NODE_SELECTION_CLASS_NAME, "flex w-full py-0.5")}
+      className={cn(CHIP_NODE_SELECTION_CLASS_NAME, "align-middle")}
       contentEditable={false}
       spellCheck={false}
       data-composer-citation-chip="true"
@@ -794,10 +795,10 @@ function ComposerContextReferenceNodeView({ node, editor, getPos }: NodeViewProp
     return (
       <NodeViewWrapper
         as="span"
-        className={cn(CHIP_NODE_SELECTION_CLASS_NAME, "flex w-full py-0.5")}
+        className={cn(CHIP_NODE_SELECTION_CLASS_NAME, "align-middle")}
         contentEditable={false}
       >
-        <ComposerCodeCommentStrip
+        <ComposerCodeCommentChip
           comment={codeComment}
           onRemove={editor.isEditable ? remove : undefined}
         />
@@ -2503,6 +2504,7 @@ function ComposerPromptEditorTiptapInner(
               onCopyCapture={(event) => handleCopyCut(event, false)}
               onCutCapture={(event) => handleCopyCut(event, true)}
             />
+            <ComposerAnnotationOverflow editor={editor} />
             {isEmpty && contextRecords.size === 0 && placeholder ? (
               <div
                 dir="auto"

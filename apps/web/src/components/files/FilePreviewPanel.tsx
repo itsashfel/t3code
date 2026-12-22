@@ -1,3 +1,4 @@
+import { useEditingReviewComment, stopEditingReviewComment } from "../diffs/reviewCommentEdit";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { type FileTabMode, useRightPanelStore } from "~/rightPanelStore";
 import {
@@ -981,6 +982,17 @@ interface FileSelectionOverride {
   range: SelectedLineRange | null;
 }
 
+function appendFileAnnotation(
+  lines: FileCommentLineAnnotation[],
+  entry: FileCommentAnnotationEntry,
+): FileCommentLineAnnotation[] {
+  const index = lines.findIndex((line) => line.lineNumber === entry.endLine);
+  if (index < 0) return [...lines, { lineNumber: entry.endLine, metadata: { entries: [entry] } }];
+  return lines.map((line, i) =>
+    i === index ? { ...line, metadata: { entries: [...line.metadata.entries, entry] } } : line,
+  );
+}
+
 function EditableFileSurface({
   environmentId,
   projectId,
@@ -1008,9 +1020,30 @@ function EditableFileSurface({
     ).map((comment) => comment.id),
   );
   const [lineAnnotations, setLineAnnotations] = useState<FileCommentLineAnnotation[]>([]);
+  const editing = useEditingReviewComment(composerDraftTarget);
+  const editingFile = editing?.sectionId === `file:${relativePath}` ? editing : undefined;
+  // The tab may have been closed since the comment was added.
+  if (
+    editingFile &&
+    !lineAnnotations.some((line) =>
+      line.metadata.entries.some((entry) => entry.id === editingFile.id),
+    )
+  ) {
+    const entry: FileCommentAnnotationEntry = {
+      id: editingFile.id,
+      kind: "comment",
+      text: editingFile.text,
+      startLine: editingFile.startIndex + 1,
+      endLine: editingFile.endIndex + 1,
+    };
+    setLineAnnotations(appendFileAnnotation(lineAnnotations, entry));
+  }
   const [selectionOverride, setSelectionOverride] = useState<FileSelectionOverride | null>(null);
-  const selectedRange =
-    selectionOverride?.revealRequestId === revealRequestId ? selectionOverride.range : null;
+  const selectedRange = editingFile
+    ? { start: editingFile.startIndex + 1, end: editingFile.endIndex + 1 }
+    : selectionOverride?.revealRequestId === revealRequestId
+      ? selectionOverride.range
+      : null;
   const setSelectedRange = (range: SelectedLineRange | null) => {
     setSelectionOverride({ revealRequestId, range });
   };
@@ -1199,31 +1232,14 @@ function EditableFileSurface({
         const entries = annotation.metadata.entries.filter((entry) => entry.kind !== "draft");
         return entries.length > 0 ? [{ ...annotation, metadata: { entries } }] : [];
       });
-      const existingIndex = withoutDraft.findIndex(
-        (annotation) => annotation.lineNumber === endLine,
-      );
-      if (existingIndex < 0) {
-        return [
-          ...withoutDraft,
-          {
-            lineNumber: endLine,
-            metadata: { entries: [draftEntry] },
-          },
-        ];
-      }
-      return withoutDraft.map((annotation, index) =>
-        index === existingIndex
-          ? {
-              ...annotation,
-              metadata: { entries: [...annotation.metadata.entries, draftEntry] },
-            }
-          : annotation,
-      );
+      return appendFileAnnotation(withoutDraft, draftEntry);
     });
   };
-  const hasOpenCommentForm = lineAnnotations.some((annotation) =>
-    annotation.metadata.entries.some((entry) => entry.kind === "draft"),
-  );
+  const hasOpenCommentForm =
+    !!editingFile ||
+    lineAnnotations.some((annotation) =>
+      annotation.metadata.entries.some((entry) => entry.kind === "draft"),
+    );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- installs selection dismissal listeners on the editor surface DOM node
   useEffect(() => {
     const root = surfaceRef.current;
@@ -1351,7 +1367,7 @@ function EditableFileSurface({
                 <div className="py-1">
                   {entries.map((entry) => (
                     <DiffCommentAnnotation
-                      key={entry.id}
+                      key={entry.id + (entry.id === editingFile?.id ? "-edit" : "")}
                       environmentId={environmentId}
                       projectId={projectId}
                       ownerKey={JSON.stringify([
@@ -1360,11 +1376,19 @@ function EditableFileSurface({
                         relativePath,
                         entry.id,
                       ])}
-                      kind={entry.kind}
+                      kind={entry.id === editingFile?.id ? "draft" : entry.kind}
+                      {...(entry.id === editingFile?.id ? { submitLabel: gt`Save` } : {})}
                       rangeLabel={formatFileCommentRange(entry.startLine, entry.endLine, messages)}
                       text={entry.text}
-                      onCancel={() => removeAnnotationEntry(entry.id)}
-                      onComment={(text) => submitAnnotationEntry(entry.id, text)}
+                      onCancel={() =>
+                        entry.id === editingFile?.id
+                          ? stopEditingReviewComment()
+                          : removeAnnotationEntry(entry.id)
+                      }
+                      onComment={(text) => {
+                        submitAnnotationEntry(entry.id, text);
+                        if (entry.id === editingFile?.id) stopEditingReviewComment();
+                      }}
                       onDelete={() => removeAnnotationEntry(entry.id)}
                       {...(entry.kind === "draft"
                         ? {

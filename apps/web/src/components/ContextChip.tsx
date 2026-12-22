@@ -8,7 +8,7 @@ import { cn } from "~/lib/utils";
 const contextChipVariants = cva(
   "inline-flex max-w-full items-center gap-[0.2em] font-medium leading-[normal] text-(--context-chip-ink) [--context-chip-ink:var(--context-chip-message-ink,var(--context-chip-accent))] [--document-icon-stroke:var(--context-chip-ink)] [&_svg]:block [&_svg]:size-[1em] [&_svg]:shrink-0 [&_svg]:self-center [button&,a&,[data-popup-open]&]:cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current rounded-sm disabled:cursor-default",
   {
-    defaultVariants: { kind: "neutral" },
+    defaultVariants: { kind: "neutral", shape: "inline" },
     variants: {
       kind: {
         neutral: "[--context-chip-accent:currentColor]",
@@ -39,7 +39,8 @@ const contextChipVariants = cva(
         "doc-epub": "[--context-chip-accent:var(--context-chip-doc-epub)]",
       },
       shape: {
-        inline: "",
+        inline:
+          "[.user-message-markdown_&]:gap-1.25 [.user-message-markdown_&]:ms-0.5 [.user-message-markdown_&]:not-last:me-0.5",
         bubble: "w-64 gap-2 rounded-2xl bg-message px-3 py-2 text-sm text-message-foreground",
       },
       state: {

@@ -203,6 +203,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --text-4xs--line-height: 1;
   --text-5xs: 0.4375rem;
   --text-5xs--line-height: 1;
+  --tracking-message: 0.15px;
   /* Motion. drawer is the decelerating curve for surfaces that slide or pop in
      (composer context, pills). */
   --inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
@@ -2438,6 +2439,12 @@ body {
   font-size: 0.85em;
 }
 
+/* A quote card already starts and ends a line. Keep its margins without a second line break. */
+.user-message-markdown [data-response-card] + br,
+.user-message-markdown br:has(+ [data-response-card]) {
+  display: none;
+}
+
 .chat-markdown.user-message-markdown :not(pre) > code {
   background: var(--surface-raised);
   color: var(--contrast-message-foreground);
@@ -2844,6 +2851,35 @@ body {
 
 .composer-tiptap p {
   margin: 0;
+}
+
+/* Keep the chip row at one line while its labels resize. Wrapping it changes
+   the editor height during the same resize notification. */
+.composer-tiptap:has(> p:first-child [data-composer-annotation][data-standalone]) {
+  white-space: pre;
+  > p {
+    white-space: pre-wrap;
+  }
+}
+
+.composer-tiptap > p:has([data-standalone][data-composer-annotation]) {
+  display: inline-block;
+  max-width: min(20rem, 100%);
+  vertical-align: top;
+  line-height: 0;
+  margin-bottom: 6px;
+  &:has(+ p [data-standalone]:not([data-overflow]), + p [data-overflow-start]) {
+    margin-inline-end: 6px;
+  }
+  &:has([data-overflow]:not([data-overflow-start])) {
+    position: absolute;
+  }
+  [data-overflow] > [data-annotation-content] {
+    position: absolute;
+    visibility: hidden;
+    max-width: 20rem;
+    inset-inline-end: 0;
+  }
 }
 
 .composer-tiptap:focus,

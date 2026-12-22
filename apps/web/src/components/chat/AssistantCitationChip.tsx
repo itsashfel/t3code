@@ -6,9 +6,11 @@ import {
 } from "@t3tools/shared/assistantCitations";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { PencilIcon, TextQuoteIcon, XIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronDownIcon, QuoteIcon, TextQuoteIcon } from "lucide-react";
 import {
+  use,
   useEffect,
+  useLayoutEffect,
   useEffectEvent,
   useRef,
   useState,
@@ -26,7 +28,8 @@ import {
 import { useOwnerWindow } from "../../lib/ownerWindow";
 import { cn } from "~/lib/utils";
 import { useQuietThreadShell } from "~/state/entities";
-import { Button } from "../ui/button";
+import { ComposerAnnotation, annotationTriggerClass } from "../ComposerAnnotation";
+import { ComposerContextActionsContext } from "../composerContextActions";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import {
   AssistantCitationCommentEditor,
@@ -43,7 +46,8 @@ function useCitationSourceLinkProps(citation: AssistantCitation) {
   const sourceThread = useQuietThreadShell(
     scopeThreadRef(citation.environmentId, citation.threadId),
   );
-  return {
+  const reveal = () => openAssistantCitation(navigate, citation, sourceThread);
+  const linkProps = {
     ...assistantCitationRoute(citation, sourceThread),
     "data-markdown-copy": serializeAssistantCitation(citation),
     onClick: (event: ReactMouseEvent<HTMLAnchorElement>) => {
@@ -51,9 +55,10 @@ function useCitationSourceLinkProps(citation: AssistantCitation) {
         return;
       }
       event.preventDefault();
-      openAssistantCitation(navigate, citation, sourceThread);
+      reveal();
     },
   };
+  return { linkProps, reveal };
 }
 
 const flat = (text: string) => text.replace(/\s+/g, " ");
@@ -70,8 +75,8 @@ export function CitationCardTitle({ children }: { children: ReactNode }) {
 }
 
 /**
- * The card a response shows as inside a message. Clicking it goes to the source; a comment follows
- * as text. `leading` and `trailing` say it starts or ends its block, which already has spacing.
+ * A response inside a message. Sent quotes fold their source link and context under the selection.
+ * `leading` and `trailing` say it starts or ends its block, which already has spacing.
  */
 function ResponseCard({
   citation,
@@ -81,6 +86,7 @@ function ResponseCard({
   title,
   preview,
   comment,
+  compact = false,
   leading,
   trailing,
 }: {
@@ -91,33 +97,74 @@ function ResponseCard({
   title?: string | undefined;
   preview: ReactNode;
   comment?: string | undefined;
+  compact?: boolean;
   leading: boolean;
   trailing: boolean;
 }) {
-  const linkProps = useCitationSourceLinkProps(citation);
+  const { linkProps } = useCitationSourceLinkProps(citation);
+  const [expanded, setExpanded] = useState(false);
   return (
     // One copy boundary for the card and its comment, so a copied card carries the comment once.
     <span
+      data-response-card=""
       data-markdown-copy={copyMarkdown}
-      className={cn("block", !leading && "mt-[0.65rem]", !trailing && "mb-[0.65rem]")}
+      className={cn(
+        "block",
+        !leading && (compact ? "mt-3.5" : "mt-[0.65rem]"),
+        !trailing && (compact ? "mb-3.5" : "mb-[0.65rem]"),
+      )}
     >
-      <Link
-        {...linkProps}
-        // A selection inside the card's boundary copies the card here and the comment as text.
-        data-markdown-copy={cardCopyMarkdown}
-        // The response is findable in its own message; here it is clamped and mostly hidden.
-        data-thread-find-ignore
-        aria-label={label}
-        // The message's markdown styles colour and underline links; a card is neither.
-        className={citationCardClassName}
-      >
-        {title ? <CitationCardTitle>{title}</CitationCardTitle> : null}
-        <span className="line-clamp-2" dir={textDirection(citation.text)}>
-          {preview}
-        </span>
-      </Link>
+      {compact ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          data-thread-find-ignore
+          data-markdown-copy={cardCopyMarkdown}
+          className="flex max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-start text-panel leading-4.75 text-secondary-label hover:text-message-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <QuoteIcon aria-hidden="true" className="size-3.25 shrink-0 fill-current" />
+          <span className="truncate" dir={textDirection(citation.text)}>
+            {flat(citation.text)}
+          </span>
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={cn("size-3.25 shrink-0", expanded && "rotate-180")}
+          />
+        </button>
+      ) : null}
+      {!compact || expanded ? (
+        <Link
+          {...linkProps}
+          // A selection inside the card's boundary copies the card here and the comment as text.
+          data-markdown-copy={cardCopyMarkdown}
+          // The response is findable in its own message; here it is clamped and mostly hidden.
+          data-thread-find-ignore
+          aria-label={label}
+          // The message's markdown styles colour and underline links; a card is neither.
+          className={
+            compact
+              ? "mt-1.5 flex items-start gap-2 rounded-lg bg-background [contain:inline-size] [contain-intrinsic-inline-size:12rem] px-2.5 py-2 text-start text-panel leading-5 text-secondary-label! no-underline! hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              : citationCardClassName
+          }
+        >
+          {title ? <CitationCardTitle>{title}</CitationCardTitle> : null}
+          <span
+            className={compact ? "min-w-0 flex-1 wrap-anywhere" : "line-clamp-2"}
+            dir={textDirection(citation.text)}
+          >
+            {preview}
+          </span>
+          {compact ? (
+            <ArrowUpRightIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          ) : null}
+        </Link>
+      ) : null}
       {comment ? (
-        <span className="mt-1.5 block whitespace-pre-wrap" dir={textDirection(comment)}>
+        <span
+          className={cn("block whitespace-pre-wrap", compact ? "mt-0.75" : "mt-1.5")}
+          dir={textDirection(comment)}
+        >
           {comment}
         </span>
       ) : null}
@@ -130,10 +177,12 @@ export function AssistantCitationEmbed({
   citation,
   leading,
   trailing,
+  compact,
 }: {
   citation: AssistantCitation;
   leading: boolean;
   trailing: boolean;
+  compact: boolean;
 }) {
   const gt = useGT();
   const wholeResponse = citation.prefix === "" && citation.suffix === "";
@@ -145,6 +194,7 @@ export function AssistantCitationEmbed({
       cardCopyMarkdown={serializeAssistantCitation(quoted)}
       label={gt`Go to quoted response: ${{ label: assistantCitationLabel(quoted) }}`}
       comment={comment}
+      compact={compact}
       leading={leading}
       trailing={trailing}
       preview={
@@ -190,7 +240,7 @@ export function ResponseReplyCard({
   );
 }
 
-/** The quote strip in the composer, with its comment editor. */
+/** The quote chip in the composer, with its comment editor. */
 export function AssistantCitationChip({
   citation,
   onRemove,
@@ -212,7 +262,7 @@ export function AssistantCitationChip({
 }) {
   const gt = useGT();
   const view = useOwnerWindow();
-  const sourceLinkProps = useCitationSourceLinkProps(citation);
+  const { linkProps: sourceLinkProps, reveal } = useCitationSourceLinkProps(citation);
   const commentInputRef = useRef<HTMLTextAreaElement>(null);
   const commentPopupRef = useRef<HTMLDivElement>(null);
   const draftCommentRef = useRef<string | null>(null);
@@ -221,7 +271,39 @@ export function AssistantCitationChip({
   const [unavailableSourceAnchor, setUnavailableSourceAnchor] =
     useState<AssistantCitationSourceAnchor | null>(null);
   const commentOpen = commentEditor?.open ?? false;
-  const sourceAnchor = commentEditor?.sourceAnchor;
+  const [reopenedAnchor, setReopenedAnchor] = useState<AssistantCitationSourceAnchor>();
+  const { threadId, environmentId } = use(ComposerContextActionsContext);
+  const sourceAnchor = commentEditor?.sourceAnchor ?? reopenedAnchor;
+  const sameThread = threadId === citation.threadId && environmentId === citation.environmentId;
+  const reopenAtSource = () => {
+    const anchor = findAssistantCitationSourceAnchor(view.document, citation);
+    if (anchor) {
+      const rects = anchor.range.getClientRects();
+      const rect = rects.item(rects.length - 1) ?? anchor.range.getBoundingClientRect();
+      const bounds = anchor.viewport.getBoundingClientRect();
+      if (rect.top >= bounds.top && rect.bottom <= bounds.bottom) {
+        setReopenedAnchor(anchor);
+        return;
+      }
+    }
+    setReopenedAnchor(undefined);
+    if (sameThread) reveal();
+  };
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- wait for the virtualized timeline to scroll to and highlight a previously offscreen quote
+  useLayoutEffect(() => {
+    if (!commentOpen || sourceAnchor || !sameThread) return;
+    const observer = new MutationObserver(() => {
+      const anchor = findAssistantCitationSourceAnchor(view.document, citation);
+      if (!anchor?.source.hasAttribute("data-citation-highlighted")) return;
+      observer.disconnect();
+      setReopenedAnchor(anchor);
+    });
+    observer.observe(view.document.body, {
+      subtree: true,
+      attributeFilter: ["data-citation-highlighted"],
+    });
+    return () => observer.disconnect();
+  }, [commentOpen, sourceAnchor, citation, sameThread, view]);
   const activeSourceAnchor = sourceAnchor === unavailableSourceAnchor ? undefined : sourceAnchor;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the uncommitted comment draft held in a ref once the parent closes the comment editor
   useEffect(() => {
@@ -297,35 +379,67 @@ export function AssistantCitationChip({
       }
     : undefined;
   const label = assistantCitationLabel(citation);
+  const quotePreview = flat(citation.text).trim();
+  const commentPreview = flat(citation.comment ?? "").trim();
+  const contents = (
+    <>
+      <QuoteIcon
+        aria-hidden="true"
+        className="size-3.5 shrink-0 fill-current text-muted-foreground"
+      />
+      <span className="truncate" dir={textDirection(citation.comment || citation.text)}>
+        {commentPreview || quotePreview}
+      </span>
+    </>
+  );
+  if (!commentEditor) {
+    return (
+      <span
+        data-assistant-citation-chip="true"
+        data-markdown-copy={serializeAssistantCitation(citation)}
+        className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/72 py-1.5 ps-2.5 pe-1 text-sm leading-snug dark:bg-muted/48"
+      >
+        <span
+          aria-hidden="true"
+          className="w-0.5 self-stretch rounded-full bg-muted-foreground/40"
+        />
+        <Link
+          {...sourceLinkProps}
+          className="min-w-0 flex-1 rounded-sm text-inherit no-underline focus-visible:outline-2 focus-visible:outline-ring"
+          aria-label={gt`View cited assistant text: ${{ label }}`}
+        >
+          <span className="flex items-center gap-1 text-2xs text-muted-foreground">
+            <TextQuoteIcon aria-hidden="true" strokeWidth={1.5} className="size-3" />
+            {gt({ context: "label above a quote attached to the message" })`Quoting`}
+          </span>
+          <span className="block truncate text-foreground/90" dir={textDirection(citation.text)}>
+            {flat(citation.text)}
+          </span>
+          {citation.comment ? (
+            <span
+              className="block truncate text-xs text-muted-foreground"
+              dir={textDirection(citation.comment)}
+            >
+              {citation.comment}
+            </span>
+          ) : null}
+        </Link>
+      </span>
+    );
+  }
   return (
     <span
       data-assistant-citation-chip="true"
       data-markdown-copy={serializeAssistantCitation(citation)}
-      className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/72 py-1.5 ps-2.5 pe-1 text-sm leading-snug dark:bg-muted/48"
+      className="inline-flex min-w-0 max-w-full"
     >
-      <span aria-hidden="true" className="w-0.5 self-stretch rounded-full bg-muted-foreground/40" />
-      <Link
-        {...sourceLinkProps}
-        className="min-w-0 flex-1 rounded-sm text-inherit no-underline focus-visible:outline-2 focus-visible:outline-ring"
-        aria-label={gt`View cited assistant text: ${{ label }}`}
+      <ComposerAnnotation
+        previewDisabled={commentOpen}
+        title={commentPreview ? `${quotePreview}\n${commentPreview}` : quotePreview}
+        detail={commentPreview ? quotePreview : ""}
+        removeLabel={gt`Remove quote`}
+        onRemove={onRemove}
       >
-        <span className="flex items-center gap-1 text-2xs text-muted-foreground">
-          <TextQuoteIcon aria-hidden="true" strokeWidth={1.5} className="size-3" />
-          {gt({ context: "label above a quote attached to the message" })`Quoting`}
-        </span>
-        <span className="block truncate text-foreground/90" dir={textDirection(citation.text)}>
-          {flat(citation.text)}
-        </span>
-        {citation.comment ? (
-          <span
-            className="block truncate text-xs text-muted-foreground"
-            dir={textDirection(citation.comment)}
-          >
-            {citation.comment}
-          </span>
-        ) : null}
-      </Link>
-      {commentEditor ? (
         <Popover
           open={commentEditor.open && !voiceSetupOpen}
           onOpenChange={(open, eventDetails) => {
@@ -333,15 +447,16 @@ export function AssistantCitationChip({
               eventDetails.cancel();
               return;
             }
+            if (open) reopenAtSource();
             commentEditor.onOpenChange(open);
           }}
         >
           <PopoverTrigger
             aria-label={citation.comment ? gt`Edit citation comment` : gt`Add comment to citation`}
             data-citation-comment-trigger="true"
-            render={<Button size="icon-xs" variant="ghost-muted" />}
+            render={<button type="button" className={annotationTriggerClass} />}
           >
-            <PencilIcon aria-hidden="true" strokeWidth={1.5} />
+            {contents}
           </PopoverTrigger>
           {commentEditor.open ? (
             <PopoverPopup
@@ -417,18 +532,7 @@ export function AssistantCitationChip({
             </PopoverPopup>
           ) : null}
         </Popover>
-      ) : null}
-      {onRemove ? (
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
-          aria-label={gt`Remove quote`}
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={onRemove}
-        >
-          <XIcon aria-hidden="true" strokeWidth={1.5} />
-        </Button>
-      ) : null}
+      </ComposerAnnotation>
     </span>
   );
 }

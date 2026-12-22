@@ -93,27 +93,26 @@ function PreviewPanelShellFrame(
   const focusOrigin = useRef<HTMLElement | null>(null);
   const lastBlurred = useRef<EventTarget | null>(null);
   const pressedToggle = useRef<HTMLElement | null>(null);
-  const { width, handlers, observeRow } = props.inlineSize;
-  // Width animates only for an open or close. Any other width change disables
-  // the transition in the same commit that changes the width, so the browser
-  // never starts one; the next open or close re-enables it in its own commit,
-  // so nothing waits for a paint.
+  const { width, measured, handlers, observeRow } = props.inlineSize;
+  // Stay collapsed until the ref measures the row. Otherwise the change from
+  // fallback to measured width looks like a resize and cancels the opening transition.
+  const expanded = open && measured;
   const [widthTransition, setWidthTransition] = useState(() => ({
-    open,
+    expanded,
     width,
     maximized,
     enabled: true,
   }));
   if (
-    widthTransition.open !== open ||
+    widthTransition.expanded !== expanded ||
     widthTransition.width !== width ||
     widthTransition.maximized !== maximized
   ) {
     setWidthTransition({
-      open,
+      expanded,
       width,
       maximized,
-      enabled: widthTransition.open !== open,
+      enabled: widthTransition.expanded !== expanded,
     });
   }
   const suppressWidthTransition = collapsible && !widthTransition.enabled;
@@ -197,7 +196,7 @@ function PreviewPanelShellFrame(
           : "w-full",
         collapsible &&
           "[[data-panel-animations=true]_&]:transition-[width] [[data-panel-animations=true]_&]:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:ease-out",
-        collapsible && open && "[[data-panel-animations=true]_&]:starting:w-0!",
+        collapsible && expanded && "[[data-panel-animations=true]_&]:starting:w-0!",
         collapsible && !open && "pointer-events-none",
       )}
       style={
@@ -206,7 +205,7 @@ function PreviewPanelShellFrame(
               [RESIZABLE_WIDTH_PROPERTY]: `${width}px`,
               width: maximized
                 ? "100%"
-                : collapsible && !open
+                : collapsible && !expanded
                   ? "0px"
                   : `var(${RESIZABLE_WIDTH_PROPERTY})`,
               transitionDuration: suppressWidthTransition ? "0ms" : undefined,

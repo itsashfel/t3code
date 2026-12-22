@@ -1086,7 +1086,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
           userMessage.attribution === "guest"
             ? guestBubbleClassName(false)
             : !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
-          !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
+          !mediaOnly && !fileCardsOnly && !audioOnly && "px-3.5 py-3",
         )}
         data-user-message-bubble=""
       >
@@ -1413,7 +1413,8 @@ const UserMessageBody = memo(function UserMessageBody(props: {
       cwd={props.markdownCwd}
       threadRef={ctx.threadRef ?? undefined}
       skills={props.skills}
-      className="text-message-foreground user-message-markdown"
+      className="user-message-markdown leading-6 tracking-message text-message-foreground"
+      compactQuotes
       lineBreaks
       parseRawHtml={false}
       extensions={USER_MESSAGE_MARKDOWN}

@@ -1,3 +1,4 @@
+import { useEditingReviewComment, stopEditingReviewComment } from "./reviewCommentEdit";
 import type {
   AnnotationSide,
   CodeViewDiffItem,
@@ -154,6 +155,7 @@ export function AnnotatableCodeView({
   const reviewComments = useComposerDraftStore(
     (store) => store.getComposerDraft(composerDraftTarget)?.reviewComments ?? EMPTY_REVIEW_COMMENTS,
   );
+  const editing = useEditingReviewComment(composerDraftTarget);
   const [selectedLines, setSelectedLines] = useState<{
     id: string;
     range: SelectedLineRange;
@@ -220,14 +222,14 @@ export function AnnotatableCodeView({
             comment.sectionId === sectionId &&
             comment.filePath === filePath &&
             (comment.fenceLanguage ?? "diff") === "diff" &&
-            comment.text.trim().length > 0,
+            (comment.text.trim().length > 0 || editing?.id === comment.id),
         )
         .reduce<DiffCommentLineAnnotation[]>((annotations, comment) => {
           const range = restoreDiffReviewCommentRange(fileDiff, comment);
           if (!range) return annotations;
           return appendAnnotationEntry(annotations, range, {
             id: comment.id,
-            kind: "comment",
+            kind: editing?.id === comment.id ? "draft" : "comment",
             range,
             rangeLabel: comment.rangeLabel,
             text: comment.text,
@@ -251,7 +253,7 @@ export function AnnotatableCodeView({
           `${fileVersion}:${collapsed ? "1" : "0"}:${imagePath ?? ""}:${annotations
             .flatMap((annotation) =>
               annotation.metadata.entries.map(
-                (entry) => `${entry.id}:${entry.rangeLabel}:${entry.text}`,
+                (entry) => `${entry.id}:${entry.kind}:${entry.rangeLabel}:${entry.text}`,
               ),
             )
             .join(":")}`,
@@ -260,6 +262,12 @@ export function AnnotatableCodeView({
     },
   );
 
+  const editFile =
+    editing?.sectionId === sectionId
+      ? files.find((file) => file.filePath === editing.filePath)
+      : undefined;
+  const editRange =
+    editFile && editing ? restoreDiffReviewCommentRange(editFile.fileDiff, editing) : null;
   const removeEntry = (entryId: string) => {
     setSelectedLines(null);
     if (draft?.comment.id === entryId) {
@@ -271,6 +279,15 @@ export function AnnotatableCodeView({
   };
 
   const submitEntry = (entryId: string, text: string) => {
+    if (editing?.id === entryId) {
+      addReviewComment(
+        composerDraftTarget,
+        { ...editing, text: text.trim() },
+        { appendReference: false },
+      );
+      stopEditingReviewComment();
+      return;
+    }
     if (draft?.comment.id !== entryId) return;
     addReviewComment(composerDraftTarget, { ...draft.comment, text: text.trim() });
     setSelectedLines(null);
@@ -320,12 +337,14 @@ export function AnnotatableCodeView({
         : {})}
       {...(renderCodeViewFooter ? { renderCodeViewFooter } : {})}
       items={items}
-      selectedLines={selectedLines}
+      selectedLines={
+        editFile && editRange ? { id: editFile.fileKey, range: editRange } : selectedLines
+      }
       onSelectedLinesChange={setSelectedLines}
       options={{
         ...options,
-        enableGutterUtility: draft === null,
-        enableLineSelection: draft === null,
+        enableGutterUtility: draft === null && !editRange,
+        enableLineSelection: draft === null && !editRange,
         onGutterUtilityClick: beginComment,
         onItemCollapsedChange: (_item, nextItem) =>
           onFileCollapsedChange(nextItem.id, nextItem.collapsed === true),
@@ -349,7 +368,7 @@ export function AnnotatableCodeView({
           >
             {annotation.metadata.entries.map((entry) => (
               <DiffCommentAnnotation
-                key={entry.id}
+                key={entry.id + entry.kind}
                 environmentId={environmentId}
                 projectId={projectId}
                 ownerKey={JSON.stringify([
@@ -360,12 +379,16 @@ export function AnnotatableCodeView({
                 ])}
                 kind={entry.kind}
                 rangeLabel={entry.rangeLabel}
-                text={entry.kind === "draft" ? draftText : entry.text}
-                onTextChange={setDraftText}
-                onCancel={() => removeEntry(entry.id)}
+                text={entry.kind === "draft" && entry.id !== editing?.id ? draftText : entry.text}
+                {...(entry.id === editing?.id
+                  ? { submitLabel: gt`Save` }
+                  : { onTextChange: setDraftText })}
+                onCancel={() =>
+                  entry.id === editing?.id ? stopEditingReviewComment() : removeEntry(entry.id)
+                }
                 onComment={(text) => submitEntry(entry.id, text)}
                 onDelete={() => removeEntry(entry.id)}
-                {...(entry.kind === "draft"
+                {...(entry.kind === "draft" && entry.id !== editing?.id
                   ? {
                       secondaryAction: {
                         label: gt({

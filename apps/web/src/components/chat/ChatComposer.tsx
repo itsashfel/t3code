@@ -1,3 +1,5 @@
+import { editReviewComment } from "../diffs/reviewCommentEdit";
+import { ReviewCommentDialog } from "../ReviewCommentDialog";
 import { copySnapshot } from "./copySnapshot";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -941,7 +943,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const openPrLink = useOpenPrLink(routeThreadRef);
   const [previewFileId, setPreviewFileId] = useState<string | null>(null);
   const previewFile = composerFiles.find((file) => file.id === previewFileId);
+  const [editingExcerptId, setEditingExcerptId] = useState<string | null>(null);
+  const editingExcerpt =
+    editingExcerptId && composerReviewComments.find((comment) => comment.id === editingExcerptId);
   const composerContextActions = {
+    threadId: routeThreadRef.threadId,
+    editReviewComment: (comment: ReviewCommentContext) => {
+      if (!editReviewComment(routeThreadRef, composerDraftTarget, comment))
+        setEditingExcerptId(comment.id);
+    },
     environmentId,
     cwd: gitCwd ?? undefined,
     projectId: activeProjectId ?? undefined,
@@ -4747,6 +4757,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   composerSendHeld && "opacity-65",
                 )}
               >
+                {editingExcerpt && (
+                  <ReviewCommentDialog
+                    comment={editingExcerpt}
+                    onCancel={() => setEditingExcerptId(null)}
+                    onSave={(text) => {
+                      addComposerDraftReviewComment(
+                        composerDraftTarget,
+                        { ...editingExcerpt, text },
+                        { appendReference: false },
+                      );
+                      setEditingExcerptId(null);
+                    }}
+                  />
+                )}
                 {previewFile ? (
                   <ComposerFilePreviewDialog
                     file={previewFile}

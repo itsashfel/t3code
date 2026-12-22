@@ -1,3 +1,5 @@
+import { useEditingReviewComment } from "./diffs/reviewCommentEdit";
+import { restoreDiffReviewCommentRange } from "../reviewCommentContext";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -1078,7 +1080,8 @@ export default function DiffPanel({
     codeViewScroll.flush();
     codeViewReveal.flush();
   });
-  const revealDiffFile = (filePath: string) => {
+  const editing = useEditingReviewComment(composerDraftTarget);
+  const revealDiffFile = (filePath: string, comment?: typeof editing) => {
     const index = renderableFileEntries.findIndex(
       (candidate) => resolveFileDiffPath(candidate.fileDiff) === filePath,
     );
@@ -1091,25 +1094,36 @@ export default function DiffPanel({
       return next;
     });
     if (lazySource) requestFile(filePath);
-    codeViewReveal.request(file.fileKey);
+    codeViewReveal.request(
+      file.fileKey,
+      comment ? (restoreDiffReviewCommentRange(file.fileDiff, comment) ?? undefined) : undefined,
+    );
     return true;
   };
 
   // A file another view asked to reveal (a chat diff link): retried as the diff loads until it
   // holds the file, then not again until a new request, so it does not undo what the user did since.
+  const editingHere = editing?.sectionId === reviewSectionId ? editing : undefined;
   const externalRevealRef = useRef<string | null>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reveals an externally requested file in the diff viewer, retrying as the diff DOM loads
   useEffect(() => {
-    if (!selectedFilePath) {
+    const path = editingHere?.filePath ?? selectedFilePath;
+    if (!path) {
       externalRevealRef.current = null;
       return;
     }
-    const key = JSON.stringify([collapseScopeKey, selectedFilePath, selectedFileRevealRequestId]);
+    const key = JSON.stringify([
+      collapseScopeKey,
+      path,
+      editingHere?.id,
+      selectedFileRevealRequestId,
+    ]);
     if (externalRevealRef.current === key) return;
-    if (revealDiffFile(selectedFilePath)) {
+    if (revealDiffFile(path, editingHere)) {
       externalRevealRef.current = key;
     }
   }, [
+    editingHere,
     collapseScopeKey,
     selectedFilePath,
     selectedFileRevealRequestId,

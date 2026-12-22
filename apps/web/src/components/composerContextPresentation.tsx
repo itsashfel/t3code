@@ -18,7 +18,13 @@ import type {
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@t3tools/shared/video";
-import { MessageCircleIcon, MousePointerClickIcon, QuoteIcon, XIcon } from "lucide-react";
+import {
+  FileCode2Icon,
+  FileDiffIcon,
+  MessageCircleIcon,
+  MousePointerClickIcon,
+  QuoteIcon,
+} from "lucide-react";
 import { createContext, type ReactElement, type ReactNode, use } from "react";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
@@ -59,7 +65,7 @@ import {
   type ContextPresentationCapability,
 } from "./contextPresentationRegistry";
 import type { ContextChipKind } from "./ContextChip";
-import { Button } from "./ui/button";
+import { ComposerAnnotation, annotationTriggerClass } from "./ComposerAnnotation";
 import {
   ContextChipPopover,
   ContextChipShell,
@@ -443,7 +449,7 @@ function previewAnnotationTooltip(
 
 const USER_MESSAGE_MARKDOWN: MarkdownExtensions = { userMessage: true, leadingWhitespace: true };
 
-function ComposerReviewCommentDetails({ comment }: { comment: ReviewCommentContext }) {
+export function ComposerReviewCommentDetails({ comment }: { comment: ReviewCommentContext }) {
   const messages = useMessages();
   const sectionTitle = resolveReviewCommentSectionTitle(comment);
   const previewName =
@@ -673,7 +679,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
   fallback: (_kind, _entry, context) => <UnresolvedContextChip label={context.label} />,
 });
 
-/** A code comment the composer shows as a strip, or null for references that stay inline chips. */
+/** Code comments join the leading annotation row. Pull request summaries remain inline. */
 export function useComposerCodeComment(
   kind: string,
   contextId: string,
@@ -683,40 +689,45 @@ export function useComposerCodeComment(
   return isPullRequestSummaryContext(entry.record) ? null : entry.record;
 }
 
-export function ComposerCodeCommentStrip(props: {
+export function ComposerCodeCommentChip(props: {
   comment: ReviewCommentContext;
   onRemove?: (() => void) | undefined;
 }) {
   const gt = useGT();
-  const messages = useMessages();
   const { comment } = props;
+  const { editReviewComment } = use(ComposerContextActionsContext);
+  const messages = useMessages();
+  const file = isFileReviewSectionId(comment.sectionId);
+  const range = /^[L+-]?\d+( to [L+-]?\d+)?$/.test(comment.rangeLabel)
+    ? comment.rangeLabel.replaceAll("L", "").replace(/ to [+-]?/, "–")
+    : reviewCommentRangeText(comment.rangeLabel, messages);
   return (
-    <span className="flex w-full min-w-0 items-start gap-2 rounded-lg bg-muted/72 py-1.5 ps-2.5 pe-1 text-sm leading-snug dark:bg-muted/48">
-      <span aria-hidden="true" className="w-0.5 self-stretch rounded-full bg-muted-foreground/40" />
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
-          <span className="truncate font-medium text-foreground/80">
+    <ComposerAnnotation
+      title={comment.filePath + " " + range + "\n" + comment.text}
+      detail={comment.text || comment.filePath}
+      removeLabel={gt`Remove comment`}
+      onRemove={props.onRemove}
+    >
+      <button
+        type="button"
+        className={annotationTriggerClass}
+        onClick={() => editReviewComment?.(comment)}
+      >
+        {file ? (
+          <FileCode2Icon aria-hidden="true" className="size-3.5 shrink-0 text-info-foreground" />
+        ) : (
+          <FileDiffIcon aria-hidden="true" className="size-3.5 shrink-0 text-success-foreground" />
+        )}
+        <span className="flex min-w-0 items-baseline gap-1.5" dir="ltr">
+          <span className="truncate">
             {comment.filePath.slice(comment.filePath.lastIndexOf("/") + 1)}
-          </span>
-          <span className="shrink-0 tabular-nums">
-            {reviewCommentRangeText(comment.rangeLabel, messages)}
+          </span>{" "}
+          <span data-annotation-range="" className="shrink-0 text-muted-foreground tabular-nums">
+            {range}
           </span>
         </span>
-        <span className="line-clamp-2 text-foreground/90" dir="auto">
-          {comment.text}
-        </span>
-      </span>
-      {props.onRemove ? (
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
-          aria-label={gt`Remove comment`}
-          onClick={props.onRemove}
-        >
-          <XIcon aria-hidden="true" strokeWidth={1.5} />
-        </Button>
-      ) : null}
-    </span>
+      </button>
+    </ComposerAnnotation>
   );
 }
 

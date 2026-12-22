@@ -72,7 +72,7 @@ export function DiffCommentAnnotation({
 }: DiffCommentAnnotationProps) {
   const gt = useGT();
   const messages = useMessages();
-  const [localDraftText, setLocalDraftText] = useState("");
+  const [localDraftText, setLocalDraftText] = useState(text);
   const displayedText = kind === "draft" && !onTextChange ? localDraftText : text;
   const trimmedText = displayedText.trim();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);

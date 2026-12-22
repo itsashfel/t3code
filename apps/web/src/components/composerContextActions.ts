@@ -1,7 +1,11 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { createContext, type MouseEvent } from "react";
 
+import type { ReviewCommentContext } from "../reviewCommentContext";
+
 export interface ComposerContextActions {
+  threadId?: ThreadId | undefined;
+  editReviewComment?: (comment: ReviewCommentContext) => void;
   environmentId: EnvironmentId | null;
   cwd?: string | undefined;
   projectId?: ProjectId | undefined;
