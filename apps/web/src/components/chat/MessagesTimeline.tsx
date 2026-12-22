@@ -1661,7 +1661,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
         <div
           ref={observeLaneWidth}
           // An HTML preview can run wider than this lane, which stays the chat column's width.
-          className={cn("chat-content-lane", item.kind !== "html-render" && "overflow-x-clip")}
+          className={cn(
+            "chat-content-lane",
+            item.kind !== "html-render" && "overflow-x-clip",
+            (item.kind === "event" || item.kind === "work") &&
+              "has-[[data-v2-item-type=subagent]]:overflow-x-visible",
+          )}
           data-timeline-root="true"
           data-latest-message={item.id === lastMessageRow?.id || undefined}
         >

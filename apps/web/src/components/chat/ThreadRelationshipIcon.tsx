@@ -52,6 +52,29 @@ export function threadRelationshipStatusLabel(
   }
 }
 
+export function relationshipDotColor(status: string | null) {
+  switch (status) {
+    case "running":
+    case "in_progress":
+      return "bg-info";
+    case "waiting":
+    case "blocked":
+      return "bg-warning";
+    case "preparing":
+    case "starting":
+    case "pending":
+    case "queued":
+      return "bg-muted-foreground";
+    case "failed":
+    case "error":
+      return "bg-destructive";
+    case "completed":
+      return "bg-success";
+    default:
+      return "bg-muted-foreground/45";
+  }
+}
+
 export function ThreadRelationshipIcon({
   driver,
   provider,
@@ -94,16 +117,7 @@ export function ThreadRelationshipIcon({
         className={cn(
           "absolute -right-1 size-2 rounded-full border-2 border-card",
           anyInstanceBadge ? "-top-1" : "-bottom-1",
-          status === "running" ||
-            status === "in_progress" ||
-            status === "pending" ||
-            status === "waiting"
-            ? "bg-activity"
-            : status === "failed" || status === "error"
-              ? "bg-destructive"
-              : status === "completed"
-                ? "bg-success"
-                : "bg-muted-foreground/45",
+          relationshipDotColor(status),
         )}
         aria-hidden="true"
       />

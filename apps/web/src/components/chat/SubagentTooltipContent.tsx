@@ -10,6 +10,7 @@ import type {
 import {
   resolveSubagentMetadata,
   subagentDetailPreview,
+  subagentCardPreview,
 } from "@t3tools/client-runtime/state/subagent-display";
 import { readSelectedEffortValue } from "@t3tools/client-runtime/state/thread-execution";
 import { resolveSelectableModel } from "@t3tools/shared/model";
@@ -33,6 +34,7 @@ import { deriveProviderInstanceEntries, shouldShowInstanceBadge } from "../../pr
 
 export function SubagentTooltipContent(props: {
   title: string;
+  wrapPreview?: boolean;
   model: string | null;
   providerInstanceId: ProviderInstanceId;
   origin: OrchestrationV2Subagent["origin"];
@@ -65,7 +67,7 @@ export function SubagentTooltipContent(props: {
     props.parentThread !== undefined &&
     props.childProject !== undefined &&
     props.childProject.id !== props.parentThread.projectId;
-  const preview = subagentDetailPreview(props);
+  const preview = props.wrapPreview ? subagentCardPreview(props) : subagentDetailPreview(props);
   const providerModel = props.provider?.models.find((candidate) => candidate.slug === modelSlug);
   const childModel = props.provider
     ? (resolveSelectableModel(
@@ -208,7 +210,9 @@ export function SubagentTooltipContent(props: {
           </div>
         );
       })}
-      {preview ? (
+      {preview && props.wrapPreview ? (
+        <div className="text-pretty wrap-anywhere">{preview}</div>
+      ) : preview ? (
         <div className="flex min-w-0 items-center gap-2">
           <TerminalIcon aria-hidden className="size-3 shrink-0" />
           <MiddleTruncate value={preview} className="flex" showTitle={false} />

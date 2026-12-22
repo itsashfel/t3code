@@ -1083,6 +1083,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     padding-inline: 0;
   }
 
+  /* LegendList clips paint to each positioned row. Extend its box into the gutter
+     without moving the transcript content when the lane fills the pane. */
+  .messages-timeline-scroll div:has(> .messages-timeline-row-frame [data-v2-item-type="subagent"]) {
+    margin-inline: calc(-1 * --spacing(2));
+    padding-inline: --spacing(2);
+  }
+
   .settings-slider {
     --settings-slider-progress: 0%;
     --settings-slider-fill-offset: 0.5rem;

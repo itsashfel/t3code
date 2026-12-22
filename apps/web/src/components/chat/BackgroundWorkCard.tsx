@@ -92,7 +92,7 @@ export function BackgroundWorkCard(props: {
     <section
       aria-label={presentation.heading}
       data-background-work="true"
-      className="mx-auto mb-2 w-full min-w-0 max-w-(--chat-content-max-width) rounded-surface border border-border bg-card p-1.5 [--inset-row-radius:calc(var(--radius-surface)_-_--spacing(1.5)_-_1px)] text-panel text-muted-foreground transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
+      className="mx-auto mb-2 w-full min-w-0 max-w-(--chat-content-max-width) rounded-surface border border-border bg-card p-1.5 text-panel text-muted-foreground transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
     >
       <div className="flex min-h-7 items-center gap-2 ps-2">
         <h3 className="min-w-0 flex-1 truncate font-medium text-foreground">
@@ -131,7 +131,8 @@ export function BackgroundWorkCard(props: {
   );
 }
 
-const taskRowClassName = "flex min-h-7 w-full min-w-0 items-center gap-2 px-2 py-1 text-start";
+const taskRowClassName =
+  "flex min-h-7 w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-start";
 
 function TaskButton({ className, ...props }: ComponentProps<"button">) {
   return (
@@ -139,7 +140,7 @@ function TaskButton({ className, ...props }: ComponentProps<"button">) {
       type="button"
       className={cn(
         taskRowClassName,
-        "cursor-pointer rounded-inset-row outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11",
+        "cursor-pointer outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11",
         className,
       )}
       {...props}
