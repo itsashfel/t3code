@@ -528,7 +528,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         render={
           <button
             type="button"
-            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-interaction-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-interaction-selected aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
+            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-interaction-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-accent aria-pressed:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:size-4"
             {...pointerFocusProps}
             aria-pressed={!keepFullHistory}
             aria-label={gt`Compact ${{ tokens: compactTokens }} tokens of history before sending`}
@@ -549,7 +549,10 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
           </>
         }
       >
-        <Minimize2Icon aria-hidden="true" />
+        <Minimize2Icon
+          aria-hidden="true"
+          className={keepFullHistory ? "text-muted-foreground" : undefined}
+        />
         <span className="@max-[480px]/composer-surface:hidden">
           {keepFullHistory
             ? gt({ context: "keep full history instead of compacting" })`Keep`
