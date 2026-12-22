@@ -103,6 +103,10 @@ function ResponseCard({
 }) {
   const { linkProps } = useCitationSourceLinkProps(citation);
   const [expanded, setExpanded] = useState(false);
+  // The selection preserves the line break between a heading and its paragraph.
+  const selection = compact ? citation.text.trim() : "";
+  const [heading = ""] = selection.split(/\r?\n/, 1);
+  const continuation = selection.slice(heading.length).trimStart();
   return (
     // One copy boundary for the card and its comment, so a copied card carries the comment once.
     <span
@@ -110,6 +114,7 @@ function ResponseCard({
       data-markdown-copy={copyMarkdown}
       className={cn(
         "block",
+        compact && "border-s-2 border-message-foreground/25 ps-2.75",
         !leading && (compact ? "mt-3.5" : "mt-[0.65rem]"),
         !trailing && (compact ? "mb-3.5" : "mb-[0.65rem]"),
       )}
@@ -120,12 +125,14 @@ function ResponseCard({
           aria-expanded={expanded}
           data-thread-find-ignore
           data-markdown-copy={cardCopyMarkdown}
-          className="flex max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-start text-panel leading-4.75 text-secondary-label hover:text-message-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex max-w-full cursor-pointer items-center gap-1.25 rounded-sm text-start text-panel leading-4.75 text-secondary-label hover:text-message-foreground focus-visible:outline-2 focus-visible:outline-ring"
           onClick={() => setExpanded(!expanded)}
         >
-          <QuoteIcon aria-hidden="true" className="size-3.25 shrink-0 fill-current" />
-          <span className="truncate" dir={textDirection(citation.text)}>
-            {flat(citation.text)}
+          <span
+            className={cn("max-w-[46ch]", expanded && continuation ? "wrap-anywhere" : "truncate")}
+            dir={textDirection(citation.text)}
+          >
+            {heading}
           </span>
           <ChevronDownIcon
             aria-hidden="true"
@@ -144,16 +151,18 @@ function ResponseCard({
           // The message's markdown styles colour and underline links; a card is neither.
           className={
             compact
-              ? "mt-1.5 flex items-start gap-2 rounded-lg bg-background [contain:inline-size] [contain-intrinsic-inline-size:12rem] px-2.5 py-2 text-start text-panel leading-5 text-secondary-label! no-underline! hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              ? "mt-0.75 flex items-start gap-2 rounded-sm [contain:inline-size] [contain-intrinsic-inline-size:12rem] text-start text-panel leading-5 text-secondary-label! no-underline! hover:text-message-foreground! focus-visible:outline-2 focus-visible:outline-ring"
               : citationCardClassName
           }
         >
           {title ? <CitationCardTitle>{title}</CitationCardTitle> : null}
           <span
-            className={compact ? "min-w-0 flex-1 wrap-anywhere" : "line-clamp-2"}
+            className={
+              compact ? "min-w-0 flex-1 whitespace-pre-line wrap-anywhere" : "line-clamp-2"
+            }
             dir={textDirection(citation.text)}
           >
-            {preview}
+            {continuation || preview}
           </span>
           {compact ? (
             <ArrowUpRightIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
