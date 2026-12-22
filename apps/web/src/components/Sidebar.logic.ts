@@ -1286,7 +1286,7 @@ export function resolveThreadStatusPill(input: {
   if (thread.hasPendingUserInput || thread.pendingSubagentRequest === "user_input") {
     return {
       label: msg("Awaiting Input"),
-      colorClass: "text-activity-foreground",
+      colorClass: "text-activity",
       dotClass: "bg-activity",
       pulse: false,
     };
@@ -1323,7 +1323,7 @@ export function resolveThreadStatusPill(input: {
   ) {
     return {
       label: msg("Working"),
-      colorClass: "text-activity-foreground",
+      colorClass: "text-activity",
       dotClass: "bg-activity",
       pulse: true,
     };
@@ -1336,7 +1336,7 @@ export function resolveThreadStatusPill(input: {
   ) {
     return {
       label: msg("Connecting"),
-      colorClass: "text-activity-foreground",
+      colorClass: "text-activity",
       dotClass: "bg-activity",
       pulse: true,
     };
@@ -1370,7 +1370,7 @@ export function resolveThreadStatusPill(input: {
   if (hasPlanReadyPrompt) {
     return {
       label: msg("Plan Ready"),
-      colorClass: "text-activity-foreground",
+      colorClass: "text-activity",
       dotClass: "bg-activity",
       pulse: false,
     };

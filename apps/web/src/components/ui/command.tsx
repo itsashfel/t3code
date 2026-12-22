@@ -248,12 +248,12 @@ function CommandItem({
   return (
     <AutocompleteItem
       className={cn(
-        "py-1.5 data-selected:bg-interaction-hover data-highlighted:bg-interaction-selected data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-interaction-selected [&[data-highlighted][data-selected]]:text-foreground",
+        "py-1.5 data-selected:bg-muted data-highlighted:bg-accent data-highlighted:text-accent-foreground [&[data-highlighted][data-selected]]:bg-accent [&[data-highlighted][data-selected]]:text-accent-foreground",
         active &&
           "forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_[data-slot=kbd]]:bg-transparent!",
         active !== undefined &&
           "cursor-pointer hover:bg-transparent hover:text-inherit data-highlighted:bg-transparent data-highlighted:text-inherit data-selected:bg-transparent data-selected:text-inherit [&[data-highlighted][data-selected]]:bg-transparent [&[data-highlighted][data-selected]]:text-inherit",
-        active && "bg-interaction-selected! text-foreground!",
+        active && "bg-accent! text-accent-foreground!",
         className,
       )}
       data-active={active || undefined}

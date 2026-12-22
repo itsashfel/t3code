@@ -93,7 +93,7 @@ import {
 } from "./threadSubagentsPanel.logic";
 
 const ROW_CLASS =
-  "group/subagent-row relative flex w-full items-center gap-3 rounded-lg py-2.5 pr-2.5 text-left transition-colors hover:bg-interaction-hover";
+  "group/subagent-row relative flex w-full items-center gap-3 rounded-lg py-2.5 pr-2.5 text-left transition-colors hover:bg-accent";
 const HOVER_HIDE_CLASS =
   "transition-opacity group-hover/subagent-row:opacity-0 group-has-[[data-subagent-action]:focus-visible]/subagent-row:opacity-0 pointer-coarse:opacity-0";
 const TRIGGER_CLASS =
@@ -200,7 +200,7 @@ function SubagentRowTrailing(props: {
       className={cn(
         "flex items-center gap-1",
         props.attention || props.active
-          ? "text-activity-foreground"
+          ? "text-activity"
           : failed
             ? "text-destructive"
             : "text-muted-foreground",
@@ -328,7 +328,7 @@ function SubagentRowLayout(props: {
             "pointer-coarse:pointer-events-auto pointer-coarse:opacity-100",
           )}
         >
-          <span aria-hidden className="absolute inset-0 rounded-[inherit] bg-interaction-hover" />
+          <span aria-hidden className="absolute inset-0 rounded-[inherit] bg-accent" />
           {props.actions}
         </span>
       ) : null}
@@ -520,7 +520,7 @@ function SubagentRowItem(props: {
     id !== null ? trigger((intent) => ctx.openSideThread(id, intent)) : null;
   const openDot = (id: ThreadId | null) =>
     id !== null && ctx.openSurfaceIds.has(`thread:${id}`) ? (
-      <span className="size-1.5 shrink-0 rounded-full bg-activity/70" />
+      <span className="size-1.5 shrink-0 rounded-full bg-activity" />
     ) : null;
 
   const renderWorkflowMembers = (members: ReadonlyArray<RuntimeSubagent>) => (
@@ -787,7 +787,7 @@ function SubagentRowItem(props: {
                     setPhaseOpen((current) => new Map(current).set(phase.index, !isOpen))
                   }
                   style={{ paddingLeft: `${0.5 + Math.min(depth + 1, 3) * 1.25}rem` }}
-                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-2xs font-medium text-muted-foreground hover:bg-interaction-hover hover:text-foreground"
+                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-2xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   <span aria-hidden className="-ml-2 h-5 w-px shrink-0 bg-border/70" />
                   <ChevronDownIcon
@@ -853,7 +853,7 @@ function SubagentList({ rows }: { rows: readonly ThreadSubagentOverviewRow[] }) 
             open
             className="group/section not-first:border-t not-first:border-border/60 not-first:pt-2"
           >
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-interaction-hover hover:text-foreground">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground">
               <ChevronDownIcon className="size-3.5 -rotate-90 group-open/section:rotate-0" />
               {threadRelationshipStatusLabel(status, m)}
               <span className="tabular-nums">{items.length}</span>

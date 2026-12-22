@@ -163,7 +163,7 @@ function LinkRowImpl({
     actionEntry !== null && pullRequestQuickActions(actionEntry, linkHostActions).length > 0;
   return (
     <div
-      className={cn(PULL_REQUEST_ROW_CLASS, "relative hover:bg-interaction-hover")}
+      className={cn(PULL_REQUEST_ROW_CLASS, "relative hover:bg-accent")}
       onPointerEnter={() => {
         preloadPullRequestDetailPanel();
         onIntent(link);
@@ -349,7 +349,7 @@ function LinkRowImpl({
           speedMode && hasQuickActions && "hidden",
         )}
       >
-        <span aria-hidden className="absolute inset-0 rounded-[inherit] bg-interaction-hover" />
+        <span aria-hidden className="absolute inset-0 rounded-[inherit] bg-accent" />
         <Menu
           open={menuOpen}
           onOpenChange={(open) => {

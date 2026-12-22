@@ -1,3 +1,4 @@
+import { BUILT_IN_THEMES } from "@t3tools/shared/themePalettes";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import indexHtml from "../index.html?raw";
@@ -7,11 +8,6 @@ import {
   invalidateCustomThemes,
   isKnownThemePreference,
   resolveThemeAppearance,
-  T3_CHAT_THEME,
-  EMBER_THEME,
-  GROVE_THEME,
-  IRIS_THEME,
-  OCEAN_THEME,
   THEME_APPEARANCE_MODE_STORAGE_KEY,
   THEME_FOLLOW_SYSTEM_STORAGE_KEY,
   toCanonicalThemeColor,
@@ -136,9 +132,9 @@ const ROSEWOOD_DUAL = {
   colors: { canvas: "#f8fbff", text: "#10243d", accent: "#5b6cff" },
   variants: { dark: { canvas: "#101827", text: "#eef5ff", accent: "#7c93ff" } },
 };
-const CHARCOAL_DARK_ONLY = {
-  id: "charcoal",
-  label: "Charcoal",
+const NIGHTFALL_DARK_ONLY = {
+  id: "nightfall",
+  label: "Nightfall",
   appearance: "dark",
   colors: { canvas: "#1c1210", text: "#ffe8d9", accent: "#ff7a45" },
 };
@@ -176,9 +172,9 @@ describe("index.html boot script", () => {
     {
       name: "a dark-only custom theme stays dark on a light OS",
       storage: {
-        [THEME_STORAGE_KEY]: "charcoal",
+        [THEME_STORAGE_KEY]: NIGHTFALL_DARK_ONLY.id,
         [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true",
-        [CUSTOM_THEMES_STORAGE_KEY]: JSON.stringify([CHARCOAL_DARK_ONLY]),
+        [CUSTOM_THEMES_STORAGE_KEY]: JSON.stringify([NIGHTFALL_DARK_ONLY]),
       },
       prefersDark: false,
     },
@@ -200,8 +196,12 @@ describe("index.html boot script", () => {
   });
 
   it("keeps every built-in boot splash in sync with the real palettes", () => {
-    for (const theme of [T3_CHAT_THEME, GROVE_THEME, OCEAN_THEME, EMBER_THEME, IRIS_THEME]) {
-      expect(theme.appearance).toBe("light");
+    for (const theme of BUILT_IN_THEMES) {
+      const bootDefault = runBootScript({
+        storage: { [THEME_STORAGE_KEY]: theme.id },
+        prefersDark: theme.appearance === "light",
+      });
+      expect(bootDefault.isDark).toBe(theme.appearance === "dark");
       for (const mode of ["light", "dark"] as const) {
         const colors = getThemeColorsForMode(theme, mode);
         expect(colors).not.toBeNull();

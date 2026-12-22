@@ -1042,7 +1042,7 @@ export function terminalStatusFromRunningIds(
   }
   return {
     label: resolve(msg("Terminal process running")),
-    colorClass: "text-activity-foreground",
+    colorClass: "text-activity",
     pulse: true,
   };
 }

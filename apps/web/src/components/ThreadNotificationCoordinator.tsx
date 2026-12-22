@@ -238,7 +238,7 @@ export function startThreadNotifications(
             ) : status === "failed" ? (
               <CircleAlertIcon aria-hidden className="size-4 text-destructive-foreground" />
             ) : (
-              <MessageCircleQuestionIcon aria-hidden className="size-4 text-activity-foreground" />
+              <MessageCircleQuestionIcon aria-hidden className="size-4 text-activity" />
             ),
         },
         actionProps: {

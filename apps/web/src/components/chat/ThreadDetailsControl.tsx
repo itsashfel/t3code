@@ -59,9 +59,9 @@ export function ThreadDetailsControl({
           "relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border outline-none transition-[box-shadow,scale] [&:not([aria-haspopup]):not(:disabled):not([aria-disabled=true])]:will-change-[scale] [&:active:not([aria-haspopup])]:scale-[0.97] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-8 pointer-coarse:after:min-w-8 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 disabled:pointer-events-none disabled:opacity-64 aria-disabled:cursor-not-allowed aria-disabled:opacity-64 [&_svg]:shrink-0",
           parts[part],
           multiline && "h-auto min-h-8 py-1.5 disabled:opacity-100 sm:h-auto",
-          tone === "muted" && "text-muted-foreground hover:text-foreground/80",
+          tone === "muted" && "text-muted-foreground hover:text-accent-foreground",
           tone === "primary" &&
-            "bg-interaction-hover text-foreground/80 hover:text-foreground hover:bg-interaction-selected data-pressed:bg-interaction-selected",
+            "bg-secondary text-secondary-foreground hover:text-accent-foreground hover:bg-accent data-pressed:bg-accent data-pressed:text-accent-foreground",
           tone === "destructive" &&
             "text-destructive hover:text-destructive data-pressed:text-destructive",
           // Keep the inset focus ring clear of the 20px PR action label.
@@ -70,7 +70,7 @@ export function ThreadDetailsControl({
             "h-5 focus-visible:ring-1 focus-visible:ring-offset-0",
           part === "meta" &&
             tone === "destructive" &&
-            "bg-destructive/10 hover:!bg-destructive/16 data-pressed:!bg-destructive/16 dark:hover:!bg-destructive/16 dark:data-pressed:!bg-destructive/16",
+            "bg-error-surface text-error-foreground hover:bg-error-surface hover:text-error-foreground data-pressed:bg-error-surface data-pressed:text-error-foreground",
           className,
         ),
       },

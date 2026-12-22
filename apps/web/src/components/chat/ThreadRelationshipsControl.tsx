@@ -151,7 +151,7 @@ function ThreadLineageRowList(props: {
         <button
           type="button"
           onClick={showMore}
-          className={`flex h-8 w-full cursor-pointer items-center rounded-inset-row ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} ${THREAD_DETAILS_PANEL_TEXT_CLASS} font-medium text-muted-foreground/85 hover:bg-interaction-hover hover:text-foreground/80`}
+          className={`flex h-8 w-full cursor-pointer items-center rounded-inset-row ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} ${THREAD_DETAILS_PANEL_TEXT_CLASS} font-medium text-muted-foreground/85 hover:bg-accent hover:text-accent-foreground/80`}
         >
           <PlusIcon aria-hidden className="size-4 shrink-0" />
           <T>

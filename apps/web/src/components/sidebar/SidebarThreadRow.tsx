@@ -984,64 +984,64 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 ? gt({ context: "thread status: working on a goal" })`Goal`
                 : gt({ context: "thread status" })`Working`,
           icon: "working" as const,
-          className: "text-activity-foreground",
-          pillClassName: "bg-activity/22",
+          className: "text-info-foreground",
+          pillClassName: "bg-info/8 dark:bg-info/16",
         }
       : status === "waiting"
         ? {
             label: gt({ context: "thread status" })`Waiting`,
             icon: "waiting" as const,
             className: "text-muted-foreground",
-            pillClassName: "bg-muted-foreground/22",
+            pillClassName: "bg-muted",
           }
         : status === "approval"
           ? {
               label: gt({ context: "thread status: needs approval" })`Approval`,
               icon: "approval" as const,
               className: "text-warning-foreground",
-              pillClassName: "bg-warning/22",
+              pillClassName: "bg-warning/8 dark:bg-warning/16",
             }
           : status === "input"
             ? {
                 label: gt({ context: "thread status: needs user input" })`Input`,
                 icon: "input" as const,
-                className: "text-activity-foreground",
-                pillClassName: "bg-activity/14 dark:bg-activity/22",
+                className: "text-indigo-600 dark:text-indigo-300",
+                pillClassName: "bg-indigo-500/8 dark:bg-indigo-500/16",
               }
             : status === "request"
               ? {
                   label: gt({ context: "thread status: guest request" })`Request`,
                   icon: "request" as const,
                   className: "text-guest-foreground",
-                  pillClassName: "bg-guest/22",
+                  pillClassName: "bg-guest/8 dark:bg-guest/16",
                 }
               : status === "limited"
                 ? {
                     label: gt({ context: "thread status: usage limited" })`Limited`,
                     icon: "failed" as const,
                     className: "text-warning-foreground",
-                    pillClassName: "bg-warning/22",
+                    pillClassName: "bg-warning/8 dark:bg-warning/16",
                   }
                 : status === "failed"
                   ? {
                       label: gt({ context: "thread status" })`Failed`,
                       icon: "failed" as const,
-                      className: "text-error-foreground",
-                      pillClassName: "bg-error/22",
+                      className: "text-destructive-foreground",
+                      pillClassName: "bg-destructive/8 dark:bg-destructive/16",
                     }
                   : isWoke
                     ? {
                         label: gt({ context: "thread status: woke from snooze" })`Woke`,
                         icon: "woke" as const,
                         className: "text-warning-foreground",
-                        pillClassName: "bg-warning/22",
+                        pillClassName: "bg-warning/8 dark:bg-warning/16",
                       }
                     : isUnread
                       ? {
                           label: gt({ context: "thread status" })`Done`,
                           icon: "done" as const,
                           className: "text-success-foreground",
-                          pillClassName: "bg-success/22",
+                          pillClassName: "bg-success/8 dark:bg-success/16",
                         }
                       : null;
   const topStatus =
@@ -1055,7 +1055,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 : gt`Offline`,
           icon: "connection" as const,
           className: "text-muted-foreground",
-          pillClassName: "bg-muted-foreground/22",
+          pillClassName: "bg-muted",
         }
       : runStatus;
   const isWokeStatus = topStatus?.icon === "woke";
@@ -1335,8 +1335,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 props.isActive
                   ? "text-foreground"
                   : !shouldRecede && status === "failed" && !isUnread && !isWoke
-                    ? "text-sidebar-title/95"
-                    : "text-sidebar-title",
+                    ? "text-sidebar-foreground/95"
+                    : "text-sidebar-foreground",
               )
             : cn(
                 "truncate group-focus-within/sidebar-row:text-foreground group-hover/sidebar-row:text-foreground",
@@ -1346,7 +1346,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     ? "text-foreground"
                     : isUnread
                       ? "text-muted-foreground"
-                      : "text-sidebar-label",
+                      : "text-sidebar-muted-foreground",
               ),
       )}
       dir={textDirection(thread.title)}
@@ -1476,7 +1476,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <EnvironmentMachineIcon
       aria-hidden
       kind={props.environmentMachine}
-      className="size-3.5 shrink-0 text-sidebar-label"
+      className="size-3.5 shrink-0 text-sidebar-muted-foreground"
     />
   );
   // Components are created here rather than in itemNode, where the compiler cannot cache them:
@@ -1524,7 +1524,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       side="top"
       label={checkoutThread.branch}
     >
-      <GitBranchIcon aria-hidden className="size-3 shrink-0 text-sidebar-label" />
+      <GitBranchIcon aria-hidden className="size-3 shrink-0 text-sidebar-muted-foreground" />
     </SharedTooltipTrigger>
   ) : null;
   const worktreeIndicator = <ThreadWorktreeIndicator thread={checkoutThread} />;
@@ -1553,13 +1553,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           <span
             role="img"
             aria-label={subagentsLabel}
-            className="inline-flex shrink-0 items-center gap-1 text-sidebar-label text-xs"
+            className="inline-flex shrink-0 items-center gap-1 text-sidebar-muted-foreground text-xs"
           />
         }
         side="top"
         label={subagentsLabel}
       >
-        <BotIcon aria-hidden className="size-3.5 shrink-0 text-sidebar-label" />
+        <BotIcon aria-hidden className="size-3.5 shrink-0 text-sidebar-muted-foreground" />
         {runningSubagents}
       </SharedTooltipTrigger>
     ) : null;
@@ -1608,7 +1608,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         return props.projectDisplayName ? (
           <span
             className={cn(
-              "truncate font-normal text-sidebar-label text-xs",
+              "truncate font-normal text-sidebar-muted-foreground text-xs",
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
           >
@@ -1622,7 +1622,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         ) : (
           <span
             className={cn(
-              "flex items-center gap-1.5 text-sidebar-label text-xs",
+              "flex items-center gap-1.5 text-sidebar-muted-foreground text-xs",
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
           >
@@ -1637,7 +1637,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         ) : (
           <span
             className={cn(
-              "flex items-center gap-1.5 text-sidebar-label text-xs",
+              "flex items-center gap-1.5 text-sidebar-muted-foreground text-xs",
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
           >
@@ -1672,7 +1672,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "time":
         return (
           // Inline, the status shrinks last rather than spilling, and its icon matches the line's text.
-          <span className="min-w-0 shrink-[0.01] truncate text-sidebar-label text-xs tabular-nums [&_svg]:size-3.5">
+          <span className="min-w-0 shrink-[0.01] truncate text-sidebar-muted-foreground text-xs tabular-nums [&_svg]:size-3.5">
             {statusNode ?? activityTime}
           </span>
         );
@@ -1775,7 +1775,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <div
       className={cn(
         // A kept line holds its height with nothing on it.
-        "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-x-clip text-sidebar-label text-xs",
+        "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-x-clip text-sidebar-muted-foreground text-xs",
         // Clipped across only: the line can be shorter than the badge's reach below the icon.
         LINE_BADGE_ROOM_CLASS_NAME,
         titleLine === "bottom" &&
@@ -1944,7 +1944,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               >
                 <span
                   className={cn(
-                    "inline-flex justify-end tabular-nums text-sidebar-label transition-opacity",
+                    "inline-flex justify-end tabular-nums text-sidebar-muted-foreground transition-opacity",
                     !isWoke && "group-any-hover/sidebar-row:opacity-0",
                     // Snooze and Settle are wider than the time, so they take its place instead of
                     // covering the title. Hidden, it must not take their clicks.
@@ -1961,7 +1961,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       <PendingSyncLabel />
                     </span>
                   ) : variantAction === "unsnooze" && props.snoozeWakeLabelText !== null ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-activity-foreground tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-xs text-activity tabular-nums">
                       {/* The clock tells a wake time from an age at a glance. */}
                       <AlarmClockIcon aria-hidden className="size-3" />
                       {props.snoozeWakeLabelText}
@@ -2213,7 +2213,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                             // under the pointer.
                             snoozeMenuOpen && "absolute right-0 opacity-0",
                           ),
-                    "flex items-center self-center justify-self-end tabular-nums text-sidebar-label",
+                    "flex items-center self-center justify-self-end tabular-nums text-sidebar-muted-foreground",
                   )}
                 >
                   {statusInSlot && statusNode !== null ? (
@@ -2502,7 +2502,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
                 isRegeneratingTitle
                   ? "relative text-muted-foreground"
                   : props.isSettled && !props.isHighlighted && !props.isRouteActive
-                    ? "text-sidebar-label group-hover/sidebar-row:text-foreground"
+                    ? "text-sidebar-muted-foreground group-hover/sidebar-row:text-foreground"
                     : "text-foreground",
               )}
             >

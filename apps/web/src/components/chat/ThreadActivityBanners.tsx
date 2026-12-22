@@ -70,7 +70,7 @@ export function childInputNowItem(
     icon: first.hasPendingApprovals ? (
       <ShieldQuestionIcon className="text-warning-foreground" />
     ) : (
-      <MessageCircleIcon className="text-activity-foreground" />
+      <MessageCircleIcon className="text-activity" />
     ),
     title: childThreadInputsTitle(childThreadInputs, resolve),
     waitingLabel: childThreadInputs.every((child) => child.lineage.sideChat === true)

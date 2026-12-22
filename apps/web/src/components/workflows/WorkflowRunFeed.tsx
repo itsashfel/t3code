@@ -165,7 +165,7 @@ export function WorkflowChip({ name }: { readonly name: string }) {
 const WORKFLOW_TONE_CLASS: Record<WorkflowRunTone, string> = {
   input: "text-warning-foreground",
   failed: "text-destructive",
-  working: "text-activity-foreground",
+  working: "text-activity",
   quiet: "text-muted-foreground",
   done: "text-success-foreground",
 };
@@ -710,7 +710,7 @@ const RING: Record<StepTone, string> = {
 };
 
 const VERB_TONE = {
-  working: "text-activity-foreground",
+  working: "text-activity",
   input: "text-warning-foreground",
   quiet: "text-muted-foreground",
   failed: "text-destructive",
@@ -857,7 +857,7 @@ function TimelineRow({
         className={cn(
           "pointer-events-none absolute inset-y-0 end-0 rounded-lg",
           "start-6",
-          selected ? "bg-interaction-selected" : "group-hover/row:bg-interaction-hover",
+          selected ? "bg-accent" : "group-hover/row:bg-accent",
         )}
       />
       {sub ? (
@@ -1116,9 +1116,7 @@ function WorkflowTimeline({
                 {gt`${{ count: row.beats.length }} in parallel`}
               </span>
               {working ? (
-                <span className="text-xs text-activity-foreground">
-                  {gt`${{ count: running }} running`}
-                </span>
+                <span className="text-xs text-activity">{gt`${{ count: running }} running`}</span>
               ) : null}
               <span className="min-w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
                 {workflowStepTime(
@@ -1787,7 +1785,7 @@ function WorkflowAgentCard({
           provider === undefined ? (
             <BotIcon
               aria-hidden
-              className={cn("size-4", under ? "text-activity-foreground" : "text-muted-foreground")}
+              className={cn("size-4", under ? "text-activity" : "text-muted-foreground")}
             />
           ) : (
             <ProviderInstanceIcon

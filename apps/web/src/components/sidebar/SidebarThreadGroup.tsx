@@ -314,7 +314,7 @@ export function SidebarThreadGroup(props: {
           />
         ) : null}
         {sharedWake ? (
-          <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-activity-foreground">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-activity">
             <ClockIcon className="size-3" />
             {sharedWake}
           </span>

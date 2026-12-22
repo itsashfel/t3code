@@ -385,7 +385,7 @@ export const T3_CHAT_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const GROVE_THEME: ThemeDefinition = {
+const GROVE_THEME: ThemeDefinition = {
   id: "grove",
   label: "Grove",
   appearance: "light",
@@ -520,7 +520,7 @@ export const GROVE_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const OCEAN_THEME: ThemeDefinition = {
+const OCEAN_THEME: ThemeDefinition = {
   id: "ocean",
   label: "Ocean",
   appearance: "light",
@@ -655,7 +655,7 @@ export const OCEAN_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const EMBER_THEME: ThemeDefinition = {
+const EMBER_THEME: ThemeDefinition = {
   id: "ember",
   label: "Ember",
   appearance: "light",
@@ -790,7 +790,7 @@ export const EMBER_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const IRIS_THEME: ThemeDefinition = {
+const IRIS_THEME: ThemeDefinition = {
   id: "iris",
   label: "Iris",
   appearance: "light",
@@ -928,7 +928,7 @@ export const IRIS_THEME: ThemeDefinition = {
 /** A soft charcoal dark theme with gray raised surfaces and a white accent. */
 const CHARCOAL_THEME: ThemeDefinition = {
   id: "charcoal",
-  label: "Charcoal",
+  label: "Codex",
   appearance: "dark",
   colors: {
     ...T3_CODE_DARK_THEME_COLORS,
@@ -959,7 +959,7 @@ const CHARCOAL_THEME: ThemeDefinition = {
     toolbarBorder: "#363636",
     toolbarControl: "#262626",
     toolbarControlForeground: "#ececec",
-    toolbarControlHover: "#2c2c2c",
+    toolbarControlHover: "#303030",
     surface: "#262626",
     surfaceRaised: "#262626",
     surfaceOverlay: "#262626",
@@ -974,8 +974,8 @@ const CHARCOAL_THEME: ThemeDefinition = {
     placeholder: "#8a8a8a",
     secondaryLabel: "#9b9b9b",
     iconMuted: "#a3a3a3",
-    accentSurface: "#2c2c2c",
-    accentSurfaceForeground: "#ececec",
+    accentSurface: "#3a3a3a",
+    accentSurfaceForeground: "#ffffff",
     messageSurface: "#2f2f2f",
     messageForeground: "#ececec",
     codeBackground: "#1a1a1a",
@@ -985,14 +985,46 @@ const CHARCOAL_THEME: ThemeDefinition = {
     sidebarMutedForeground: "#a3a3a3",
     sidebarControlSurface: "#262626",
     sidebarRowHover: "#2a2a2a",
-    sidebarRowActive: "#2c2c2c",
-    sidebarRowSelected: "#2c2c2c",
+    sidebarRowActive: "#343434",
+    sidebarRowSelected: "#343434",
     sidebarBorder: "#2a2a2a",
     terminalBackground: "#1a1a1a",
     terminalForeground: "#ececec",
     terminalSelection: "#3a4150",
     terminalScrollbar: "#3a3a3a",
     terminalScrollbarHover: "#4a4a4a",
+  },
+  syntax: {
+    dark: {
+      foreground: { color: "#fcfcfc" },
+      comment: { color: "#999999" },
+      string: { color: "#85df7b" },
+      "string.escape": { color: "#6dcbf4" },
+      "string.regex": { color: "#3d8dff" },
+      keyword: { color: "#f67576" },
+      operator: { color: "#999999" },
+      preproc: { color: "#f67576" },
+      boolean: { color: "#6dcbf4" },
+      number: { color: "#6dcbf4" },
+      constant: { color: "#fa994c" },
+      variable: { color: "#fa994c" },
+      "variable.special": { color: "#fa994c" },
+      "variable.parameter": { color: "#999999" },
+      property: { color: "#999999" },
+      "property.json_key": { color: "#f67576" },
+      function: { color: "#b06dff" },
+      constructor: { color: "#b06dff" },
+      type: { color: "#b06dff" },
+      attribute: { color: "#6dcbf4", font_style: "normal", font_weight: 400 },
+      tag: { color: "#f67576" },
+      punctuation: { color: "#999999" },
+      link_uri: { color: "#85df7b" },
+      "diff.plus": { color: "#85df7b" },
+      "diff.minus": { color: "#f67576" },
+      emphasis: { color: "#f67576", font_style: "italic", font_weight: 400 },
+      "emphasis.strong": { color: "#fa994c" },
+      title: { color: "#f67576" },
+    },
   },
   // Light mode keeps the standard light palette; the theme is about its dark canvas.
   variants: { light: T3_CODE_LIGHT_THEME_COLORS },

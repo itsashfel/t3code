@@ -1222,7 +1222,7 @@ function WebhookDeliveriesDialog({
                 <li key={delivery.id}>
                   <button
                     type="button"
-                    className="flex w-full flex-wrap items-center gap-2 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-interaction-hover"
+                    className="flex w-full flex-wrap items-center gap-2 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-accent"
                     onClick={() => setSelectedId(delivery.id)}
                   >
                     <Badge

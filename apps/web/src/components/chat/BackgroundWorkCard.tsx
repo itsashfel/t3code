@@ -139,7 +139,7 @@ function TaskButton({ className, ...props }: ComponentProps<"button">) {
       type="button"
       className={cn(
         taskRowClassName,
-        "cursor-pointer rounded-inset-row outline-none hover:bg-interaction-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11",
+        "cursor-pointer rounded-inset-row outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11",
         className,
       )}
       {...props}

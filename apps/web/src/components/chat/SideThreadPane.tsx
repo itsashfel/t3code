@@ -403,7 +403,7 @@ export default function SideThreadPane(props: {
                   <span
                     className={
                       subagentRunning
-                        ? "text-activity-foreground"
+                        ? "text-activity"
                         : subagentStatus === "failed"
                           ? "text-destructive"
                           : undefined

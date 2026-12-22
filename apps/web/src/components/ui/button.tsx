@@ -70,11 +70,11 @@ const buttonVariants = cva(
         "destructive-outline":
           "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-xs/5 not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)] dark:bg-input/32 dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)] dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)] [:disabled,:active,[data-pressed]]:shadow-none [:hover,[data-pressed]]:border-destructive/32 [:hover,[data-pressed]]:bg-destructive/4",
         ghost:
-          "[--control-icon-color:color-mix(in_oklab,var(--contrast-foreground)_85%,transparent)] border-transparent text-foreground hover:bg-interaction-hover data-pressed:bg-interaction-selected data-popup-open:bg-interaction-selected",
+          "border-transparent text-foreground [:hover,[data-pressed],[data-popup-open]]:bg-accent [:hover,[data-pressed],[data-popup-open]]:text-accent-foreground",
         "ghost-muted":
-          "[--control-icon-color:currentColor] border-transparent text-muted-foreground hover:bg-interaction-hover data-pressed:bg-interaction-selected data-popup-open:bg-interaction-selected [:hover,[data-pressed],[data-popup-open]]:text-foreground",
+          "[--control-icon-color:currentColor] border-transparent text-muted-foreground [:hover,[data-pressed],[data-popup-open]]:bg-accent [:hover,[data-pressed],[data-popup-open]]:text-accent-foreground",
         "ghost-destructive":
-          "[--control-icon-color:currentColor] border-transparent text-muted-foreground hover:bg-interaction-hover data-pressed:bg-interaction-selected data-popup-open:bg-interaction-selected [:hover,[data-pressed]]:text-destructive",
+          "[--control-icon-color:currentColor] border-transparent text-muted-foreground [:hover,[data-pressed],[data-popup-open]]:bg-accent [:hover,[data-pressed]]:text-destructive",
         "ghost-warning":
           "[--control-icon-color:currentColor] border-transparent text-warning-foreground/64 [:hover,[data-pressed]]:bg-warning/24 [:hover,[data-pressed]]:text-warning-foreground",
         glass:
@@ -88,8 +88,10 @@ const buttonVariants = cva(
           "[--control-icon-color:var(--contrast-muted-foreground)] border-input bg-popover not-dark:bg-clip-padding text-foreground shadow-xs/5 not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)] dark:bg-input/32 dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)] dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)] [:disabled,:active,[data-pressed]]:shadow-none [:hover,[data-pressed]]:bg-accent/50 dark:[:hover,[data-pressed]]:bg-input/64",
         overlay: "border-transparent bg-black/70 text-white/65 [:hover,[data-pressed]]:bg-black/90",
         search:
-          "border-transparent bg-foreground/10 text-muted-foreground hover:bg-foreground/15 hover:text-foreground",
-        soft: "border-transparent bg-foreground/10 text-foreground hover:bg-foreground/15 data-popup-open:bg-foreground/15 active:bg-foreground/20",
+          "border-transparent bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
+        toolbar:
+          "border-transparent bg-(--toolbar-control) text-(color:--contrast-toolbar-control-foreground) hover:bg-(--toolbar-control-hover) data-popup-open:bg-(--toolbar-control-hover)",
+        soft: "border-transparent bg-secondary text-secondary-foreground [:hover,:active,[data-popup-open]]:bg-accent [:hover,:active,[data-popup-open]]:text-accent-foreground",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80 [:hover,[data-pressed]]:bg-secondary/90",
         "warning-outline":

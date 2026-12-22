@@ -531,7 +531,7 @@ export function AgentMessageHeader({
   const linkedEnvironment = useEnvironment(message.linkedSender?.environmentId ?? null);
   const target = message.linkedSender && !linkedEnvironment ? null : sender;
   const identity = (
-    <span className="flex min-w-0 items-center gap-1.5 text-activity-foreground">
+    <span className="flex min-w-0 items-center gap-1.5 text-activity">
       <BotIcon aria-hidden className="size-3.5 shrink-0" />
       <span className="truncate" dir="auto">
         {label}

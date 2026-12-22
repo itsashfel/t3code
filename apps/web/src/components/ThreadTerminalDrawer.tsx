@@ -1621,8 +1621,8 @@ function TerminalSidebarGroup({
           type="button"
           className={`flex h-[22px] w-full cursor-pointer items-center gap-1 rounded-md px-1.5 text-2xs ${
             isGroupActive
-              ? "bg-interaction-selected text-foreground"
-              : "text-muted-foreground hover:bg-interaction-hover hover:text-foreground"
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
           onClick={() => onActiveTerminalChange(groupActiveTerminalId)}
         >
@@ -1649,8 +1649,8 @@ function TerminalSidebarGroup({
               className={cn(
                 "group/tab flex h-6 w-full cursor-pointer items-center gap-0.5 rounded-md pl-1.5 text-xs",
                 isActive
-                  ? "bg-interaction-selected text-foreground"
-                  : "text-muted-foreground hover:bg-interaction-hover hover:text-foreground",
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {canOperateTerminal ? (

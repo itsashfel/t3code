@@ -550,7 +550,7 @@ function RightPanelEmptyState(props: {
     highlightIndex !== -1 && availableActions[highlightIndex] === action;
 
   const launcherTileClass =
-    "relative flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md bg-interaction-hover px-3 text-start text-panel outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @[18rem]/launcher:h-21 @[18rem]/launcher:flex-col @[18rem]/launcher:items-start @[18rem]/launcher:justify-between @[18rem]/launcher:gap-2 @[18rem]/launcher:rounded-xl @[18rem]/launcher:p-4 group/tile";
+    "relative flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md bg-secondary text-secondary-foreground px-3 text-start text-panel outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @[18rem]/launcher:h-21 @[18rem]/launcher:flex-col @[18rem]/launcher:items-start @[18rem]/launcher:justify-between @[18rem]/launcher:gap-2 @[18rem]/launcher:rounded-xl @[18rem]/launcher:p-4 group/tile";
 
   const actionContent = (action: SurfaceAction) => {
     const Icon = action.icon;
@@ -616,9 +616,9 @@ function RightPanelEmptyState(props: {
                   onClick={action.onClick}
                   className={cn(
                     launcherTileClass,
-                    "cursor-pointer transition-colors group-hover:bg-interaction-selected",
+                    "cursor-pointer transition-colors group-hover:bg-accent group-hover:text-accent-foreground",
                     isHighlighted(action) &&
-                      "bg-interaction-selected forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
+                      "bg-accent text-accent-foreground forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                   )}
                 >
                   {actionContent(action)}
@@ -809,7 +809,7 @@ function SurfaceIcon({
       return (
         <>
           {surface.kind === "subagents" || isSubagent ? (
-            <Bot className={cn("size-3 shrink-0", isSubagent && "text-activity-foreground")} />
+            <Bot className={cn("size-3 shrink-0", isSubagent && "text-activity")} />
           ) : (
             <MessageSquare className="size-3 shrink-0" />
           )}
@@ -1181,7 +1181,7 @@ function RightPanelTab(
           render={
             <button
               type="button"
-              className="relative z-10 cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-interaction-selected"
+              className="relative z-10 cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-accent"
               aria-label={audio === "muted" ? gt`Unmute ${{ title }}` : gt`Mute ${{ title }}`}
               onClick={(event) => {
                 event.stopPropagation();
@@ -1304,10 +1304,10 @@ function RightPanelTab(
         isSideChat && "pr-7",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
-          ? "bg-interaction-selected text-foreground"
-          : "text-muted-foreground hover:bg-interaction-hover hover:text-foreground",
+          ? "bg-accent text-accent-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
         props.selected &&
-          "bg-activity/15 text-foreground ring-1 ring-inset ring-activity/50 hover:bg-activity/20",
+          "bg-accent text-accent-foreground ring-1 ring-inset ring-ring hover:bg-accent",
         props.selected &&
           !isDragging &&
           "in-data-dragging-selection:relative in-data-dragging-selection:z-10 in-data-dragging-selection:transform-(--selected-tab-drag-transform)! in-data-dragging-selection:transition-none!",

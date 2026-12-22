@@ -1892,7 +1892,7 @@ function PullRequestCodeTab({
             render={
               <Toggle
                 aria-label={fileTreeOpen ? gt`Hide file tree` : gt`Show file tree`}
-                variant="soft"
+                variant="toolbar"
                 size="icon-toolbar"
                 pressed={fileTreeOpen}
                 onPressedChange={(pressed) => setFileTreeOpen(Boolean(pressed))}

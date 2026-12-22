@@ -3,9 +3,9 @@ import type { CSSProperties, PointerEvent } from "react";
 export const PIERRE_TREE_UNSAFE_CSS = `
   :host {
     --trees-bg-override: transparent;
-    --trees-selected-bg-override: var(--interaction-selected);
-    --trees-bg-muted-override: var(--interaction-hover);
-    --trees-border-color-override: color-mix(in srgb, currentColor 14%, transparent);
+    --trees-selected-bg-override: var(--contrast-accent);
+    --trees-bg-muted-override: var(--muted);
+    --trees-border-color-override: var(--contrast-border);
     --trees-font-family-override: var(--font-sans);
     --trees-font-size-override: 0.75rem;
   }

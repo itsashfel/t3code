@@ -110,11 +110,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --control-radius: var(--radius);
   --sidebar-content-inset: 0.5rem;
   --sidebar-control-gap: 0.5rem;
-  --sidebar-icon-color: color-mix(
-    in srgb,
-    var(--contrast-sidebar-muted-foreground) 85%,
-    var(--sidebar)
-  );
+  --sidebar-icon-color: var(--contrast-sidebar-muted-foreground);
   --sidebar-row-content-inset: 0.625rem;
   --command-shell-inset: 0.5rem;
   --command-content-inset: 1rem;
@@ -269,11 +265,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-diff-addition-foreground: var(--diff-addition-foreground);
   --color-diff-deletion-foreground: var(--diff-deletion-foreground);
   --color-info-foreground: var(--info-foreground);
-  --color-interaction-hover: var(--interaction-hover);
-  --color-interaction-selected: var(--interaction-selected);
-  --color-activity: var(--activity);
-  --color-activity-foreground: var(--activity-foreground);
-  --color-toolbar-selected: color-mix(in srgb, var(--activity) 12%, var(--background));
+  --color-activity: var(--app-theme-accent, var(--primary));
   --color-info: var(--info);
   --color-guest: var(--guest);
   --color-guest-foreground: var(--guest-foreground);
@@ -308,20 +300,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-message-action-hover: var(--message-action-hover);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--contrast-sidebar-foreground);
-  --color-sidebar-muted-foreground: var(
-    --thread-sidebar-muted,
-    var(--contrast-sidebar-muted-foreground)
-  );
-  --color-sidebar-title: color-mix(
-    in srgb,
-    var(--contrast-sidebar-foreground) 30%,
-    var(--contrast-foreground)
-  );
-  --color-sidebar-label: color-mix(
-    in srgb,
-    var(--contrast-secondary-label) 80%,
-    var(--contrast-foreground)
-  );
+  --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
   --color-sidebar-control-surface: var(--sidebar-control-surface);
   --color-sidebar-row-hover: var(--contrast-sidebar-row-hover);
   --color-sidebar-row-active: var(--contrast-sidebar-row-active);
@@ -1296,9 +1275,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --input: var(--color-zinc-300);
   --ring: var(--primary);
   --destructive-foreground: var(--error-foreground);
-  /* The theme accent can differ from both the action button and the neutral accent surface. */
-  --activity: var(--app-theme-accent, var(--primary));
-  --activity-foreground: color-mix(in srgb, var(--activity) 65%, var(--foreground));
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
   /* Read aloud: a soft wash on the block being read and a strong one on the spoken word. */
@@ -1383,12 +1359,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
    surfaces. */
 [data-app-sidebar] {
-  --thread-sidebar-muted: color-mix(
-    in srgb,
-    var(--contrast-sidebar-muted-foreground) 65%,
-    var(--contrast-foreground)
-  );
-  --sidebar-icon-color: var(--thread-sidebar-muted);
   --background: var(--color-zinc-25);
   --foreground: var(--color-zinc-900);
   --card: var(--color-white);
@@ -1644,8 +1614,10 @@ html[data-theme-id] [data-panel-layout-controls] [data-slot="toggle"],
 html[data-theme-id] [data-panel-layout-controls] [data-slot="tooltip-trigger"],
 html[data-theme-id] [data-workspace-titlebar-controls] [data-slot="toggle"],
 html[data-theme-id] [data-workspace-titlebar-controls] [data-slot="tooltip-trigger"] {
-  --control-icon-color: var(--contrast-toolbar-foreground);
-  color: var(--contrast-toolbar-foreground);
+  --control-icon-color: currentColor;
+  &:not([data-pressed], [data-popup-open], :hover) {
+    color: var(--contrast-toolbar-foreground);
+  }
 }
 
 html[data-theme-id] [data-panel-layout-controls] [data-slot="toggle"]:disabled,
@@ -1693,6 +1665,14 @@ html[data-theme-id] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblo
 
 html[data-theme-id] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock-header {
   color: color-mix(in srgb, var(--code-foreground) 72%, transparent);
+}
+
+html[data-theme-id="charcoal"] {
+  @variant dark {
+    & .chat-markdown :not(pre) > code {
+      background-color: var(--message-surface);
+    }
+  }
 }
 
 /* T3 Chat renders inline code with its translucent
@@ -1784,16 +1764,6 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
     in oklab,
     color-mix(in oklab, var(--ring) var(--appearance-contrast-base), var(--background)),
     var(--appearance-contrast-target) var(--appearance-contrast-border-boost)
-  );
-  --interaction-hover: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--contrast-foreground) 6%, transparent),
-    var(--foreground) var(--appearance-contrast-border-boost)
-  );
-  --interaction-selected: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--activity-foreground) 14%, transparent),
-    var(--foreground) var(--appearance-contrast-border-boost)
   );
   --contrast-border: color-mix(
     in srgb,
@@ -2157,16 +2127,8 @@ body {
   color: var(--contrast-muted-foreground);
 }
 
-/* Commands in table cells read as plain code; row dividers already group them, and a chip per
-   wrapped line made one command look like several. */
 .chat-markdown :is(td, th):has(code) {
   line-height: 1.5;
-}
-
-.chat-markdown :is(td, th) code:not(pre > code) {
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
 }
 
 :is(.chat-markdown, .composer-tiptap) ul {
@@ -2413,7 +2375,7 @@ body {
 
   & hr {
     margin-block: 1.25rem;
-    border-color: color-mix(in srgb, currentcolor 14%, transparent);
+    border-color: var(--contrast-border);
   }
 }
 
@@ -2470,14 +2432,14 @@ body {
   border-radius: 0.25rem;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  background: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  background: var(--muted);
   padding: 0.1em 0.35em;
   color: var(--contrast-foreground);
   font-size: 0.85em;
 }
 
 .chat-markdown.user-message-markdown :not(pre) > code {
-  background: color-mix(in srgb, var(--contrast-message-foreground) 10%, transparent);
+  background: var(--surface-raised);
   color: var(--contrast-message-foreground);
 }
 
@@ -2632,13 +2594,27 @@ body {
 }
 
 .chat-markdown thead th {
-  border-bottom: 1px solid color-mix(in srgb, var(--contrast-foreground) 20%, transparent);
+  border-bottom: 1px solid var(--contrast-border);
   padding-block: 0.25rem;
   font-weight: 600;
 }
 
+.chat-markdown table[data-expanded-table] {
+  width: max-content;
+  min-width: 100%;
+}
+
+.chat-markdown [data-expanded-table] thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--popover);
+  padding-block: 0.75rem;
+  box-shadow: inset 0 -1px var(--contrast-border);
+}
+
 .chat-markdown tbody td {
-  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
+  border-bottom: 1px solid var(--contrast-border);
 }
 
 .chat-markdown tbody tr:last-child td {

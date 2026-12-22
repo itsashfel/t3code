@@ -413,7 +413,7 @@ export function UsageRow({
     className: cn(
       "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-inset-row px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
       THREAD_DETAILS_PANEL_TEXT_CLASS,
-      opensUsage ? "cursor-pointer hover:bg-interaction-hover" : "cursor-default",
+      opensUsage ? "cursor-pointer hover:bg-accent" : "cursor-default",
     ),
   };
   return (
@@ -443,8 +443,8 @@ export function UsageRow({
                     : tone === "warning"
                       ? "bg-warning"
                       : muted
-                        ? "bg-muted-foreground/70"
-                        : "bg-foreground/60",
+                        ? "bg-muted-foreground"
+                        : "bg-foreground",
                 )}
                 style={{ width: `max(${fill}%, 4px)` }}
               />
@@ -452,7 +452,7 @@ export function UsageRow({
             {tick !== null ? (
               <span
                 aria-hidden
-                className="absolute -top-0.75 h-2.25 w-px -translate-x-1/2 bg-foreground/60"
+                className="absolute -top-0.75 h-2.25 w-px -translate-x-1/2 bg-foreground"
                 style={{ left: `clamp(0.5px, ${tick}%, calc(100% - 0.5px))` }}
               />
             ) : null}

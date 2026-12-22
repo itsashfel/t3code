@@ -109,8 +109,8 @@ function PullRequestRowImpl({
       className={cn(
         STACKED_ROW_CLASS,
         selected
-          ? "bg-interaction-selected forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-interaction-hover",
+          ? "bg-accent text-accent-foreground forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-muted",
       )}
     >
       <button

@@ -55,8 +55,8 @@ function IssueRowImpl({
         // The browser anchors scrolling on the selected row; a write that moves it to the top
         // would drag the list there with it.
         selected
-          ? "bg-interaction-selected [overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-interaction-hover",
+          ? "bg-accent text-accent-foreground [overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-muted",
       )}
     >
       <button
@@ -153,7 +153,7 @@ export function IssueParentRow({
     <div
       className={cn(
         "flex h-7 items-center rounded-md",
-        selected ? "bg-interaction-selected" : "hover:bg-interaction-hover",
+        selected ? "bg-accent text-accent-foreground" : "hover:bg-muted",
       )}
     >
       <button

@@ -25,7 +25,7 @@ export function PanelTabCloseButton({
         type="button"
         // Floats over the end of the title, which fades out beneath it while the tab is hovered.
         className={cn(
-          "absolute inset-y-0 right-1 my-auto size-5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-interaction-selected hover:text-foreground focus-visible:flex group-hover/tab:flex",
+          "absolute inset-y-0 right-1 my-auto size-5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:flex group-hover/tab:flex",
           visible ? "flex" : "hidden",
         )}
         aria-label={label}
@@ -36,7 +36,7 @@ export function PanelTabCloseButton({
     ) : (
       <button
         type="button"
-        className="cursor-pointer group/close relative flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-interaction-selected"
+        className="cursor-pointer group/close relative flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-accent"
         aria-label={label}
         onClick={onClick}
       >

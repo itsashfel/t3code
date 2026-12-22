@@ -263,7 +263,7 @@ export const OpenInPicker = memo(function OpenInPicker({
       // Tooltip replaces the button data-slot, so toolbar theming needs a separate hook.
       data-toolbar-control=""
       size={isPanel ? "sm" : compact ? "toolbar-start" : "xs"}
-      variant={isPanel ? "ghost" : compact ? "soft" : "outline"}
+      variant={isPanel ? "ghost" : compact ? "toolbar" : "outline"}
       part="primary"
       panel={isPanel}
       disabled={
@@ -330,7 +330,7 @@ export const OpenInPicker = memo(function OpenInPicker({
                   aria-label={gt`Choose editor`}
                   data-toolbar-control=""
                   size={isPanel ? "sm" : compact ? "toolbar-end" : "icon-xs"}
-                  variant={isPanel ? "ghost" : compact ? "soft" : "outline"}
+                  variant={isPanel ? "ghost" : compact ? "toolbar" : "outline"}
                   part="secondary"
                   panel={isPanel}
                 />

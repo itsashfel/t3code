@@ -364,7 +364,7 @@ function CollapsedComment({
             {open ? resolveButton : null}
             <CollapsibleTrigger
               ref={statusTriggerRef}
-              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-interaction-hover hover:text-foreground"
+              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
             >
               {label}
               <ChevronDownIcon
@@ -1200,7 +1200,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
                 return (
                   <div
                     key={`${index}:${check.name}:${check.url ?? ""}`}
-                    className="group flex items-center gap-2 rounded-md pr-1 hover:bg-interaction-hover"
+                    className="group flex items-center gap-2 rounded-md pr-1 hover:bg-accent"
                   >
                     <button
                       type="button"

@@ -1514,8 +1514,8 @@ function InboxRowItem({
       className={cn(
         "group mx-1.5 grid min-h-14 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-lg px-3 py-2 text-sm [&>:first-child]:row-span-2",
         current
-          ? "bg-interaction-selected group-focus-visible/list:ring-1 group-focus-visible/list:ring-ring group-focus-visible/list:ring-inset forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-interaction-hover",
+          ? "bg-accent group-focus-visible/list:ring-1 group-focus-visible/list:ring-ring group-focus-visible/list:ring-inset forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-accent",
         answered !== null && "text-muted-foreground",
       )}
       onClick={onPick}

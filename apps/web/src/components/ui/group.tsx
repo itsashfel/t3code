@@ -49,7 +49,7 @@ export function ToolbarGroup({ className, ...props }: React.ComponentProps<"div"
     <div
       role="group"
       className={cn(
-        "flex h-8.5 w-fit items-center gap-0.5 rounded-lg bg-foreground/10 px-0.5 *:pointer-coarse:after:min-w-auto",
+        "flex h-8.5 w-fit items-center gap-0.5 rounded-lg bg-secondary text-secondary-foreground px-0.5 *:pointer-coarse:after:min-w-auto",
         className,
       )}
       {...props}
