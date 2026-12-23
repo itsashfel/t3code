@@ -429,7 +429,7 @@ function Sidebar({
                 ? "left-[calc(var(--sidebar-width)*-1)]"
                 : "left-0"
               : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
-            overlay && "z-40 overflow-clip rounded-r-xl",
+            overlay && "z-(--z-sheet) overflow-clip rounded-r-xl",
             peeking && "shadow-xl shadow-black/20",
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
