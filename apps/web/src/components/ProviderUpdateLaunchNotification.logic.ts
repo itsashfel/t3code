@@ -36,6 +36,7 @@ export interface ProviderUpdateSidebarPillView {
   readonly tone: ProviderUpdateSidebarPillTone;
   readonly title: string;
   readonly description: string;
+  readonly activeDrivers?: ReadonlyArray<ProviderDriverKind>;
   readonly dismissible?: boolean;
   readonly dismissAfterVisibleMs?: number;
   readonly dismissKeys?: ReadonlyArray<string>;
@@ -400,6 +401,7 @@ export function getProviderUpdateSidebarPillView(
         .toSorted()
         .join("|")}`,
       tone: "loading",
+      activeDrivers: activeProviders.map((provider) => provider.driver),
       title:
         activeProviders.length === 1
           ? resolve(msg`Updating ${{ provider: activeProviderName }}`)

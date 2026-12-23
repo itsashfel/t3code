@@ -42,6 +42,7 @@ import {
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import ThreadSidebar from "./Sidebar";
+import { ThreadSidebarPanel } from "./sidebar/ThreadSidebarPanel";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
@@ -55,7 +56,6 @@ import {
   THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
 } from "./threadSidebarWidth";
 import {
-  Sidebar,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -484,7 +484,7 @@ export function AppSidebarLayout({
         {showSidebar ? (
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
-            <Sidebar
+            <ThreadSidebarPanel
               side="left"
               collapsible="offcanvas"
               data-app-sidebar=""
@@ -505,7 +505,7 @@ export function AppSidebarLayout({
             >
               <ThreadSidebar routeReveal={sidebarRouteReveal} />
               <SidebarRail onDoubleClick={resetSidebarWidth} />
-            </Sidebar>
+            </ThreadSidebarPanel>
           </>
         ) : null}
         {children}

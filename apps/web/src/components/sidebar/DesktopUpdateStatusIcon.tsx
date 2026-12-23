@@ -1,9 +1,7 @@
 import { RefreshIcon } from "~/components/ui/refresh-icon";
-import { CheckIcon, CircleArrowUpIcon, DownloadIcon, RotateCwIcon } from "lucide-react";
+import { Spinner } from "~/components/ui/spinner";
+import { CircleArrowUpIcon, DownloadIcon, RotateCwIcon } from "lucide-react";
 import type { AnimationEventHandler } from "react";
-
-const DOWNLOAD_PROGRESS_RADIUS = 14;
-const DOWNLOAD_PROGRESS_CIRCUMFERENCE = 2 * Math.PI * DOWNLOAD_PROGRESS_RADIUS;
 
 export type DesktopUpdateStatusIconState =
   | "idle"
@@ -12,11 +10,6 @@ export type DesktopUpdateStatusIconState =
   | "downloading"
   | "downloaded"
   | "everything";
-
-function normalizeDesktopUpdateDownloadPercent(percent: number | null): number {
-  if (percent === null || !Number.isFinite(percent)) return 0;
-  return Math.min(100, Math.max(0, percent));
-}
 
 export function shouldShowDesktopUpdateCheckIcon({
   isAnimationLatched,
@@ -40,66 +33,32 @@ export function shouldContinueDesktopUpdateCheckAnimation({
   return isChecking && !prefersReducedMotion;
 }
 
-function DesktopUpdateAvailableIcon() {
-  return (
-    <span className="relative grid size-4 place-items-center">
-      <DownloadIcon className="size-4" />
-      <span
-        aria-hidden="true"
-        className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-current ring-2 ring-sidebar-control-surface"
-      />
-    </span>
-  );
-}
-
 function DesktopUpdateDownloadingIcon({ percent }: { readonly percent: number | null }) {
-  const normalizedPercent = normalizeDesktopUpdateDownloadPercent(percent);
-  const progressOffset = DOWNLOAD_PROGRESS_CIRCUMFERENCE * (1 - normalizedPercent / 100);
-
+  if (percent === null || !Number.isFinite(percent)) {
+    return <Spinner size="md" aria-hidden="true" />;
+  }
+  const progress = Math.min(100, Math.max(0, percent));
   return (
-    <span className="relative grid size-8 place-items-center">
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full -rotate-90"
-        viewBox="0 0 32 32"
-      >
-        <circle
-          cx="16"
-          cy="16"
-          r={DOWNLOAD_PROGRESS_RADIUS}
-          fill="none"
-          className="stroke-current/22"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="16"
-          cy="16"
-          r={DOWNLOAD_PROGRESS_RADIUS}
-          fill="none"
-          stroke="currentColor"
-          strokeDasharray={DOWNLOAD_PROGRESS_CIRCUMFERENCE}
-          strokeDashoffset={progressOffset}
-          strokeLinecap="round"
-          strokeWidth="1.5"
-          className="transition-[stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none"
-        />
-      </svg>
-      <DownloadIcon className="size-4" />
-    </span>
-  );
-}
-
-function DesktopUpdateDownloadedIcon() {
-  return (
-    <span className="relative grid size-4 place-items-center">
-      {/* Start the arc (lucide's first path) 15 units in, past the stretch that runs under the
-          badge, so it ends in its own round cap about 2px from the badge. Covering it with a
-          ring instead left its tip peeking out and painted the ring over the button surface. */}
-      <RotateCwIcon className="size-4 [&>path:first-child]:[stroke-dasharray:100] [&>path:first-child]:[stroke-dashoffset:-15]" />
-      <span className="absolute -right-1 -bottom-1 grid size-2.5 place-items-center rounded-full bg-foreground text-background">
-        <CheckIcon className="size-2" strokeWidth={3} />
-      </span>
-    </span>
+    <svg
+      aria-hidden="true"
+      className="size-4.5 -rotate-90"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+    >
+      <circle cx="9" cy="9" r="7" className="stroke-current/20" />
+      <circle
+        cx="9"
+        cy="9"
+        r="7"
+        pathLength="100"
+        strokeDasharray="100"
+        strokeDashoffset={100 - progress}
+        strokeLinecap="round"
+        className="transition-[stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none"
+      />
+    </svg>
   );
 }
 
@@ -114,11 +73,11 @@ export function DesktopUpdateStatusIcon({
   readonly onCheckAnimationIteration?: AnimationEventHandler<SVGSVGElement>;
   readonly status: DesktopUpdateStatusIconState;
 }) {
-  if (status === "available") return <DesktopUpdateAvailableIcon />;
+  if (status === "available") return <DownloadIcon className="size-4" />;
   if (status === "downloading") {
     return <DesktopUpdateDownloadingIcon percent={downloadPercent ?? null} />;
   }
-  if (status === "downloaded") return <DesktopUpdateDownloadedIcon />;
+  if (status === "downloaded") return <RotateCwIcon className="size-4" />;
   if (status === "everything") return <CircleArrowUpIcon className="size-4" />;
 
   return (

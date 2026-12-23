@@ -502,7 +502,7 @@ function SidebarUpdateControl() {
             isInteractionDisabled ? "cursor-not-allowed" : "cursor-pointer",
             showUpdateIconState
               ? cn(
-                  "bg-sidebar-control-surface text-sidebar-foreground",
+                  "text-sidebar-foreground",
                   !isInteractionDisabled && "hover:bg-sidebar-row-hover",
                 )
               : cn(

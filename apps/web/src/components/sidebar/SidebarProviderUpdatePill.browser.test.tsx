@@ -45,11 +45,11 @@ const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 // Fake timers move past the exit before any real transitionend can fire, like a skipped or
 // cancelled transition in the app.
 describe("SidebarProviderUpdatePill exit", () => {
-  it("replaces a finished update's spinner with success, then dismisses it", async () => {
+  it("replaces the progress count with success, then dismisses it", async () => {
     setup([provider("running")]);
     await using screen = await render(<SidebarProviderUpdatePill />);
     using _timers = fakeTimers();
-    expect(screen.container.querySelector('[role="status"]')).not.toBeNull();
+    expect(screen.container.querySelector('[role="status"]')?.textContent).toBe("0/1");
 
     setup([provider("succeeded")]);
     await screen.rerender(<SidebarProviderUpdatePill />);

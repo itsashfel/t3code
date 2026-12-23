@@ -9,6 +9,7 @@ import { environmentUpdateStatesAtom } from "~/state/server";
 import { useServerUpdate } from "../ServerUpdateAction";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { Spinner } from "../ui/spinner";
 import {
   describeUpdateCapsule,
   formatUpdateElapsed,
@@ -90,6 +91,9 @@ export function SidebarUpdateCapsule({
   readonly onRestart?: () => Promise<void>;
 }) {
   const machines = useUpdateRunMachineViews(run, current);
+  const updatingProviders = machines.some(({ status }) => status === "providers");
+  const downloadingApp = local?.status === "downloading";
+  const compact = updatingProviders || downloadingApp;
   const hasActiveMachine = machines.some(
     ({ status }) => status !== "done" && status !== "failed" && status !== "waiting",
   );
@@ -126,15 +130,18 @@ export function SidebarUpdateCapsule({
     <Popover>
       <div
         className={cn(
-          "relative ml-auto flex h-8 w-8 shrink-0 items-center justify-end rounded-lg bg-sidebar-control-surface text-sidebar-foreground transition-[width] duration-200 ease-out motion-reduce:transition-none",
-          restartSeconds === null
-            ? "@min-[5rem]/sidebar-update:w-full"
-            : "@min-[12rem]/sidebar-update:w-full",
+          "relative ml-auto flex h-8 w-8 shrink-0 items-center justify-end rounded-lg text-sidebar-foreground transition-[width] duration-200 ease-out motion-reduce:transition-none",
+          !compact && "bg-sidebar-control-surface",
+          !compact &&
+            (restartSeconds === null
+              ? "@min-[5rem]/sidebar-update:w-full"
+              : "@min-[12rem]/sidebar-update:w-full"),
           view.tone === "slow" && "ring-1 ring-warning/40 ring-inset",
           view.tone === "failed" && "ring-1 ring-destructive/40 ring-inset",
         )}
       >
         <PopoverTrigger
+          openOnHover={downloadingApp}
           render={
             <button
               type="button"
@@ -148,7 +155,7 @@ export function SidebarUpdateCapsule({
         <span
           className={cn(
             "pointer-events-none relative hidden min-w-0 flex-1 truncate pl-3 text-xs transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-none",
-            expandedControlClassName,
+            !compact && expandedControlClassName,
           )}
         >
           <span className={cn(view.tone === "failed" && "text-destructive")}>{view.label}</span>
@@ -179,7 +186,13 @@ export function SidebarUpdateCapsule({
               "rounded-full text-xs font-medium tabular-nums ring-1 ring-current/22 ring-inset",
           )}
         >
-          {restartSeconds !== null ? m(msg`${{ seconds: restartSeconds }}s`) : icon}
+          {updatingProviders && !local ? (
+            <Spinner size="md" aria-hidden="true" />
+          ) : restartSeconds !== null ? (
+            m(msg`${{ seconds: restartSeconds }}s`)
+          ) : (
+            icon
+          )}
         </span>
       </div>
       <PopoverPopup side="top" align="end" padding="compact" width="sm">

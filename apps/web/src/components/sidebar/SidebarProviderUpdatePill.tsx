@@ -1,8 +1,11 @@
-import { Spinner } from "~/components/ui/spinner";
 import { useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
-import type { ServerProvider } from "@t3tools/contracts";
-import { CircleCheckIcon, DownloadIcon, TriangleAlertIcon, XIcon } from "lucide-react";
+import {
+  PROVIDER_DISPLAY_NAMES,
+  type ProviderDriverKind,
+  type ServerProvider,
+} from "@t3tools/contracts";
+import { CircleCheckIcon, DownloadIcon, LayersIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useState, type CSSProperties } from "react";
 
@@ -11,6 +14,7 @@ import {
   getProviderUpdateSidebarPillView,
   type ProviderUpdateSidebarPillView,
 } from "../ProviderUpdateLaunchNotification.logic";
+import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 // Matches the pill's `duration-180` class.
@@ -40,6 +44,23 @@ function latestProviderCheckedAt(
     (latest, provider) =>
       latest === undefined || provider.checkedAt > latest ? provider.checkedAt : latest,
     undefined,
+  );
+}
+
+function ProviderUpdateCount({ active }: { readonly active: ReadonlyArray<ProviderDriverKind> }) {
+  // Providers can enter the queue separately. Keep the batch until the loading notice unmounts.
+  const [batch, setBatch] = useState(() => new Set(active));
+  if (active.some((driver) => !batch.has(driver))) {
+    setBatch(new Set([...batch, ...active]));
+  }
+  return (
+    <span
+      role="status"
+      className="ml-auto shrink-0 text-sidebar-muted-foreground tabular-nums"
+      dir="ltr"
+    >
+      {batch.size - active.length}/{batch.size}
+    </span>
   );
 }
 
@@ -102,7 +123,11 @@ export function SidebarProviderUpdatePill() {
     } else if (!view) {
       startExit(renderedView.key, null);
     } else if (view.key !== renderedView.key) {
-      startExit(renderedView.key, view);
+      if (view.tone === "loading" && renderedView.tone === "loading") {
+        setRenderedView(view);
+      } else {
+        startExit(renderedView.key, view);
+      }
     }
   }
 
@@ -123,7 +148,6 @@ export function SidebarProviderUpdatePill() {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fallback timer that finishes the exit if the CSS transition never ends
   useEffect(() => {
     if (exitingKey === null) return;
-    // A cancelled or skipped CSS transition must not keep a hidden spinner mounted.
     const timeoutId = window.setTimeout(finishExit, PROVIDER_UPDATE_PILL_EXIT_MS);
     return () => window.clearTimeout(timeoutId);
   }, [exitingKey]);
@@ -147,9 +171,12 @@ export function SidebarProviderUpdatePill() {
     return null;
   }
 
+  const driver =
+    displayedView.activeDrivers?.length === 1 ? displayedView.activeDrivers[0] : undefined;
+
   return (
     <div
-      className={`group/provider-update relative mx-(--sidebar-row-content-inset) flex min-h-7 shrink-0 items-center overflow-hidden rounded-lg text-2xs leading-4 font-medium transform-gpu transition-all duration-180 ease-drawer will-change-transform ${
+      className={`group/provider-update relative flex min-h-7 shrink-0 items-center overflow-hidden rounded-lg text-2xs leading-4 font-medium transform-gpu transition-all duration-180 ease-drawer will-change-transform ${
         PROVIDER_UPDATE_PILL_STYLES[displayedView.tone]
       } ${
         exitingKey === displayedView.key
@@ -181,8 +208,14 @@ export function SidebarProviderUpdatePill() {
             className="relative z-[1] flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
             onClick={openProviderSettings}
           >
-            {displayedView.tone === "loading" ? (
-              <Spinner size="sm" className="shrink-0" />
+            {driver ? (
+              <ProviderInstanceIcon
+                driverKind={driver}
+                displayName={PROVIDER_DISPLAY_NAMES[driver] ?? driver}
+                size="compact"
+              />
+            ) : displayedView.tone === "loading" ? (
+              <LayersIcon className="size-3.5 shrink-0" />
             ) : displayedView.tone === "success" ? (
               <CircleCheckIcon className="size-3.5 shrink-0" />
             ) : displayedView.tone === "error" ? (
@@ -191,6 +224,9 @@ export function SidebarProviderUpdatePill() {
               <DownloadIcon className="size-3.5 shrink-0" />
             )}
             <span className="min-w-0 wrap-break-word">{displayedView.title}</span>
+            {displayedView.activeDrivers && (
+              <ProviderUpdateCount active={displayedView.activeDrivers} />
+            )}
           </button>
         }
         label={displayedView.description}
