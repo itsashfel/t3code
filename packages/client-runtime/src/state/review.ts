@@ -1,10 +1,13 @@
 import {
+  type ReviewBranchCommitsInput,
+  type ReviewBranchCommitsResult,
   type ReviewDiffPreviewInput,
   type ReviewDiffPreviewResult,
   type ReviewDiffPreviewSource,
   VcsUnsupportedOperationError,
   WS_METHODS,
 } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Semaphore from "effect/Semaphore";
@@ -21,6 +24,100 @@ import {
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 
 type ReviewFile = NonNullable<ReviewDiffPreviewInput["file"]>;
+
+// The range RPC excludes its base. A commit preview supplies the root's subject but no date.
+export interface ReviewCommitList {
+  readonly commits: ReadonlyArray<{
+    readonly sha: string;
+    readonly subject: string;
+    readonly committedAt: string | null;
+  }>;
+  readonly truncated: boolean;
+}
+
+const recentCommitLimit = 100;
+
+// Only a local initial commit records its creation here. Clone and checkout entries
+// can point at the same SHA much later, so never use their timestamps.
+function initialCommitTime(reflog: string, sha: string) {
+  const prefix = `${"0".repeat(sha.length)} ${sha} `;
+  for (const line of reflog.split("\n")) {
+    if (!line.startsWith(prefix)) continue;
+    const seconds = / (\d{1,11}) [+-]\d{4}\tcommit \(initial\):/.exec(line)?.[1];
+    if (seconds) return DateTime.formatIso(DateTime.makeUnsafe(Number(seconds) * 1000));
+  }
+  return null;
+}
+
+const readRecentCommits = Effect.fn("review.readRecentCommits")(function* (cwd: string) {
+  // Most repositories need one range read. For shorter histories, find the oldest
+  // available first-parent ancestor without walking one commit per round trip.
+  let depth = recentCommitLimit;
+  let upper = recentCommitLimit + 1;
+  let lower = 0;
+  let range: ReviewBranchCommitsResult = { commits: [], truncated: false };
+  while (lower + 1 < upper) {
+    const result = yield* request(WS_METHODS.reviewGetBranchCommits, {
+      cwd,
+      baseRef: `HEAD~${depth}`,
+    }).pipe(
+      Effect.catchTags({
+        GitCommandError: (error) =>
+          error.operation === "GitVcsDriver.resolveReviewMergeBase" && error.exitCode === 128
+            ? Effect.succeed(null)
+            : Effect.fail(error),
+      }),
+    );
+    if (result === null) {
+      upper = depth;
+    } else {
+      // An unborn HEAD returns an empty list even for an explicit ancestor.
+      if (result.commits.length === 0) return result;
+      if (result.commits.length >= recentCommitLimit) return { ...result, truncated: true };
+      lower = depth;
+      range = result;
+    }
+    // Check newly initialized repositories before bisecting the remaining depths.
+    depth = depth === recentCommitLimit ? 2 : Math.floor((lower + upper) / 2);
+  }
+
+  const boundary = yield* request(WS_METHODS.reviewGetDiffPreview, {
+    cwd,
+    sourceKind: "branch-range",
+    baseRef: `${range.commits[0]?.sha ?? "HEAD"}~${lower}`,
+    metadataOnly: true,
+    trackedOnly: true,
+  });
+  const sha = boundary.sources.find((source) => source.kind === "branch-range")?.mergeBase;
+  if (!sha || sha === "HEAD") return range;
+  const root = yield* request(WS_METHODS.reviewGetDiffPreview, {
+    cwd,
+    commitSha: sha,
+    metadataOnly: true,
+  }).pipe(
+    Effect.catchTags({
+      GitCommandError: (error) =>
+        // A shallow boundary can have a parent that is unavailable locally.
+        range.commits.length > 0 && error.operation === "GitVcsDriver.reviewCommit"
+          ? Effect.succeed(null)
+          : Effect.fail(error),
+    }),
+  );
+  if (!root) return range;
+  const subject = root.sources.find((source) => source.kind === "commit")?.commitSubject;
+  const committedAt = yield* request(WS_METHODS.projectsReadFile, {
+    cwd,
+    relativePath: ".git/logs/HEAD",
+    allowMissing: true,
+  }).pipe(
+    Effect.map((log) => initialCommitTime(log.contents, sha)),
+    Effect.orElseSucceed(() => null),
+  );
+  return {
+    commits: [...range.commits, { sha, subject: subject ?? sha.slice(0, 7), committedAt }],
+    truncated: false,
+  } satisfies ReviewCommitList;
+});
 
 interface PatchCheckState {
   /** The newest preview this patch is known to match, or to have been read after. */
@@ -188,9 +285,12 @@ export function createReviewEnvironmentAtoms<R, E>(
     });
   };
   return {
-    branchCommits: createEnvironmentRpcQueryAtomFamily(runtime, {
+    branchCommits: createEnvironmentQueryAtomFamily(runtime, {
       label: "environment-data:review:branch-commits",
-      tag: WS_METHODS.reviewGetBranchCommits,
+      execute: ({ recent, ...input }: ReviewBranchCommitsInput & { recent?: boolean }) =>
+        recent && input.baseRef === undefined
+          ? readRecentCommits(input.cwd)
+          : request(WS_METHODS.reviewGetBranchCommits, input),
       staleTimeMs: 5_000,
     }),
     diffPreview,

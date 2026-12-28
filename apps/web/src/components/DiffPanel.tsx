@@ -10,10 +10,10 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { ReviewCommitList } from "@t3tools/client-runtime/state/review";
 import type { EnvironmentThreadStructure } from "@t3tools/client-runtime/state/shell";
 import {
   CHECKPOINT_DIFF_TRUNCATED_MARKER,
-  type ReviewBranchCommitsResult,
   type ScopedThreadRef,
   type RunId,
 } from "@t3tools/contracts";
@@ -152,6 +152,7 @@ import {
   threadChangedRepositories,
   threadGitRepositories,
   turnDiffSections,
+  type TurnChangesSource,
   type TurnDiffSection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
@@ -166,6 +167,10 @@ const EMPTY_FILE_TREE_ENTRIES: ReturnType<typeof diffFileTreeEntries> = [];
 const DIFF_FILE_TREE_STORAGE_KEY = "t3code.diffFileTreeOpen";
 
 const EMPTY_COLLAPSED_DIFF_FILE_KEYS: ReadonlySet<string> = new Set();
+
+function hasChangedFiles({ files, filesTotal }: Pick<TurnChangesSource, "files" | "filesTotal">) {
+  return (filesTotal?.count ?? files.length) > 0;
+}
 
 // The diff view calls its header slots again for every file whenever the panel renders;
 // memo keeps a file's header from rendering again while its own props are unchanged.
@@ -319,8 +324,9 @@ export default function DiffPanel({
   const [baseRefQuery, setBaseRefQuery] = useState("");
   const [baseRefPickerOpen, setBaseRefPickerOpen] = useState(false);
   const [scopeMenuOpen, setScopeMenuOpen] = useState(false);
+  const [commitMenuOpen, setCommitMenuOpen] = useState(false);
   // The open commit menu keeps the list it opened with, so rows do not move under the pointer.
-  const [openCommitMenu, setOpenCommitMenu] = useState<ReviewBranchCommitsResult | null>(null);
+  const [commitMenuSnapshot, setCommitMenuSnapshot] = useState<ReviewCommitList | null>(null);
 
   const activeThreadId = threadRef?.threadId ?? null;
   const serverThread = useQuietThreadShell(threadRef);
@@ -437,15 +443,22 @@ export default function DiffPanel({
   const gitCwd = gitRepositoryResolving ? null : (gitRepository?.cwd ?? activeCwd);
   const isGitRepo = threadFolderIsRepo || gitRepository !== null;
   const turnDiffSummaries = useThreadCheckpointSummaries(threadRef);
-  const orderedTurnDiffSummaries = turnDiffSummaries.toSorted((left, right) => {
-    if (left.checkpointTurnCount !== right.checkpointTurnCount) {
-      return right.checkpointTurnCount - left.checkpointTurnCount;
-    }
-    return right.completedAt.localeCompare(left.completedAt);
-  });
-  const latestTurn = orderedTurnDiffSummaries[0];
-  const hasRepositoryChanges = turnDiffSummaries.some(
-    (summary) => summary.repositories !== undefined,
+  const changedTurns = turnDiffSummaries
+    .filter((turn) => hasChangedFiles(turn) || turn.repositories?.some(hasChangedFiles))
+    .sort((left, right) => {
+      if (left.checkpointTurnCount !== right.checkpointTurnCount) {
+        return right.checkpointTurnCount - left.checkpointTurnCount;
+      }
+      return right.completedAt.localeCompare(left.completedAt);
+    });
+  const latestTurn = changedTurns[0];
+  // Explicit links can still target a checkpoint whose file summary is unavailable.
+  const requestedTurn =
+    storedDiffSelection.kind === "turn"
+      ? turnDiffSummaries.find((turn) => turn.runId === storedDiffSelection.turnId)
+      : undefined;
+  const hasRepositoryChanges = changedTurns.some((turn) =>
+    turn.repositories?.some(hasChangedFiles),
   );
   // A plain folder holding tracked repositories has no branch or working tree of its own; every
   // way into the panel lands on its latest turn.
@@ -453,16 +466,17 @@ export default function DiffPanel({
   const rememberedBaseRef = useDiffPanelStore((state) =>
     selectThreadBranchBaseRef(state, panelThreadRef),
   );
-  const diffSelection: DiffPanelSelection =
+  const followLatestTurn =
     latestTurn !== undefined &&
     (storedDiffSelection.kind === "latest-turn" ||
       (turnDiffsOnly &&
         storedDiffSelection.kind !== "turn" &&
-        storedDiffSelection.kind !== "tool-call"))
-      ? { kind: "turn", turnId: latestTurn.runId, filePath: null, revealRequestId: 0 }
-      : storedDiffSelection.kind === "latest-turn"
-        ? { kind: "branch", baseRef: rememberedBaseRef }
-        : storedDiffSelection;
+        storedDiffSelection.kind !== "tool-call"));
+  const diffSelection: DiffPanelSelection = followLatestTurn
+    ? { kind: "turn", turnId: latestTurn.runId, filePath: null, revealRequestId: 0 }
+    : storedDiffSelection.kind === "latest-turn"
+      ? { kind: "branch", baseRef: rememberedBaseRef }
+      : storedDiffSelection;
   const toolCallSelection = diffSelection.kind === "tool-call" ? diffSelection : null;
   // Turn and git diffs name files from the repository root; a tool call's diff names them as
   // its provider recorded them, absolute or relative to the workspace.
@@ -496,12 +510,12 @@ export default function DiffPanel({
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- rewrites the persisted diff store selection to the latest turn when the selected turn disappears
   useEffect(() => {
-    if (!threadRef || storedDiffSelection.kind !== "turn") return;
+    if (!threadRef || storedDiffSelection.kind !== "turn" || requestedTurn) return;
     useDiffPanelStore.getState().reconcileTurnSelection(
       threadRef,
-      orderedTurnDiffSummaries.map((summary) => summary.runId),
+      changedTurns.map((summary) => summary.runId),
     );
-  }, [storedDiffSelection, orderedTurnDiffSummaries, threadRef]);
+  }, [storedDiffSelection, requestedTurn, changedTurns, threadRef]);
 
   // A side chat's or subagent's tool call lives on its own thread, whose runs the parent lacks.
   const toolCallThread = useQuietThreadProjection(
@@ -543,11 +557,7 @@ export default function DiffPanel({
   const selectedFilePath = diffSelection.kind === "turn" ? (diffSelection.filePath ?? null) : null;
   const selectedFileRevealRequestId =
     diffSelection.kind === "turn" ? diffSelection.revealRequestId : 0;
-  const selectedTurn =
-    selectedRunId === null
-      ? undefined
-      : (orderedTurnDiffSummaries.find((summary) => summary.runId === selectedRunId) ??
-        orderedTurnDiffSummaries[0]);
+  const selectedTurn = selectedRunId === null ? undefined : (requestedTurn ?? latestTurn);
   const selectedCheckpointTurnCount = selectedTurn?.checkpointTurnCount;
   const reviewSectionId = toolCallSelection
     ? `tool-call:${toolCallSelection.threadId}:${toolCallSelection.itemId}`
@@ -630,7 +640,10 @@ export default function DiffPanel({
   const canRefreshGitDiff = isGitRepo && isGitSelection && activeThread != null && gitCwd != null;
   // The repository the preview reads; the same query as the thread folder's when they match.
   const gitCwdStatusQuery = useEnvironmentQuery(
-    branchDiffPreviewInput && selectedCommitSha === null && activeThread && gitCwd
+    ((branchDiffPreviewInput && selectedCommitSha === null) ||
+      (visible && scopeMenuOpen && gitRepository !== null && canReadFiles)) &&
+      activeThread &&
+      gitCwd
       ? vcsEnvironment.status({
           environmentId: activeThread.environmentId,
           input: { cwd: gitCwd },
@@ -668,19 +681,35 @@ export default function DiffPanel({
     ) ?? 0;
   const workerPoolReady = useDiffWorkerPoolReady(useDiffWorkerPool());
   const branchDiffPreviewIsPending = useEnvironmentQueryRefresh(branchDiffPreviewAtom).isPending;
+  const commitStatus = gitCwdStatusQuery.data ?? (gitRepository === null ? gitStatusData : null);
+  const recentCommits =
+    rememberedBaseRef === null &&
+    (commitStatus?.isDefaultRef ||
+      commitStatus?.branchChanges?.baseRef === null ||
+      preview?.sources.some(
+        (source) => source.kind === "branch-range" && source.baseRef === null,
+      ) === true);
   const branchCommitsQuery = useEnvironmentQuery(
-    visible && scopeMenuOpen && isGitRepo && canReadFiles && activeThread && gitCwd
+    visible &&
+      scopeMenuOpen &&
+      (!recentCommits || commitMenuOpen) &&
+      isGitRepo &&
+      canReadFiles &&
+      activeThread &&
+      gitCwd
       ? reviewEnvironment.branchCommits({
           environmentId: activeThread.environmentId,
           input: {
             cwd: gitCwd,
-            ...(rememberedBaseRef ? { baseRef: rememberedBaseRef } : {}),
+            ...(rememberedBaseRef ? { baseRef: rememberedBaseRef } : { recent: recentCommits }),
           },
         })
       : null,
     messages,
   );
-  const branchCommits = openCommitMenu ?? branchCommitsQuery.data;
+  const branchCommits = recentCommits
+    ? branchCommitsQuery.data
+    : (commitMenuSnapshot ?? branchCommitsQuery.data);
   const activeThreadRefreshKey = panelThreadRef
     ? `${panelThreadRef.environmentId}:${panelThreadRef.threadId}`
     : null;
@@ -719,7 +748,7 @@ export default function DiffPanel({
       ? selectedCommitSha !== null
         ? (selectedCommitSubject ?? gt({ context: "a git commit" })`Commit`)
         : selectedGitScopeLabel
-      : selectedTurn?.runId === latestTurn?.runId
+      : followLatestTurn
         ? gt`Latest turn`
         : selectedTurnLabel;
   const reviewSectionTitle = toolCallSelection
@@ -1301,7 +1330,7 @@ export default function DiffPanel({
     ? ""
     : selectedRunId === null
       ? selectedCommitValue || selectedGitScope
-      : selectedTurn?.runId === latestTurn?.runId
+      : followLatestTurn
         ? "latest"
         : selectedTurnValue;
   const selectRepository = (key: string) => {
@@ -1327,10 +1356,12 @@ export default function DiffPanel({
           );
       }
     } else if (value === "latest") {
-      if (latestTurn) selectTurn(latestTurn.runId);
-      useDiffPanelStore.getState().setDefaultScope("latest-turn");
+      if (!threadRef || !latestTurn) return;
+      const store = useDiffPanelStore.getState();
+      store.setDefaultScope("latest-turn");
+      store.selectDefaultScope(threadRef);
     } else {
-      const turn = orderedTurnDiffSummaries.find((summary) => `turn:${summary.runId}` === value);
+      const turn = changedTurns.find((summary) => `turn:${summary.runId}` === value);
       if (turn) selectTurn(turn.runId);
     }
   };
@@ -1382,7 +1413,10 @@ export default function DiffPanel({
         <DropdownMenu
           onOpenChange={(open) => {
             setScopeMenuOpen(open);
-            if (!open) setOpenCommitMenu(null);
+            if (!open) {
+              setCommitMenuOpen(false);
+              setCommitMenuSnapshot(null);
+            }
           }}
         >
           <DropdownMenuTrigger
@@ -1395,9 +1429,21 @@ export default function DiffPanel({
             aria-label={gt`Diff scope: ${{ scope: selectedScopeLabel }}`}
             data-workspace-focus-default
           >
-            <span className="truncate" dir={textDirection(selectedScopeLabel)}>
-              {selectedScopeLabel}
-            </span>
+            {headerCommitSha !== null ? (
+              <SharedTooltipTrigger
+                render={
+                  <span className="max-w-56 truncate" dir={textDirection(selectedScopeLabel)} />
+                }
+                label={selectedScopeLabel}
+                className="max-w-80"
+              >
+                {selectedScopeLabel}
+              </SharedTooltipTrigger>
+            ) : (
+              <span className="truncate" dir={textDirection(selectedScopeLabel)}>
+                {selectedScopeLabel}
+              </span>
+            )}
             <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
             {codeViewFiles.length > 0 || (isGitSelection && selectedGitSource?.files?.length) ? (
               <span className="contents @max-[25rem]/diff-refs:hidden">
@@ -1449,13 +1495,15 @@ export default function DiffPanel({
                   </DropdownMenuRadioItem>
                 </>
               )}
-              <DropdownMenuRadioItem value="latest" closeOnClick>
-                <span>
-                  <T>Latest turn</T>
-                </span>
-              </DropdownMenuRadioItem>
+              {latestTurn ? (
+                <DropdownMenuRadioItem value="latest" closeOnClick>
+                  <span>
+                    <T>Latest turn</T>
+                  </span>
+                </DropdownMenuRadioItem>
+              ) : null}
             </DropdownMenuRadioGroup>
-            {orderedTurnDiffSummaries.length > 0 ? (
+            {changedTurns.length > 0 ? (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <T context="agent turn">Turn</T>
@@ -1465,7 +1513,7 @@ export default function DiffPanel({
                     value={selectedTurnValue}
                     onValueChange={selectScopeValue}
                   >
-                    {orderedTurnDiffSummaries.map((summary) => {
+                    {changedTurns.map((summary) => {
                       const turnCount = summary.checkpointTurnCount;
                       return (
                         <DropdownMenuRadioItem
@@ -1493,8 +1541,9 @@ export default function DiffPanel({
             {turnDiffsOnly ? null : (
               <DropdownMenuSub
                 onOpenChange={(open) => {
-                  setOpenCommitMenu(open ? (branchCommitsQuery.data ?? null) : null);
-                  if (!open || branchCommitsQuery.isPending) return;
+                  setCommitMenuOpen(open);
+                  setCommitMenuSnapshot(open && !recentCommits ? branchCommitsQuery.data : null);
+                  if (!open || recentCommits || branchCommitsQuery.isPending) return;
                   // The menu keeps the list it opened with; the refreshed one shows next time.
                   branchCommitsQuery.refresh();
                 }}
@@ -1536,14 +1585,16 @@ export default function DiffPanel({
                               >
                                 {commit.subject}
                               </span>
-                              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                                {formatRelativeTimeLabel(commit.committedAt, undefined, messages)}
+                              <span className="min-w-14 shrink-0 text-right text-xs whitespace-nowrap tabular-nums text-muted-foreground">
+                                {commit.committedAt
+                                  ? formatRelativeTimeLabel(commit.committedAt, undefined, messages)
+                                  : null}
                               </span>
                             </span>
                           </SharedTooltipTrigger>
                           {commitUrl ? (
                             <DropdownMenuItem
-                              className="shrink-0"
+                              className="w-18 shrink-0 justify-end"
                               render={
                                 <a
                                   href={commitUrl}
@@ -1559,7 +1610,7 @@ export default function DiffPanel({
                               </span>
                             </DropdownMenuItem>
                           ) : (
-                            <span className="shrink-0 px-2 tabular-nums text-xs text-muted-foreground">
+                            <span className="w-18 shrink-0 px-2 text-right tabular-nums text-xs text-muted-foreground">
                               {commit.sha.slice(0, 7)}
                             </span>
                           )}
@@ -1581,7 +1632,7 @@ export default function DiffPanel({
                     </DropdownMenuItem>
                   ) : branchCommits.commits.length === 0 ? (
                     <DropdownMenuItem disabled>
-                      <T>No commits on this branch.</T>
+                      {recentCommits ? <T>No commits yet.</T> : <T>No commits on this branch.</T>}
                     </DropdownMenuItem>
                   ) : branchCommits.truncated ? (
                     <DropdownMenuItem disabled>
@@ -1971,7 +2022,7 @@ export default function DiffPanel({
         <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/85">
           <T>Turn diffs are unavailable because this project is not a git repository.</T>
         </div>
-      ) : selectedRunId !== null && orderedTurnDiffSummaries.length === 0 ? (
+      ) : selectedRunId !== null && !selectedTurn ? (
         <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/85">
           <T>No completed turns yet.</T>
         </div>

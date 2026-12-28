@@ -830,7 +830,7 @@ function ThreadRenameInput(props: {
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
       className={cn(
-        "min-w-0 flex-1 rounded-sm bg-card px-1 text-sm font-medium text-card-foreground outline-none ring-1 ring-inset ring-input focus:ring-foreground",
+        "bg-transparent p-0 text-start text-sm text-foreground outline-none",
         props.className,
       )}
     />
@@ -1313,11 +1313,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       onTitleChange={onRenameTitleChange}
       onCommit={() => onCommitRename(threadRef, renamingTitle)}
       onCancel={onCancelRename}
-      // Card lines clip their overflow, so only padded slim and folder rows can let the frame bleed.
       // Stretched, so a spacer on the title's line cannot take half the field.
       className={cn(
         sidebarRowItemFlexClassName({ id: "title", form: null, key: "title" }, true),
-        variant !== "card" && "-mx-1",
+        shouldRecede ? "font-normal" : "font-medium",
       )}
     />
   ) : (
@@ -1776,6 +1775,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       className={cn(
         // A kept line holds its height with nothing on it.
         "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-x-clip text-sidebar-muted-foreground text-xs",
+        isRenaming && (inFolderVariant || titleLine !== "bottom") && "opacity-80",
         // Clipped across only: the line can be shorter than the badge's reach below the icon.
         LINE_BADGE_ROOM_CLASS_NAME,
         titleLine === "bottom" &&
@@ -2170,6 +2170,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           <div
             className={cn(
               "flex min-w-0 gap-1.5",
+              isRenaming && titleLine !== "top" && "opacity-80",
               titleWraps && titleLine === "top" ? "h-10 items-start" : "h-5 items-center",
             )}
           >
@@ -2292,6 +2293,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             <div
               className={cn(
                 "mt-1 flex min-w-0 gap-1.5 overflow-hidden",
+                isRenaming && titleLine !== "middle" && "opacity-80",
                 LINE_BADGE_ROOM_CLASS_NAME,
                 titleWraps && titleLine === "middle"
                   ? titleGrows

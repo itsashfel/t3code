@@ -24,7 +24,7 @@ export type DiffPanelSelection =
   | ({ kind: "tool-call" } & ToolCallDiffTarget)
   | { kind: "branch"; baseRef: string | null }
   | { kind: "unstaged" }
-  /** Follows the thread's newest turn, falling back to the branch while it has none. */
+  /** Follows the newest turn with changed files, falling back to the branch while there are none. */
   | { kind: "latest-turn" }
   | { kind: "commit"; sha: string; baseRef: string | null }
   | {
