@@ -50,6 +50,8 @@ export function WorkLogList({ children }: { children: ReactNode }) {
 type RowContent = {
   icon?: ReactNode;
   label: ReactNode;
+  /** Links right after the label. They sit outside a toggle, which would hide them from assistive tech. */
+  beside?: ReactNode;
   trailing?: ReactNode;
   wrapLabel?: boolean;
 };
@@ -62,24 +64,29 @@ type LineProps = Omit<ComponentProps<"div">, "className" | "style" | "children">
 function WorkLogLine({
   icon,
   label,
+  beside,
   trailing,
   wrapLabel,
   expanded,
   ...lineProps
 }: RowContent & LineProps & { expanded?: ComponentProps<"button">["aria-expanded"] }) {
+  const toggleRing = lineProps.role === "button" && focusRingClassName;
   return (
     <div
-      {...lineProps}
+      {...(beside ? {} : lineProps)}
       className={cn(
         "flex min-h-6 min-w-0 gap-1.5 text-sm leading-relaxed select-none [&_*]:select-none",
         wrapLabel ? "items-start" : "items-center",
-        lineProps.role === "button" && focusRingClassName,
+        !beside && toggleRing,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-baseline gap-2">
+      <div
+        {...(beside ? lineProps : {})}
+        className={cn("flex min-w-0 items-baseline gap-2", beside ? toggleRing : "flex-1")}
+      >
         {icon ? (
-          <span className="relative w-4 shrink-0 leading-0">
-            <span className="inline-block h-6 w-full overflow-hidden align-[calc(0.5cap_-_0.75rem)]">
+          <span className="relative min-w-4 shrink-0 leading-0">
+            <span className="inline-block h-6 min-w-4 overflow-hidden align-[calc(0.5cap_-_0.75rem)]">
               <span className="flex size-full items-center justify-center">{icon}</span>
             </span>
           </span>
@@ -104,6 +111,11 @@ function WorkLogLine({
           />
         ) : null}
       </div>
+      {beside ? (
+        <div className="mr-auto flex max-w-1/2 shrink-0 flex-wrap items-baseline gap-x-1.5">
+          {beside}
+        </div>
+      ) : null}
       {trailing}
     </div>
   );
@@ -151,6 +163,7 @@ type RowProps = Omit<ComponentProps<"div">, "className" | "style"> & {
 export function WorkLogRow({
   icon,
   label,
+  beside,
   trailing,
   wrapLabel = false,
   toggle,
@@ -167,6 +180,7 @@ export function WorkLogRow({
         {...toggle}
         icon={icon}
         label={label}
+        beside={beside}
         trailing={trailing}
         wrapLabel={wrapLabel}
         expanded={grouped ? undefined : toggle?.["aria-expanded"]}

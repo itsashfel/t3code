@@ -1,6 +1,6 @@
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
-import type { IssueState } from "@t3tools/contracts";
+import type { IssueState } from "@t3tools/contracts/issue";
 import type { ReactNode } from "react";
 
 import { Separator } from "../ui/separator";

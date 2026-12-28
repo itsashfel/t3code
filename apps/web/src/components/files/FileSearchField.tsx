@@ -25,6 +25,7 @@ export function FileSearchField({
       <InputGroupInput
         ref={ref}
         type="text"
+        dir="ltr"
         role="searchbox"
         name={props.name}
         size="sm"

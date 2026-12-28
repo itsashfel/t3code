@@ -29,6 +29,7 @@ export function PanelTabCloseButton({
           visible ? "flex" : "hidden",
         )}
         aria-label={label}
+        onPointerDown={(event) => event.stopPropagation()}
         onClick={onClick}
       >
         <X className="size-3" />
@@ -38,6 +39,7 @@ export function PanelTabCloseButton({
         type="button"
         className="cursor-pointer group/close relative flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-accent"
         aria-label={label}
+        onPointerDown={(event) => event.stopPropagation()}
         onClick={onClick}
       >
         <span className="relative flex size-3 items-center justify-center group-hover/tab:hidden group-focus-visible/close:hidden">

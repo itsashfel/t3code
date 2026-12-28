@@ -32,14 +32,13 @@ function collapsedRangeRect(range: Range, scroller: HTMLElement): DOMRect | null
 /** Native anchoring keeps a paragraph's start fixed, losing the visible line in a long paragraph. */
 export function preserveReadingPosition(
   scroller: HTMLElement,
-  resizeAnchor: () => "text" | "end" | null = () => "text",
+  enabled: () => boolean = () => true,
 ): () => void {
   const doc = scroller.ownerDocument;
   const view = doc.defaultView ?? window;
   // Seeded by the observer's first report or an earlier scroll, never read here: that would force
   // a layout mid-commit. A resize before either is not corrected.
   let width: number | null = null;
-  let height: number | null = null;
   let anchor: { range: Range; top: number; container: Node } | null = null;
   let restoredTop: number | null = null;
   let frame: number | null = null;
@@ -58,7 +57,7 @@ export function preserveReadingPosition(
       return;
     restoredTop = null;
     anchor = null;
-    if (resizeAnchor() !== "text" || scroller.scrollTop === 0) return;
+    if (!enabled() || scroller.scrollTop === 0) return;
     const box = scroller.getBoundingClientRect();
     const selection =
       scroller.isContentEditable && doc.activeElement === scroller ? doc.getSelection() : null;
@@ -104,15 +103,9 @@ export function preserveReadingPosition(
     }
   };
   const restore = () => {
-    const mode = resizeAnchor();
-    if (mode === "end") {
-      const end = scroller.scrollHeight - scroller.clientHeight;
-      if (end - scroller.scrollTop > 0.5) scroller.scrollTop = end;
-      return;
-    }
     // Replacing an anchored node relocates a live Range onto its parent element.
     if (
-      mode !== "text" ||
+      !enabled() ||
       !anchor ||
       anchor.range.startContainer !== anchor.container ||
       !scroller.contains(anchor.container)
@@ -126,11 +119,8 @@ export function preserveReadingPosition(
   };
   const stop = observeResize(scroller, () => {
     const nextWidth = scroller.clientWidth;
-    const nextHeight = scroller.clientHeight;
-    const heightChanged = height !== null && nextHeight !== height;
-    height = nextHeight;
     if (width === null) width = nextWidth;
-    if (nextWidth === width && !(heightChanged && resizeAnchor() === "end")) {
+    if (nextWidth === width) {
       capture();
       return;
     }

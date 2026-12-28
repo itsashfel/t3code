@@ -8,197 +8,50 @@ import {
 } from "@pierre/diffs/react";
 /* oxlint-enable eslint/no-restricted-imports */
 import { useGT } from "gt-react";
-import type { CSSProperties, Ref } from "react";
+import { type CSSProperties, type Ref, useEffect, useState } from "react";
 
-import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
+import diffThemeCss from "~/lib/diffTheme.css?inline";
+import diffLineLabelsCss from "./diffLineLabels.css?inline";
+import { CODE_LINE_HEIGHT, DIFF_HEADER_HEIGHT, DIFF_SEPARATOR_HEIGHT } from "./codeViewMetrics";
+import { DiffTextSelection } from "./diffTextSelection";
+import styledDiffCodeViewCss from "./styledDiffCodeView.css?inline";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
+import { isScopedSelectAllEvent } from "../files/fileSurfaceChrome";
+import { isEditableOrSearchTarget } from "../files/sourceSelection";
 
-import { DIFF_HEADER_HEIGHT, DIFF_SEPARATOR_HEIGHT, CODE_LINE_HEIGHT } from "./codeViewMetrics";
+export const DIFF_VIEW_UNSAFE_CSS = diffThemeCss + "\n" + styledDiffCodeViewCss;
 
-export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
-/* A 1fr track's automatic minimum grows with the currently mounted lines. In split
-   wrap mode that shifts width between columns, rewraps rows and makes the virtualizer
-   repeatedly correct the scroll position. Keep both code columns at the same width. */
-[data-diff-type="split"][data-overflow="wrap"] {
-  --diffs-code-grid: var(--diffs-grid-number-column-width) minmax(0, 1fr);
-}
+const codeViewCss = DIFF_VIEW_UNSAFE_CSS + "\n" + diffLineLabelsCss;
 
-/* Translucent find matches keep the syntax colours under them. */
-:host {
-  --diffs-bg-search-match-override: light-dark(#ff963288, #ff963266);
-  --diffs-bg-search-match-current-override: color-mix(
-    in lab,
-    var(--diffs-modified-base) 45%,
-    transparent
-  );
-  --diffs-fg-search-match-override: currentColor;
-}
+const SCREEN_READER_MAX_LINE_CHARS = 100_000;
 
-[data-indicators="bars"] [data-column-number][data-selected-line] {
-  position: relative;
+/**
+ * With an assistive app running, Chromium describes every row of a wrapped line before it paints:
+ * a one-line file of 3 MB froze the window for 50 s. Such a line leaves a note on its number instead.
+ */
+export function useLongLineNotes(lineKinds: Readonly<Record<string, string>> = {}) {
+  const gt = useGT();
+  const note = gt`This line is too long for screen readers. Disable line wrapping to read it.`;
+  return (container: HTMLElement) => {
+    const pre = container.shadowRoot?.querySelector("pre");
+    const wraps = pre?.dataset.overflow === "wrap";
+    for (const line of pre?.querySelectorAll<HTMLElement>("[data-line]") ?? []) {
+      const tooLong = wraps && (line.textContent?.length ?? 0) > SCREEN_READER_MAX_LINE_CHARS;
+      // Rows are reused, so a line that is short again, or no longer wrapped, is given back.
+      if (!tooLong && line.ariaHidden === null) continue;
+      const hidden = tooLong ? "true" : null;
+      if (line.ariaHidden !== hidden) line.ariaHidden = hidden;
+      const kind = lineKinds[line.dataset.lineType ?? ""];
+      const label = tooLong ? (kind ? `${kind}. ${note}` : note) : null;
+      const number = line.parentElement?.previousElementSibling?.querySelector(
+        `[data-line-index="${line.dataset.lineIndex}"]`,
+      );
+      if (!number || number.ariaLabel === label) continue;
+      number.role = tooLong ? "note" : null;
+      number.ariaLabel = label;
+    }
+  };
 }
-
-[data-indicators="bars"] [data-column-number][data-selected-line]::before {
-  position: absolute !important;
-  inset-block: 0 !important;
-  inset-inline-start: 0 !important;
-  display: block !important;
-  width: 2px !important;
-  min-width: 2px !important;
-  max-width: 2px !important;
-  height: auto !important;
-  padding: 0 !important;
-  content: "" !important;
-  background-color: var(--primary, var(--diffs-modified-base)) !important;
-  background-image: none !important;
-}
-
-[data-file-info] {
-  background-color: var(--code-background) !important;
-  border-block-color: transparent !important;
-  color: var(--code-foreground) !important;
-}
-
-[data-diffs-header] {
-  position: sticky !important;
-  top: 0;
-  z-index: 4;
-  background-color: var(--code-background) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--code-foreground) 8%, transparent) !important;
-  box-sizing: border-box;
-  align-items: center !important;
-  font-family: var(--font-sans) !important;
-  font-size: 13px !important;
-  line-height: 1 !important;
-  /* Collapsed items are never remeasured: the painted header must match diffHeaderHeight.
-     Center controls in that height instead of adding padding to their intrinsic height. */
-  height: ${DIFF_HEADER_HEIGHT}px !important;
-  min-height: ${DIFF_HEADER_HEIGHT}px !important;
-  padding-block: 0 !important;
-  padding-inline: 8px 12px !important;
-}
-
-[data-diffs-header]:hover {
-  background-color: var(--code-background) !important;
-  box-shadow: inset 3px 0 color-mix(in srgb, var(--code-foreground) 24%, transparent);
-}
-
-:is([data-separator="line-info"], [data-separator="line-info-basic"]) {
-  /* Exact and margin-free: the virtualizer places rows from hunkSeparatorHeight below. */
-  height: ${DIFF_SEPARATOR_HEIGHT}px !important;
-  margin: 0 !important;
-  padding-inline: 0 !important;
-  --diffs-bg-separator: color-mix(in srgb, var(--code-background) 90%, var(--code-foreground));
-}
-
-:is([data-separator="line-info"], [data-separator="line-info-basic"]) [data-separator-content] {
-  color: color-mix(in srgb, var(--code-foreground) 60%, var(--code-background)) !important;
-  font-family: var(--font-sans) !important;
-  font-size: 12px !important;
-  text-decoration: none !important;
-}
-
-:is([data-separator="line-info"], [data-separator="line-info-basic"]) [data-expand-button] {
-  color: color-mix(in srgb, var(--code-foreground) 60%, var(--code-background)) !important;
-}
-
-:is([data-separator="line-info"], [data-separator="line-info-basic"])[data-expand-index]
-  :is([data-separator-content], [data-expand-button]):hover {
-  color: var(--code-foreground) !important;
-  background-color: color-mix(
-    in srgb,
-    var(--code-background) 85%,
-    var(--code-foreground)
-  ) !important;
-}
-
-[data-separator] :is([data-separator-wrapper], [data-separator-content], [data-expand-button]) {
-  border-radius: 0 !important;
-}
-[data-separator] [data-separator-wrapper] {
-  margin-inline: 0 !important;
-  padding-inline: 0 !important;
-}
-
-/* Pierre paints the shared separator from the left gutter (z-index 3). Keep it
-   above the right gutter where its label crosses the split. */
-[data-overflow="wrap"] [data-additions] [data-gutter] {
-  z-index: 2;
-}
-
-[data-indicators="bars"] [data-column-number][data-line-type="change-deletion"]:not([data-selected-line])::before {
-  background: var(--diffs-deletion-base) !important;
-}
-
-[data-title] bdi > span {
-  font-weight: 400;
-  color: var(--muted-foreground);
-}
-
-[data-diffs-header] [data-header-content] {
-  align-items: center !important;
-  line-height: 1 !important;
-}
-
-/* Pierre clips file names with overflow: hidden for its start ellipsis. A 1em line box cuts off
-   descenders; give the clipped names room inside the fixed-height header. */
-[data-diffs-header] :is([data-title], [data-prev-name]) {
-  line-height: 16px !important;
-}
-
-[data-diffs-header] [data-metadata] {
-  align-items: center !important;
-  line-height: 1 !important;
-  font-variant-numeric: tabular-nums;
-}
-
-[data-diffs-header] [data-additions-count],
-[data-diffs-header] [data-deletions-count] {
-  font-family: var(--font-mono) !important;
-  font-size: 12px !important;
-  font-variant-numeric: tabular-nums;
-  line-height: 1 !important;
-}
-
-[data-diffs-header] [data-change-icon],
-[data-diffs-header] [data-rename-icon] {
-  display: block;
-  flex-shrink: 0;
-}
-
-[data-title] {
-  cursor: pointer;
-  font-weight: 500;
-  transition: color 120ms ease;
-  font-family: var(--font-sans) !important;
-}
-
-[data-title]:hover {
-  color: color-mix(in srgb, var(--code-foreground) 84%, var(--primary)) !important;
-}
-
-/* Expanding a file mounts its body all at once; easing it in matches the 200ms the app's
-   collapsibles take. Appearance only: the viewer owns geometry, so height cannot animate.
-   Departing content cuts, the same one-way rule the pull request chrome fold follows. */
-[data-diff],
-[data-file] {
-  transition: opacity 200ms ease-out;
-}
-
-@starting-style {
-  [data-diff],
-  [data-file] {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-diff],
-  [data-file] {
-    transition: none;
-  }
-}
-`;
 
 export type StyledDiffCodeViewOptions<LAnnotation> = Omit<
   NonNullable<CodeViewProps<LAnnotation, undefined>["options"]>,
@@ -225,44 +78,64 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
   const gt = useGT();
-  // The change bars are colour alone; this names each changed line for screen readers.
-  const lineKindCss = `[data-indicators="bars"] [data-line][data-line-type="change-deletion"]::before {
-  content: "" / ${JSON.stringify(gt({ context: "diff line, read by screen readers" })`Removed`)};
-}
-[data-indicators="bars"] [data-line][data-line-type="change-addition"]::before {
-  content: "" / ${JSON.stringify(gt({ context: "diff line, read by screen readers" })`Added`)};
-}`;
+  const removed = gt({ context: "diff line, read by screen readers" })`Removed`;
+  const added = gt({ context: "diff line, read by screen readers" })`Added`;
+  const noteLongLines = useLongLineNotes({ "change-deletion": removed, "change-addition": added });
+  // Typed once for files and once for diffs, and a wrapper is called with either.
+  const onPostRender = options?.onPostRender as ((...args: unknown[]) => unknown) | undefined;
+  const [selection] = useState(() => new DiffTextSelection<LAnnotation>());
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the document listeners a press added
+  useEffect(() => () => selection.stop(), [selection]);
   return (
-    <DiffWorkerPoolProvider>
-      <CodeView<LAnnotation>
-        {...props}
-        style={{ ...style, "--diffs-line-height": `${lineHeight}px` } as CSSProperties}
-        {...(viewerRef ? { ref: viewerRef } : {})}
-        className={
-          className
-            ? `diff-render-surface [--code-background:var(--background)] outline-none ${className}`
-            : "diff-render-surface [--code-background:var(--background)] outline-none"
-        }
-        options={{
-          ...options,
-          unsafeCSS: unsafeCSSExtra
-            ? `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}\n${unsafeCSSExtra}`
-            : `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}`,
-          itemMetrics: {
-            lineHeight,
-            diffHeaderHeight: DIFF_HEADER_HEIGHT,
-            hunkSeparatorHeight: DIFF_SEPARATOR_HEIGHT,
-            // Zero both spacing and paddingTop; Pierre's expanded-file fallback otherwise adds an 8px header
-            // gap.
-            spacing: 0,
-            paddingTop: 0,
-            // Include Pierre's 8px --diffs-gap-fallback in metrics or each expanded file loses a scrollable
-            // row.
-            paddingBottom: 8,
-          },
-          layout: { paddingTop: 0, paddingBottom: 0, gap: 0 },
-        }}
-      />
-    </DiffWorkerPoolProvider>
+    <div
+      className="contents"
+      onKeyDown={(event) => {
+        if (!isScopedSelectAllEvent(event) || isEditableOrSearchTarget(event.nativeEvent)) return;
+        if (selection.selectAll(event.currentTarget)) event.preventDefault();
+      }}
+      onPointerDown={(event) => selection.press(event.currentTarget, event.nativeEvent)}
+    >
+      <DiffWorkerPoolProvider>
+        <CodeView<LAnnotation>
+          {...props}
+          style={
+            {
+              ...style,
+              "--diffs-line-height": `${lineHeight}px`,
+              "--diff-removed-label": JSON.stringify(removed),
+              "--diff-added-label": JSON.stringify(added),
+            } as CSSProperties
+          }
+          {...(viewerRef ? { ref: viewerRef } : {})}
+          className={
+            className
+              ? `diff-render-surface [--code-background:var(--background)] outline-none ${className}`
+              : "diff-render-surface [--code-background:var(--background)] outline-none"
+          }
+          options={{
+            ...options,
+            onPostRender: (container, instance, phase) => {
+              noteLongLines(container);
+              if ("fileDiff" in instance) selection.onPostRender(container, instance, phase);
+              return onPostRender?.(container, instance, phase);
+            },
+            unsafeCSS: unsafeCSSExtra ? codeViewCss + "\n" + unsafeCSSExtra : codeViewCss,
+            itemMetrics: {
+              lineHeight,
+              diffHeaderHeight: DIFF_HEADER_HEIGHT,
+              hunkSeparatorHeight: DIFF_SEPARATOR_HEIGHT,
+              // Zero both spacing and paddingTop; Pierre's expanded-file fallback otherwise adds an 8px header
+              // gap.
+              spacing: 0,
+              paddingTop: 0,
+              // Include Pierre's 8px --diffs-gap-fallback in metrics or each expanded file loses a scrollable
+              // row.
+              paddingBottom: 8,
+            },
+            layout: { paddingTop: 0, paddingBottom: 0, gap: 0 },
+          }}
+        />
+      </DiffWorkerPoolProvider>
+    </div>
   );
 }

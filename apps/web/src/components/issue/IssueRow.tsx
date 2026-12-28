@@ -73,7 +73,11 @@ function IssueRowImpl({
             <>
               <span className="shrink-0 tabular-nums">{entry.displayKey}</span>
               {showScope ? <span className="truncate">· {entry.scope}</span> : null}
-              {environmentLabel ? <span className="truncate">· {environmentLabel}</span> : null}
+              {environmentLabel ? (
+                <span className="truncate">
+                  · <bdi>{environmentLabel}</bdi>
+                </span>
+              ) : null}
             </>
           }
           title={entry.title}

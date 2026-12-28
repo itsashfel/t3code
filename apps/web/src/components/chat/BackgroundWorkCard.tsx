@@ -1,10 +1,9 @@
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
-  EnvironmentId,
   OrchestrationV2PendingBackgroundTask,
   OrchestrationV2RemoteTaskChild,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import type { ThreadStructure } from "@t3tools/client-runtime/state/shell";
@@ -27,7 +26,6 @@ import {
 import { type ComponentProps, type ReactNode, useState } from "react";
 
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
-import { m } from "../../i18n/messages";
 import { tickTextContent } from "../../lib/tickTextContent";
 import { cn } from "../../lib/utils";
 import { useLinkedThreadOpener } from "../../state/linkedThreadView";
@@ -35,7 +33,7 @@ import { AnimatedHeight } from "../AnimatedHeight";
 import { Button } from "../ui/button";
 import { Collapsible, CollapsibleGrowingPanel, CollapsibleTrigger } from "../ui/collapsible";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
-import { ShellCommandBlock } from "./ShellCommandBlock";
+import { ShellCommandText } from "./ShellCommandBlock";
 
 const KIND_ICONS = {
   subagent: BotIcon,
@@ -157,6 +155,7 @@ function BackgroundTask(props: {
   readonly onOpenThread: OpenThread;
 }) {
   const { task, label } = props;
+  const messages = useMessages();
   const trigger = useSideThreadTrigger();
   const streamsOutput = useCommandOutputStreaming(props.environmentId);
   const [open, setOpen] = useState(false);
@@ -182,7 +181,7 @@ function BackgroundTask(props: {
       {startedAtMs === null ? null : (
         <span
           ref={tickTextContent(
-            (nowMs) => formatDuration(Math.max(1_000, nowMs - startedAtMs), m),
+            (nowMs) => formatDuration(Math.max(1_000, nowMs - startedAtMs), messages),
             true,
           )}
           className="shrink-0 text-xs text-muted-foreground/76 tabular-nums"
@@ -228,7 +227,7 @@ function BackgroundTask(props: {
         <div className="ms-7.5 me-2 mt-0.5 mb-2 space-y-1.5 rounded-md border border-border bg-background p-2.5 font-mono text-xs whitespace-pre-wrap wrap-anywhere">
           {command ? (
             <div className="max-h-40 overflow-y-auto">
-              <ShellCommandBlock command={command} />
+              <ShellCommandText command={command} />
             </div>
           ) : null}
           {outputItemId ? (

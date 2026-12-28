@@ -1,4 +1,5 @@
-import { RunId, type ScopedThreadRef } from "@t3tools/contracts";
+import { RunId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { isFileReviewSectionId } from "@t3tools/shared/reviewCommentFormat";
 import { create } from "zustand";
 import {
