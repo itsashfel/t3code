@@ -96,7 +96,7 @@ export function ReactionBar({
                 PILL_CLASS,
                 reaction.viewerHasReacted
                   ? "border-primary/60 bg-primary/10 text-foreground forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-                  : "border-border/90 bg-muted/40 text-muted-foreground",
+                  : "border-border/70 bg-muted/40 text-muted-foreground",
                 canReact ? "hover:border-primary/60" : "cursor-default",
               )}
               onClick={() => void toggle(reaction.content, !reaction.viewerHasReacted)}
@@ -118,7 +118,7 @@ export function ReactionBar({
                 aria-label={gt`Add a reaction`}
                 className={cn(
                   PILL_CLASS,
-                  "border-border/90 px-1.5 text-muted-foreground hover:border-primary/60 hover:text-foreground",
+                  "border-border/70 px-1.5 text-muted-foreground hover:border-primary/60 hover:text-foreground",
                 )}
               />
             }

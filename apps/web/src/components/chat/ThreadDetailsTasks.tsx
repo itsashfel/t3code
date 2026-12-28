@@ -98,7 +98,7 @@ export function ThreadDetailsTasks({
                   ? "text-success"
                   : step.status === "running"
                     ? "text-primary"
-                    : "text-muted-foreground/40",
+                    : "text-muted-foreground/41",
               )}
             >
               {step.status === "completed" ? (
@@ -113,7 +113,7 @@ export function ThreadDetailsTasks({
               className={cn(
                 "min-w-0 flex-1 wrap-anywhere",
                 step.status === "completed"
-                  ? "text-muted-foreground/60"
+                  ? "text-muted-foreground/61"
                   : step.status === "running"
                     ? "text-foreground/90"
                     : "text-muted-foreground",

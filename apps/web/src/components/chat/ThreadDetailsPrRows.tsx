@@ -21,6 +21,7 @@ import {
   findProjectOnChangeRequestHost,
 } from "@t3tools/client-runtime/change-request-links";
 
+import type { ComposerThreadTarget } from "~/composerDraftStore";
 import { useProjects, useQuietThreadShell } from "~/state/entities";
 import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -33,20 +34,24 @@ import {
   useThreadDisplayedPullRequest,
 } from "../ThreadStatusIndicators";
 
-import { ThreadDetailsPrRow } from "./ThreadDetailsPrRow";
+import { CompactPrRow as ThreadDetailsPrRow } from "./CompactPrRow";
 
 function ThreadDetailsPrLinkRow({
   environmentId,
   projectId,
   link,
   onOpen,
+  onActed,
   onStopWatching,
+  composerTarget,
 }: {
   environmentId: EnvironmentId;
   projectId: ProjectId | null;
   link: ThreadPullRequestLink;
   onOpen: (event: ReactMouseEvent<HTMLElement>) => void;
+  onActed?: (() => void) | undefined;
   onStopWatching?: (() => void) | undefined;
+  composerTarget?: ComposerThreadTarget | undefined;
 }) {
   const m = useMessages();
   const projects = useProjects();
@@ -71,6 +76,8 @@ function ThreadDetailsPrLinkRow({
       label={`#${link.number}${pr?.title ? `: ${pr.title}` : ""}`}
       onOpen={onOpen}
       onStopWatching={onStopWatching}
+      composerTarget={composerTarget}
+      {...(onActed ? { onActed } : {})}
     />
   );
 }
@@ -126,7 +133,9 @@ function ThreadDetailsPrRows({
               projectId={projectId}
               link={link}
               onOpen={(event) => onOpenLink(event, link.url)}
+              onActed={row.onActed}
               onStopWatching={stopWatching(link)}
+              composerTarget={row.composerTarget}
             />
           ))}
         </div>
@@ -146,11 +155,15 @@ export function ThreadDetailsThreadPrRows({
   project,
   branchPr = null,
   branchSourceControlProvider,
+  onActed,
+  composerTarget,
 }: {
   threadRef: ScopedThreadRef;
   project: EnvironmentProject | null;
   branchPr?: VcsStatusResult["pr"];
   branchSourceControlProvider?: VcsStatusResult["sourceControlProvider"];
+  onActed?: () => void;
+  composerTarget?: ComposerThreadTarget | undefined;
 }) {
   const thread = useQuietThreadShell(threadRef);
   const displayed = useThreadDisplayedPullRequest(
@@ -190,6 +203,8 @@ export function ThreadDetailsThreadPrRows({
       project={rowProject}
       label={`#${number}${pr?.title.trim() ? `: ${pr.title}` : ""}`}
       onOpen={(event) => openPrLink(event, url)}
+      composerTarget={composerTarget}
+      {...(onActed ? { onActed } : {})}
     />
   );
 }

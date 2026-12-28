@@ -173,7 +173,7 @@ export function StackedRowLines({
 /** Children of a row sit under it on a guide that starts below the parent's glyph. */
 export function StackedRowChildren({ children }: { children: ReactNode }) {
   return (
-    <div className="ml-4.75 flex flex-col gap-1 border-l border-border/70 pl-1">{children}</div>
+    <div className="ml-4.75 flex flex-col gap-1 border-l border-border/71 pl-1">{children}</div>
   );
 }
 

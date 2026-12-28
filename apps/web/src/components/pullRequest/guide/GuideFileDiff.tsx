@@ -103,7 +103,7 @@ export function GuideFileDiff({
     loadDiffFiles,
   };
   return (
-    <div className="border-t border-border/80">
+    <div className="border-t border-border/60">
       <FileDiff<FileAnnotation>
         fileDiff={expandable}
         options={options}

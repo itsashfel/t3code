@@ -2889,7 +2889,7 @@ export default function ChatView(props: ChatViewProps) {
     acknowledgeActiveThreadWoke,
     activeBranchMismatchKey,
     attentionNow,
-    stoppingNow,
+    workNow,
     backgroundWork,
     childInputNow,
     goalNow,
@@ -3771,7 +3771,7 @@ export default function ChatView(props: ChatViewProps) {
 
   const shownThreadSyncPhase = activeEnvironmentUnavailable ? null : delayedThreadSyncPhase;
   const hasThreadNow =
-    attentionNow !== null || stoppingNow !== null || backgroundWork !== null || goalNow !== null;
+    attentionNow !== null || workNow !== null || backgroundWork !== null || goalNow !== null;
   const queuedRunCount = serverProjection ? getUserQueuedThreadRuns(serverProjection).length : 0;
   // The queue control is mounted for every server thread but joins the footer only while it shows
   // something, by its own rule: an optimistic message stops counting once the server has it.
@@ -3820,8 +3820,8 @@ export default function ChatView(props: ChatViewProps) {
         <ThreadNow
           key={routeThreadKey}
           attention={attentionNow}
-          stopping={stoppingNow}
-          work={backgroundWork}
+          work={workNow}
+          workCard={backgroundWork}
           goal={goalNow}
         />
         {threadStatusLine}
@@ -4046,7 +4046,7 @@ export default function ChatView(props: ChatViewProps) {
             data-chat-header
             className={cn(
               "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
-              inlineRightPanelOwnsTitleBar && "border-b border-border/40",
+              inlineRightPanelOwnsTitleBar && "border-b border-border/41",
               isElectron
                 ? cn(
                     "drag-region flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center px-3 sm:px-4",

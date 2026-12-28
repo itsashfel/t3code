@@ -19,7 +19,7 @@ import { cn, isMacPlatform } from "~/lib/utils";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
 export const FILE_SURFACE_SUBHEADER_CLASS =
-  "@container/file-header flex h-13 shrink-0 items-center gap-1 border-b border-border/50 bg-background px-2";
+  "@container/file-header flex h-13 shrink-0 items-center gap-1 border-b border-border/51 bg-background px-2";
 
 // Both virtualizers estimate positions from the same row height that Pierre paints.
 export const FILE_PREVIEW_LINE_HEIGHT = CODE_LINE_HEIGHT;

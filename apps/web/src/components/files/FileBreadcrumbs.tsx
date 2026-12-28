@@ -291,7 +291,7 @@ function FolderBreadcrumb(props: {
           onClick={() => props.onNavigate(props.crumb.path)}
           className={cn(
             "relative block max-w-40 cursor-pointer rounded-sm px-0.5 text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-            props.descendant ? "text-muted-foreground/85" : "text-muted-foreground",
+            props.descendant ? "text-muted-foreground/70" : "text-muted-foreground",
           )}
         />
       }
@@ -344,7 +344,7 @@ export function FileBreadcrumbs(props: FileBreadcrumbsProps) {
                 />
               )}
               {index === breadcrumbs.length - 1 ? null : hostPath ? (
-                <span aria-hidden="true" className="w-3 text-center text-muted-foreground/85">
+                <span aria-hidden="true" className="w-3 text-center text-muted-foreground/60">
                   /
                 </span>
               ) : (

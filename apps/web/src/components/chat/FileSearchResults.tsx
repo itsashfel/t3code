@@ -113,7 +113,7 @@ export function FileSearchResults(props: {
   );
   return (
     <div
-      className={cn("divide-y divide-border/80", fileToolResultFrameClassName, resultsClassName)}
+      className={cn("divide-y divide-border/60", fileToolResultFrameClassName, resultsClassName)}
     >
       {groups.map((group) => {
         const lines = group.results.filter((result) => result.line !== undefined);
@@ -134,7 +134,7 @@ export function FileSearchResults(props: {
                 className="min-w-0 truncate"
               />
               {lines.length > 1 ? (
-                <span className="shrink-0 text-muted-foreground/85 tabular-nums">
+                <span className="shrink-0 text-muted-foreground/60 tabular-nums">
                   {gt`${plural(
                     { count: lines.length },
                     {
@@ -145,7 +145,7 @@ export function FileSearchResults(props: {
                 </span>
               ) : null}
               {inlineNote ? (
-                <span className="shrink-0 text-muted-foreground/85">{firstNote}</span>
+                <span className="shrink-0 text-muted-foreground/70">{firstNote}</span>
               ) : null}
             </div>
             {lines.length > 0 ? (

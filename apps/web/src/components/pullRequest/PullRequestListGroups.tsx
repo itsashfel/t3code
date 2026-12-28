@@ -52,21 +52,16 @@ function PullRequestTreeItems({
   items: ReadonlyArray<ListTreeItem<EnvironmentPullRequestEntry>>;
   renderRow: (entry: EnvironmentPullRequestEntry) => ReactNode;
 }) {
-  return items.map((item) =>
-    item.kind === "row" ? (
-      <div key={pullRequestEntryKey(item.row)} className="flex flex-col gap-1">
-        {renderRow(item.row)}
-        {item.children.length === 0 ? null : (
-          <StackedRowChildren>
-            <PullRequestTreeItems items={item.children} renderRow={renderRow} />
-          </StackedRowChildren>
-        )}
-      </div>
-    ) : (
-      // Only listed parents are named, so every child here is a row of its own.
-      <PullRequestTreeItems key={item.parentKey} items={item.children} renderRow={renderRow} />
-    ),
-  );
+  return items.map((item) => (
+    <div key={pullRequestEntryKey(item.row)} className="flex flex-col gap-1">
+      {renderRow(item.row)}
+      {item.children.length === 0 ? null : (
+        <StackedRowChildren>
+          <PullRequestTreeItems items={item.children} renderRow={renderRow} />
+        </StackedRowChildren>
+      )}
+    </div>
+  ));
 }
 const FIRST_PAINT_ROWS = 24;
 
@@ -94,7 +89,7 @@ function PullRequestGroupHeader({
     <div className="sticky top-0 z-10 flex h-7 items-center gap-2 bg-background px-3 text-xs font-medium text-muted-foreground">
       <Icon aria-hidden className="size-3.5 shrink-0" />
       <h2 className="shrink-0 text-foreground/85">{resolve(group.label)}</h2>
-      <span className="shrink-0 font-normal tabular-nums text-muted-foreground/70">{count}</span>
+      <span className="shrink-0 font-normal tabular-nums text-muted-foreground/71">{count}</span>
       <Separator className="min-w-2 flex-1" />
     </div>
   );

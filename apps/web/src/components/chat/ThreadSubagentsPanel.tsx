@@ -851,7 +851,7 @@ function SubagentList({ rows }: { rows: readonly ThreadSubagentOverviewRow[] }) 
           <details
             key={status}
             open
-            className="group/section not-first:border-t not-first:border-border/60 not-first:pt-2"
+            className="group/section not-first:border-t not-first:border-border/61 not-first:pt-2"
           >
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground">
               <ChevronDownIcon className="size-3.5 -rotate-90 group-open/section:rotate-0" />
@@ -1029,7 +1029,7 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
             </div>
           </ScrollArea>
 
-          <footer className="flex items-center justify-between border-t border-border/60 px-4 py-2 text-xs text-muted-foreground">
+          <footer className="flex items-center justify-between border-t border-border/61 px-4 py-2 text-xs text-muted-foreground">
             <span className="min-w-0 truncate tabular-nums">
               {summarizeSubagentStatuses(overview.statuses, m)}
               {" · "}

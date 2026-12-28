@@ -90,7 +90,7 @@ function reviewDecisionPresentation(decision: PullRequestReviewDecision) {
       return {
         Icon: UserRoundIcon,
         label: msg("Awaiting review"),
-        toneClassName: "text-muted-foreground/85",
+        toneClassName: "text-muted-foreground/60",
       };
   }
 }
@@ -239,17 +239,17 @@ const CHECK_STATUS_PRESENTATION = {
   cancelled: {
     label: msg({ context: "check status" })`Cancelled`,
     Icon: OctagonXIcon,
-    toneClassName: "text-muted-foreground/85",
+    toneClassName: "text-muted-foreground/70",
   },
   skipped: {
     label: msg({ context: "check status" })`Skipped`,
     Icon: CircleSlashIcon,
-    toneClassName: "text-muted-foreground/85",
+    toneClassName: "text-muted-foreground/70",
   },
   neutral: {
     label: msg({ context: "check status" })`Neutral`,
     Icon: CircleDashedIcon,
-    toneClassName: "text-muted-foreground/85",
+    toneClassName: "text-muted-foreground/70",
   },
 } as const satisfies Record<
   PullRequestCheckStatus,
@@ -355,7 +355,7 @@ const REVIEW_OUTCOME_PRESENTATION = {
       context: "tooltip: a review of an older version, before the latest commits, was dismissed",
     })`Review dismissed earlier changes`,
     Icon: CircleDashedIcon,
-    toneClassName: "text-muted-foreground/85",
+    toneClassName: "text-muted-foreground/70",
     ringClassName: "ring-2 ring-muted-foreground/60",
     staleRingClassName:
       "ring-2 ring-[color-mix(in_srgb,var(--contrast-muted-foreground)_30%,var(--background))]",
@@ -604,7 +604,7 @@ export function PullRequestMetaLine({
           : [
               <span
                 aria-hidden
-                className="shrink-0 text-muted-foreground/85"
+                className="shrink-0 text-muted-foreground/50"
                 key={separatorKey(segment)}
               >
                 ·

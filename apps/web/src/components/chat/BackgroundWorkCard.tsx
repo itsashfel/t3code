@@ -177,7 +177,7 @@ function BackgroundTask(props: {
       <Icon aria-hidden className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">
         {label}
-        {activity ? <span className="ms-2 text-muted-foreground/75">{activity}</span> : null}
+        {activity ? <span className="ms-2 text-muted-foreground/76">{activity}</span> : null}
       </span>
       {startedAtMs === null ? null : (
         <span
@@ -185,7 +185,7 @@ function BackgroundTask(props: {
             (nowMs) => formatDuration(Math.max(1_000, nowMs - startedAtMs), m),
             true,
           )}
-          className="shrink-0 text-xs text-muted-foreground/75 tabular-nums"
+          className="shrink-0 text-xs text-muted-foreground/76 tabular-nums"
         />
       )}
     </>

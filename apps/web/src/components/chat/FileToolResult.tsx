@@ -1,6 +1,6 @@
 import { cn } from "../../lib/utils";
 
-export const fileToolResultFrameClassName = "rounded-md border border-border/90 bg-muted/45";
+export const fileToolResultFrameClassName = "rounded-md border border-border/70 bg-muted/45";
 
 export const fileToolResultTextClassName =
   "font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed select-text";
@@ -25,7 +25,7 @@ export function FileToolResultPath(props: {
       {slash >= 0 ? (
         <span
           className={cn(
-            "text-muted-foreground/85",
+            "text-muted-foreground/70",
             props.keepFileName && "min-w-0 truncate [direction:rtl]",
           )}
         >

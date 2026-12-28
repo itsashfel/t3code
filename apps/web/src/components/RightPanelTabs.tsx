@@ -1785,7 +1785,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     >
       <div
         className={cn(
-          "flex h-(--workspace-topbar-height) shrink-0 items-center gap-1 border-b border-border/40 pl-2",
+          "flex h-(--workspace-topbar-height) shrink-0 items-center gap-1 border-b border-border/41 pl-2",
           props.mode === "inline" && !props.layoutControls ? "pr-28" : "pr-3",
           ownsDesktopTitleBar && "drag-region",
           ownsDesktopTitleBar && "wco:pr-(--workspace-native-controls-inset)",

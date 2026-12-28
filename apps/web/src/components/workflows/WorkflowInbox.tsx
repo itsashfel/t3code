@@ -1121,7 +1121,7 @@ export function WorkflowInbox({
           hidden={listHidden}
           className="flex min-h-0 w-full flex-col border-r md:w-[42%] md:max-w-[620px] md:min-w-[340px]"
         >
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/60 p-2.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/61 p-2.5">
             <div className="relative min-w-36 flex-1">
               <Input
                 ref={filterInput}
@@ -1297,7 +1297,7 @@ export function WorkflowInbox({
               />
             </div>
           )}
-          <footer className="flex shrink-0 items-center gap-3 border-t border-border/60 px-4 py-2 text-xs text-muted-foreground">
+          <footer className="flex shrink-0 items-center gap-3 border-t border-border/61 px-4 py-2 text-xs text-muted-foreground">
             <span className="min-w-0 flex-1 truncate tabular-nums">
               {allRuns
                 ? `${gt`${plural({ count: queue.length }, { one: part`${{ count: queue.length }} run`, other: part`${{ count: queue.length }} runs` })}`} · ${gt`${{ count: waiting }} waiting on you`}`

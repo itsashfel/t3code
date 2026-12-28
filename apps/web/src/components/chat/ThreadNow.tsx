@@ -56,7 +56,7 @@ function ThreadNowLine({
         {item.description ? (
           <>
             {" "}
-            <span className="ms-0.5 text-muted-foreground/85 light:text-muted-foreground/80">
+            <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
               {item.description}
             </span>
           </>
@@ -89,22 +89,21 @@ export function ThreadSyncStatus({ phase }: { readonly phase: ThreadSyncPhase })
  */
 export function ThreadNow({
   attention,
-  stopping,
   work,
+  workCard,
   goal,
 }: {
   /** Something that needs you elsewhere, such as a subagent's question. */
   readonly attention: ThreadNowItem | null;
-  /** A Stop in progress, which stands in for the work it is ending. */
-  readonly stopping: ThreadNowItem | null;
-  /** Background commands and subagents. */
-  readonly work: ReactNode;
+  readonly work: ThreadNowItem | null;
+  /** Lists background work when no `work` line, such as a Stop in progress, stands in for it. */
+  readonly workCard?: ReactNode;
   readonly goal: ThreadNowItem | null;
 }): ReactNode {
   return (
     <>
       {attention ? <ThreadNowLine item={attention} announce /> : null}
-      {stopping ? <ThreadNowLine item={stopping} /> : work}
+      {work ? <ThreadNowLine item={work} /> : workCard}
       {goal ? <ThreadNowLine item={goal} /> : null}
     </>
   );

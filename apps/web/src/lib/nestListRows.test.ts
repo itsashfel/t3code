@@ -16,11 +16,7 @@ const nest = (rows: ReadonlyArray<Row>) =>
 
 const shape = (items: ReadonlyArray<ListTreeItem<Row>>): unknown[] =>
   items.map((item) =>
-    item.kind === "row"
-      ? item.children.length === 0
-        ? item.row.key
-        : [item.row.key, shape(item.children)]
-      : [`(${item.parentKey})`, shape(item.children)],
+    item.children.length === 0 ? item.row.key : [item.row.key, shape(item.children)],
   );
 
 describe("nestListRows", () => {
@@ -38,12 +34,12 @@ describe("nestListRows", () => {
     ).toEqual(["a", ["p", ["c1", ["c2", ["g"]]]]]);
   });
 
-  it("gathers children of an unlisted parent where the first of them stood", () => {
+  it("keeps rows whose parent is not listed where they stood", () => {
     expect(
       shape(
         nest([{ key: "a" }, { key: "c1", parent: "x" }, { key: "b" }, { key: "c2", parent: "x" }]),
       ),
-    ).toEqual(["a", ["(x)", ["c1", "c2"]], "b"]);
+    ).toEqual(["a", "c1", "b", "c2"]);
   });
 
   it("calls keyOf with the row alone, so optional parameters keep their defaults", () => {
@@ -51,7 +47,7 @@ describe("nestListRows", () => {
     const items = nestListRows([{ key: "p" }, { key: "c", parent: "p" }], keyOf, (row) =>
       row.parent === undefined ? undefined : keyOf({ key: row.parent }),
     );
-    expect(items.map((item) => item.kind)).toEqual(["row"]);
+    expect(shape(items)).toEqual([["p", ["c"]]]);
   });
 
   it("keeps rows whose parents loop back to themselves", () => {

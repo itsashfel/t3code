@@ -1022,7 +1022,7 @@ function PullRequestCodeTab({
     ) : null;
   const unstructured =
     rawSlices.length === 0 ? null : (
-      <div className="space-y-4 border-t border-border/80 px-4 py-5">
+      <div className="space-y-4 border-t border-border/60 px-4 py-5">
         {rawSlices.map((slice) => (
           <div key={`${slice.reason}:${slice.text.slice(0, 64)}`} className="space-y-2">
             <p className="text-xs text-muted-foreground">{messages(slice.reason)}</p>
@@ -1532,7 +1532,7 @@ function PullRequestCodeTab({
     setSelectedLines(null);
   };
   const toolbar = (
-    <div className="@container flex h-13 min-h-13 shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-background px-2 text-panel text-muted-foreground">
+    <div className="@container flex h-13 min-h-13 shrink-0 items-center justify-between gap-2 border-b border-border/51 bg-background px-2 text-panel text-muted-foreground">
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-clip">
         {orderedCommits.length > 0 ? (
           <DropdownMenu>
@@ -1618,7 +1618,7 @@ function PullRequestCodeTab({
             </span>
             {hiddenTestFilesLabel !== null && (files.length > 0 || nextCursor !== null) ? (
               <span className="hidden items-center gap-1.5 @2xl:flex">
-                <span aria-hidden className="text-muted-foreground/85">
+                <span aria-hidden className="text-muted-foreground/50">
                   ·
                 </span>
                 <Button
@@ -2067,7 +2067,7 @@ function PullRequestCodeTab({
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
       {toolbar}
       {orphanFiles.size > 0 ? (
-        <div className="shrink-0 border-b border-border/80">
+        <div className="shrink-0 border-b border-border/60">
           <Collapsible open={orphansOpen} onOpenChange={setOrphansOpen}>
             <h2>
               <CollapsibleTrigger className="flex w-full items-center gap-1.5 px-4 py-2 text-left text-xs text-muted-foreground">
@@ -2194,7 +2194,7 @@ function PullRequestCodeTab({
               onSelectFile={revealFile}
               footer={
                 nextCursor === null ? null : (
-                  <div className="shrink-0 border-t border-border/80 p-2">
+                  <div className="shrink-0 border-t border-border/60 p-2">
                     <Button
                       type="button"
                       size="xs"

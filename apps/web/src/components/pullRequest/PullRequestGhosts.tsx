@@ -154,7 +154,7 @@ export function PullRequestDetailGhost({
         !seed && "motion-safe:animate-skeleton",
       )}
     >
-      <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-border/80">
+      <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-border/60">
         <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">
           <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground sm:text-xs">
             {onBack ? (
@@ -446,7 +446,7 @@ export function PullRequestDetailGhost({
               </span>
               <ChevronRightIcon
                 aria-hidden
-                className="size-3.5 rotate-90 text-muted-foreground/85"
+                className="size-3.5 rotate-90 text-muted-foreground/60"
               />
             </div>
           </div>
@@ -491,7 +491,7 @@ export function PullRequestTimelineGhost({ rows = 6 }: { rows?: number }) {
       aria-label={gt`Loading timeline`}
       className="motion-safe:animate-skeleton px-4 py-5"
     >
-      <div className="relative ml-2 border-l border-border/90 pl-5">
+      <div className="relative ml-2 border-l border-border/70 pl-5">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="relative pb-5">
             <GhostBar className="absolute -left-[1.55rem] top-1 size-2 rounded-full" />

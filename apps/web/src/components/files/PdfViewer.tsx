@@ -696,7 +696,7 @@ export default function PdfViewer(props: {
       }}
     >
       {ready ? (
-        <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-y-1 border-b border-border/80 px-1 py-1 text-xs">
+        <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-y-1 border-b border-border/60 px-1 py-1 text-xs">
           <span className="mr-auto px-1 whitespace-nowrap tabular-nums" aria-live="polite">
             {gt`${plural(
               { count: pdf.numPages },

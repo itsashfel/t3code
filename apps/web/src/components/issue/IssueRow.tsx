@@ -1,5 +1,4 @@
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
-import type { IssueParent } from "@t3tools/contracts";
 import { MessageSquareIcon } from "lucide-react";
 import { memo } from "react";
 
@@ -15,31 +14,26 @@ import {
   PullRequestLabelChip,
   PullRequestActorAvatar,
 } from "../pullRequest/pullRequestPresentation";
-import { IssuePriorityGlyph, IssueStateGlyph } from "./issuePresentation";
+import { IssueStateGlyph } from "./issuePresentation";
 
 export type IssueRowTarget = Pick<
   EnvironmentIssueEntry,
   "environmentId" | "projectId" | "tracker" | "host" | "scope" | "key" | "url"
 >;
 
-export interface IssueRowSlots {
-  readonly priority: boolean;
-  readonly assignees: boolean;
-}
-
 function IssueRowImpl({
   entry,
   selected,
   showScope,
-  slots,
+  showAssignees,
   environmentLabel,
   onSelect,
   onIntent,
 }: {
   entry: EnvironmentIssueEntry;
   selected: boolean;
-  /** Which property columns the list holds, so they line up across rows without empty gaps. */
-  slots: IssueRowSlots;
+  /** Whether any listed row has assignees, so the column lines up down the list. */
+  showAssignees: boolean;
   /** Only when the list spans more than one scope, where the key alone is ambiguous. */
   showScope: boolean;
   /** Names the server this row was read from, where the list spans more than one. */
@@ -104,15 +98,7 @@ function IssueRowImpl({
                   {entry.commentCount}
                 </span>
               ) : null}
-              {/* Fixed slots, so priority and assignee line up down the list. */}
-              {slots.priority ? (
-                <span className="inline-flex w-3.5 justify-center">
-                  {entry.priority === undefined ? null : (
-                    <IssuePriorityGlyph priority={entry.priority} />
-                  )}
-                </span>
-              ) : null}
-              {slots.assignees ? (
+              {showAssignees ? (
                 <span className="flex min-w-4 items-center justify-end -space-x-1">
                   {entry.assignees.slice(0, 3).map((assignee) => (
                     <PullRequestActorAvatar
@@ -132,41 +118,3 @@ function IssueRowImpl({
 }
 
 export const IssueRow = memo(IssueRowImpl);
-
-/**
- * A parent the list does not hold, shown quietly so its sub-issues read as one piece of work.
- * Choosing it opens the parent like any other issue.
- */
-export function IssueParentRow({
-  parent,
-  child,
-  selected,
-  onSelect,
-}: {
-  parent: IssueParent;
-  /** Any listed sub-issue, which says where the parent lives. */
-  child: EnvironmentIssueEntry;
-  selected: boolean;
-  onSelect: (entry: IssueRowTarget) => void;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex h-7 items-center rounded-md",
-        selected ? "bg-accent text-accent-foreground" : "hover:bg-muted",
-      )}
-    >
-      <button
-        type="button"
-        aria-current={selected ? "true" : undefined}
-        onClick={() => onSelect({ ...child, key: parent.key, url: parent.url })}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md px-3 text-left text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
-      >
-        <IssueStateGlyph state={parent.state} className="size-3.5 opacity-60" />
-        <span className="shrink-0 tabular-nums">{parent.displayKey}</span>
-        <span className="shrink-0 text-muted-foreground/60">· {parent.state.name} ·</span>
-        <span className="min-w-0 truncate">{parent.title}</span>
-      </button>
-    </div>
-  );
-}

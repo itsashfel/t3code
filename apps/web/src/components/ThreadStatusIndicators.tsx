@@ -915,7 +915,7 @@ function ThreadPullRequestMiniListItem({
         className={cn("size-3 shrink-0", presentation?.toneClassName ?? "stroke-muted-foreground")}
       />
       <span className="shrink-0 tabular-nums">#{number}</span>
-      <span className="min-w-0 truncate text-foreground/85" dir={textDirection(title)}>
+      <span className="min-w-0 truncate text-foreground/75" dir={textDirection(title)}>
         {title}
       </span>
       {children}
@@ -984,7 +984,7 @@ function PrStatusTooltipContent({ status }: { status: PrStatusIndicator }) {
   return (
     <span className="flex max-w-[min(34rem,calc(100vw-2rem))] items-stretch overflow-hidden whitespace-nowrap">
       <span className="shrink-0 pr-2 font-medium">{status.tooltipLead}</span>
-      <span className="min-h-4 shrink-0 border-border/90 border-l" aria-hidden="true" />
+      <span className="min-h-4 shrink-0 border-border/70 border-l" aria-hidden="true" />
       <span className="min-w-0 truncate pl-2" dir={textDirection(status.tooltipTitle)}>
         {status.tooltipTitle}
       </span>
@@ -1355,7 +1355,7 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
         >
           <EnvironmentMachineIcon
             kind={remoteMachine}
-            className="size-3 text-muted-foreground/85"
+            className="size-3 text-muted-foreground/60"
           />
         </SharedTooltipTrigger>
       ) : null}

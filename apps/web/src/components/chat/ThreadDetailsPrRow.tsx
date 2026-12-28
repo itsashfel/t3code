@@ -9,15 +9,24 @@ import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { selectEnvironmentQueryData } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, ProjectId, PullRequestRef } from "@t3tools/contracts";
-import { EyeIcon, EyeOffIcon, FileDiffIcon, GitBranchIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  ArrowUpRightIcon,
+  EyeIcon,
+  EyeOffIcon,
+  FileDiffIcon,
+  GitBranchIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { AsyncResult } from "effect/reactivity";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import { useState, type MouseEvent as ReactMouseEvent } from "react";
 
+import type { ComposerThreadTarget } from "~/composerDraftStore";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { usePullRequestChecksRefresh } from "~/hooks/usePullRequestChecksRefresh";
 import { cn } from "~/lib/utils";
 import { useServerConfigs } from "~/state/entities";
 import { pullRequestEnvironment } from "~/state/pullRequests";
+import { useUiStateStore } from "~/uiStateStore";
 import {
   useEnvironmentQueryIsNewer,
   useEnvironmentQueryRefresh,
@@ -25,29 +34,53 @@ import {
 } from "~/state/query";
 
 import {
+  buildFixFindingsHandoff,
+  buildResolveConflictsPrompt,
   classifyPullRequestChecks,
   describePullRequestChecks,
   isPullRequestConflicting,
+  resolvePullRequestMergeMethod,
+  allowedPullRequestMergeMethods,
+  resolveThreadPanelPullRequestAction,
 } from "../pullRequest/pullRequestDetail.logic";
 import { PullRequestChecksPopover } from "../pullRequest/PullRequestChecksPopover";
 import {
   pullRequestChecksState,
-  pullRequestChecksStatePresentation,
   PullRequestCheckStatusIcon,
   PullRequestDiffStat,
   resolvePullRequestState,
 } from "../pullRequest/pullRequestPresentation";
 import {
+  usePullRequestActionRunner,
+  usePullRequestDefaultMergeMethodResolver,
+  usePullRequestHandoffs,
+  writeHandoffToComposer,
+  type PullRequestThreadTask,
+} from "../pullRequest/usePullRequestActions";
+import {
   ChangeRequestStatusIcon,
   type PrStatusIndicator,
   type ThreadPr,
 } from "../ThreadStatusIndicators";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import { Spinner } from "../ui/spinner";
+import { toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
 import {
   THREAD_DETAILS_PANEL_ICON_CLASS,
   THREAD_DETAILS_PANEL_LABEL_CLASS,
   THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS,
+  THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS,
 } from "./threadDetailsPanelStyles";
 
 // A null checks response is settled; polling cannot find checks.
@@ -63,7 +96,9 @@ export function ThreadDetailsPrRow({
   project,
   label,
   onOpen,
+  onActed,
   onStopWatching,
+  composerTarget,
 }: {
   environmentId: EnvironmentId;
   pr: ThreadPr;
@@ -73,7 +108,10 @@ export function ThreadDetailsPrRow({
   project: EnvironmentProject | null;
   label: string;
   onOpen: (event: ReactMouseEvent<HTMLElement>) => void;
+  onActed?: () => void;
   onStopWatching?: (() => void) | undefined;
+  /** Fix and Resolve write here instead of checking the pull request out in a new thread. */
+  composerTarget?: ComposerThreadTarget | undefined;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -130,9 +168,93 @@ export function ThreadDetailsPrRow({
     checks: detail?.checks ?? [],
   });
 
+  const [armedMergeHead, setArmedMergeHead] = useState<string>();
+  const { actionPending, pendingAction, perform } = usePullRequestActionRunner({
+    environmentId,
+    reference,
+    // The row shows no diff, so a merge lands the head it had when the confirmation opened.
+    headSha: armedMergeHead ?? detail?.headSha,
+    terminology,
+    onSuccess: () => {
+      checksQuery.refresh();
+      onActed?.();
+    },
+    // A refused merge usually means the row is stale, so show what the host has now.
+    onFailure: () => detailQuery.refresh(),
+  });
+  const { handoff, startHandoff } = usePullRequestHandoffs({ environmentId, detail });
+  const lastSelectedMergeMethod = useUiStateStore((state) => state.pullRequestMergeMethod);
+  const resolveProjectDefaultMergeMethod = usePullRequestDefaultMergeMethodResolver(
+    environmentId,
+    (project?.id as ProjectId | undefined) ?? null,
+  );
+  const [confirmingMerge, setConfirmingMerge] = useState(false);
+
+  const rowAction =
+    pendingAction === "ready" || pendingAction === "merge"
+      ? pendingAction
+      : resolveThreadPanelPullRequestAction(detail);
+  if (confirmingMerge && rowAction !== "merge") {
+    setConfirmingMerge(false);
+  }
   const conflicting = isPullRequestConflicting(detail);
   const checksState = detail === null ? "none" : classifyPullRequestChecks(detail.checks);
   const checksRollup = detail === null ? null : pullRequestChecksState(detail.checks);
+  const selectedMergeMethod = resolvePullRequestMergeMethod(
+    allowedPullRequestMergeMethods(detail),
+    null,
+    resolveProjectDefaultMergeMethod(),
+    lastSelectedMergeMethod,
+  );
+  const mergeMethodKey =
+    selectedMergeMethod === "fast-forward" ? "fastForward" : selectedMergeMethod;
+
+  const handOff = (kind: "conflicts" | "findings", task: PullRequestThreadTask) => {
+    if (composerTarget === undefined) {
+      void startHandoff(kind, task);
+      return;
+    }
+    writeHandoffToComposer(composerTarget, task);
+    toastManager.add({
+      type: "success",
+      title: gt`Added to the composer`,
+      description: gt`The task is in the composer. Read it over, then send.`,
+    });
+  };
+
+  const startResolveConflicts = () => {
+    if (detail === null) return;
+    handOff("conflicts", {
+      prompt: buildResolveConflictsPrompt({
+        number: detail.number,
+        url: detail.url,
+        headBranch: detail.headBranch,
+        baseBranch: detail.baseBranch,
+        inThisThread: composerTarget !== undefined,
+      }),
+    });
+  };
+
+  const startFixChecks = () => {
+    if (detail === null) return;
+    handOff(
+      "findings",
+      buildFixFindingsHandoff({
+        number: detail.number,
+        title: detail.title,
+        url: detail.url,
+        headBranch: detail.headBranch,
+        baseBranch: detail.baseBranch,
+        state: detail.state,
+        isDraft: detail.isDraft,
+        reviewThreads: [],
+        comments: [],
+        checks: detail.checks,
+        commentsTruncated: false,
+        inThisThread: composerTarget !== undefined,
+      }),
+    );
+  };
 
   const statePresentation =
     detail === null
@@ -236,13 +358,13 @@ export function ThreadDetailsPrRow({
                     aria-hidden
                     className={cn("size-3 shrink-0", statePresentation.toneClassName)}
                   />
-                  <div className="min-w-0 truncate text-foreground/85">
+                  <div className="min-w-0 truncate text-foreground/75">
                     {statePresentation.label}
                   </div>
                 </div>
                 <div className="flex min-w-0 items-center gap-2">
                   <GitBranchIcon className="size-3 shrink-0 stroke-muted-foreground" />
-                  <div className="min-w-0 truncate text-foreground/85">
+                  <div className="min-w-0 truncate text-foreground/75">
                     {detail.baseBranch} ← {detail.headBranch}
                   </div>
                 </div>
@@ -257,7 +379,7 @@ export function ThreadDetailsPrRow({
                             : "success"
                       }
                     />
-                    <div className="min-w-0 truncate text-foreground/85">
+                    <div className="min-w-0 truncate text-foreground/75">
                       {describePullRequestChecks(detail.checks, m)}
                     </div>
                   </div>
@@ -277,7 +399,7 @@ export function ThreadDetailsPrRow({
                 ) : null}
                 <div className="flex min-w-0 items-center gap-2">
                   <FileDiffIcon className="size-3 shrink-0 stroke-muted-foreground" />
-                  <div className="min-w-0 flex items-baseline gap-1 truncate text-foreground/85">
+                  <div className="min-w-0 flex items-baseline gap-1 truncate text-foreground/75">
                     {gt`${plural(
                       { count: detail.changedFiles },
                       {
@@ -295,7 +417,7 @@ export function ThreadDetailsPrRow({
                   <PullRequestChangeBreakdownRows
                     environmentId={environmentId}
                     reference={reference}
-                    className="pl-5 text-foreground/85"
+                    className="pl-5 text-foreground/75"
                   />
                 ) : null}
               </div>
@@ -303,62 +425,128 @@ export function ThreadDetailsPrRow({
           ),
         } as const);
 
+  const newThreadSuffix =
+    composerTarget === undefined ? (
+      <ArrowUpRightIcon aria-hidden className="size-3 shrink-0" />
+    ) : null;
+  const trailingAction =
+    rowAction === "resolve"
+      ? {
+          label: gt({ context: "verb, resolves merge conflicts" })`Resolve`,
+          pendingLabel: gt`Preparing...`,
+          pending: handoff === "conflicts",
+          destructive: true,
+          suffix: newThreadSuffix,
+          tooltip:
+            composerTarget === undefined
+              ? gt`Check the branch out and resolve the conflicts in a new thread`
+              : gt`Resolve the conflicts in this thread`,
+          onClick: startResolveConflicts,
+        }
+      : rowAction === "ready"
+        ? {
+            label: gt({ context: "verb, marks a draft pull request ready for review" })`Ready`,
+            pendingLabel: gt`Marking...`,
+            pending: actionPending,
+            destructive: false,
+            suffix: null,
+            tooltip: gt`Mark this ${select(
+              { term },
+              {
+                mr: "merge request",
+                cr: "change request",
+                other: "pull request",
+              },
+            )} as ready for review`,
+            onClick: () => void perform("ready"),
+          }
+        : rowAction === "fix"
+          ? {
+              label: gt({ context: "verb, fixes failing checks" })`Fix`,
+              pendingLabel: gt({ context: "verb, fixes failing checks" })`Fix`,
+              pending: handoff === "findings",
+              destructive: true,
+              suffix:
+                handoff === "findings" ? (
+                  <Spinner size="xs" aria-label={gt`Preparing fix`} />
+                ) : (
+                  newThreadSuffix
+                ),
+              tooltip:
+                composerTarget === undefined
+                  ? gt`Fix the failing checks in a new thread`
+                  : gt`Fix the failing checks in this thread`,
+              onClick: startFixChecks,
+            }
+          : rowAction === "merge"
+            ? {
+                label: gt({ context: "verb, merges a pull request" })`Merge`,
+                pendingLabel: gt`Merging...`,
+                pending: actionPending,
+                destructive: false,
+                suffix: null,
+                tooltip: gt`Merge this ${select(
+                  { term },
+                  {
+                    mr: "merge request",
+                    cr: "change request",
+                    other: "pull request",
+                  },
+                )} (${select(
+                  { method: mergeMethodKey },
+                  {
+                    merge: "merge",
+                    squash: "squash",
+                    rebase: "rebase",
+                    fastForward: "fast-forward",
+                    other: "merge",
+                  },
+                )})`,
+                onClick: () => {
+                  setArmedMergeHead(detail?.headSha);
+                  setConfirmingMerge(true);
+                },
+              }
+            : null;
+
   const watching =
     onStopWatching !== undefined && (detail?.state ?? pr?.state ?? "open") === "open";
-  const watchControl = watching ? (
-    <SharedTooltipTrigger
-      render={
-        <ThreadDetailsControl
-          type="button"
-          variant="ghost"
-          size="sm"
-          part="icon"
-          className="group/watch"
-          aria-label={gt`Stop watching #${{ number }}`}
-          onClick={onStopWatching}
+  const watchControl = (part: "secondary" | "icon") =>
+    watching ? (
+      <SharedTooltipTrigger
+        render={
+          <ThreadDetailsControl
+            type="button"
+            variant="ghost"
+            size="sm"
+            part={part}
+            className="group/watch"
+            aria-label={gt`Stop watching #${{ number }}`}
+            onClick={onStopWatching}
+          />
+        }
+        label={
+          <>
+            <T>
+              Watching: the agent wakes when checks finish, someone comments, or the branch
+              conflicts. Click to stop.
+            </T>
+          </>
+        }
+      >
+        <EyeIcon
+          aria-hidden
+          className={cn(part === "icon" ? "size-3.5" : "size-4", "group-hover/watch:hidden")}
         />
-      }
-      label={
-        <T>
-          Watching: the agent wakes when checks finish, someone comments, or the branch conflicts.
-          Click to stop.
-        </T>
-      }
-    >
-      <EyeIcon aria-hidden className="size-3.5 group-hover/watch:hidden" />
-      <EyeOffIcon aria-hidden className="hidden size-3.5 group-hover/watch:block" />
-    </SharedTooltipTrigger>
-  ) : null;
-
-  const numberTag = title ? (
-    <span aria-hidden className="shrink-0 text-xs tabular-nums text-muted-foreground">
-      #{number}
-    </span>
-  ) : null;
-
-  const showChecks =
-    detail !== null &&
-    detail.state === "open" &&
-    checksRollup !== null &&
-    !conflicting &&
-    !detail.isDraft;
-
-  const checksPresentation =
-    showChecks && checksRollup !== null
-      ? pullRequestChecksStatePresentation(checksRollup, m)
-      : null;
-  // Conflicts outrank checks: the PR view's Resolve is the next step.
-  const checksIcon =
-    detail?.state === "open" && conflicting ? (
-      <PullRequestGlyph.conflicting aria-hidden className="size-3.5 shrink-0 text-destructive" />
-    ) : checksPresentation ? (
-      <checksPresentation.Icon
-        aria-hidden
-        className={cn("size-3.5 shrink-0", checksPresentation.toneClassName)}
-      />
+        <EyeOffIcon
+          aria-hidden
+          className={cn(part === "icon" ? "size-3.5" : "size-4", "hidden group-hover/watch:block")}
+        />
+      </SharedTooltipTrigger>
     ) : null;
 
-  const openRow = (part: "row" | "primary", showNumber: boolean) => (
+  // The title row wraps to two lines; a conventional-commit prefix eats most of one line.
+  const openRow = (text: string, part: "row" | "primary", wrap = false) => (
     <SharedTooltipTrigger
       {...rowTooltip}
       render={
@@ -366,7 +554,7 @@ export function ThreadDetailsPrRow({
           type="button"
           variant="ghost"
           size="sm"
-          part={part}
+          part={wrap ? "title" : part}
           aria-label={openAriaLabel}
           onPointerEnter={preloadPullRequestDetailPanel}
           onFocus={preloadPullRequestDetailPanel}
@@ -376,30 +564,115 @@ export function ThreadDetailsPrRow({
       }
     >
       {icon}
-      <span className={cn("min-w-0 flex-1 truncate text-left", THREAD_DETAILS_PANEL_LABEL_CLASS)}>
-        {title || label}
+      <span
+        className={cn(
+          "min-w-0 flex-1 text-left",
+          wrap
+            ? "line-clamp-2 whitespace-normal leading-4.5"
+            : cn("truncate", THREAD_DETAILS_PANEL_LABEL_CLASS),
+        )}
+      >
+        {text}
       </span>
-      {showNumber ? checksIcon : null}
-      {showNumber && numberTag}
     </SharedTooltipTrigger>
   );
 
+  const showChecks = detail !== null && checksRollup !== null && !conflicting && !detail.isDraft;
+
   return (
     <>
-      {watching ? (
-        <div className={THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS}>
-          {openRow("primary", false)}
-          <div className="flex shrink-0 items-center gap-1.5 ps-1 pe-1.5 text-xs text-muted-foreground">
-            {detail !== null && showChecks && checksRollup !== null ? (
-              <PullRequestChecksPopover checksState={checksRollup} checks={detail.checks} />
+      {detail !== null && (showChecks || trailingAction !== null || watching) ? (
+        <div className="pb-1.5">
+          {openRow(detail.title, "row", true)}
+          <div className="flex h-5 min-w-0 items-center gap-0.5 ps-9 pe-2.5 text-xs text-muted-foreground">
+            <span aria-hidden className="me-1 shrink-0 tabular-nums">
+              #{number}
+            </span>
+            {showChecks && checksRollup !== null ? (
+              <PullRequestChecksPopover
+                checksState={checksRollup}
+                checks={detail.checks}
+                variant="count"
+                render={<ThreadDetailsControl part="meta" className="min-w-0 shrink" />}
+              />
             ) : null}
-            {numberTag}
-            {watchControl}
+            {watchControl("icon")}
+            <span className="flex-1" />
+            {trailingAction ? (
+              <SharedTooltipTrigger
+                render={
+                  <ThreadDetailsControl
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    part="meta"
+                    tone={trailingAction.destructive ? "destructive" : "primary"}
+                    disabled={actionPending || handoff !== null}
+                    onClick={trailingAction.onClick}
+                  />
+                }
+                label={trailingAction.tooltip}
+              >
+                {trailingAction.pending ? trailingAction.pendingLabel : trailingAction.label}
+                {trailingAction.suffix}
+              </SharedTooltipTrigger>
+            ) : null}
           </div>
         </div>
+      ) : watching ? (
+        <div className={THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS}>
+          {openRow(label, "primary")}
+          <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
+          {watchControl("secondary")}
+        </div>
       ) : (
-        openRow("row", true)
+        openRow(label, "row")
       )}
+      {rowAction === "merge" ? (
+        <AlertDialog open={confirmingMerge} onOpenChange={(open) => setConfirmingMerge(open)}>
+          <AlertDialogPopup>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {gt`Merge ${select(
+                  { term },
+                  {
+                    mr: "merge request",
+                    cr: "change request",
+                    other: "pull request",
+                  },
+                )}?`}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {gt`This merges #${{ number }} using ${select(
+                  { method: mergeMethodKey },
+                  {
+                    merge: "merge",
+                    squash: "squash",
+                    rebase: "rebase",
+                    fastForward: "fast-forward",
+                    other: "merge",
+                  },
+                )}.`}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+                <T>Cancel</T>
+              </AlertDialogClose>
+              <Button
+                size="sm"
+                disabled={actionPending}
+                onClick={() => {
+                  setConfirmingMerge(false);
+                  void perform("merge", selectedMergeMethod);
+                }}
+              >
+                <T context="verb, merges a pull request">Merge</T>
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogPopup>
+        </AlertDialog>
+      ) : null}
     </>
   );
 }

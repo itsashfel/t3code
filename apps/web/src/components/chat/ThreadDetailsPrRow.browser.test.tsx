@@ -133,6 +133,7 @@ import { act, render as renderUi } from "../../../test/render";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { removeThreadDetailsExpanded } from "~/threadDetailsExpandedStore";
 import { useUiStateStore } from "~/uiStateStore";
+import { CompactPrRow } from "./CompactPrRow";
 import { ThreadDetailsPrRow } from "./ThreadDetailsPrRow";
 
 const threadRef: ScopedThreadRef = {
@@ -162,6 +163,57 @@ const repositoryProject = {
   },
 } satisfies EnvironmentProject;
 
+const clickButton = async (scope: ParentNode, label: string) =>
+  await act(async () => {
+    [...scope.querySelectorAll("button")]
+      .find((button) => button.textContent?.trim() === label)!
+      .click();
+  });
+
+it("merges with the last selected merge method", async () => {
+  await using screen = await setup();
+  const { container } = screen;
+  state.mergeMethods = ["merge", "squash"];
+  useUiStateStore.getState().setPullRequestMergeMethod("squash");
+  const rerender = () =>
+    act(async () => {
+      await screen.rerender(
+        <ThreadDetailsPrRow
+          environmentId={EnvironmentId.make("environment")}
+          pr={null}
+          number={1}
+          status={null}
+          project={repositoryProject}
+          label="Test PR"
+          onOpen={vi.fn()}
+        />,
+      );
+    });
+  await rerender();
+  const clickMerge = async (scope: ParentNode) =>
+    await act(async () => {
+      [...scope.querySelectorAll("button")]
+        .find((button) => button.textContent?.trim() === "Merge")!
+        .click();
+    });
+  await clickMerge(container);
+  const dialog = document.querySelector('[role="alertdialog"]')!;
+  expect(dialog.textContent).toContain("using squash");
+  // A push that a background refresh picks up while the confirmation is open.
+  state.headSha = "pushed-head";
+  await rerender();
+  await clickMerge(dialog);
+  expect(state.perform).toHaveBeenCalledWith(
+    expect.objectContaining({
+      input: expect.objectContaining({
+        action: "merge",
+        mergeMethod: "squash",
+        expectedHeadSha: "shown-head",
+      }),
+    }),
+  );
+});
+
 async function setup() {
   state.perform.mockReset().mockResolvedValue({ _tag: "Success", value: undefined });
   state.checkoutError = null;
@@ -189,6 +241,31 @@ async function setup() {
   return renderUi(null);
 }
 
+it("adds the failing checks to a given composer instead of opening a new thread", async () => {
+  await using screen = await setup();
+  state.status = "failure";
+  await act(async () => {
+    await screen.rerender(
+      <ThreadDetailsPrRow
+        environmentId={EnvironmentId.make("environment")}
+        pr={null}
+        number={1}
+        status={null}
+        project={repositoryProject}
+        label="Test PR"
+        onOpen={vi.fn()}
+        composerTarget={threadRef}
+      />,
+    );
+  });
+  await clickButton(screen.container, "Fix");
+  expect(state.newThread).not.toHaveBeenCalled();
+  expect(state.prepareThread).not.toHaveBeenCalled();
+  expect(useComposerDraftStore.getState().getComposerDraft(threadRef)?.prompt).toContain(
+    "https://github.com/owner/repo/pull/1",
+  );
+});
+
 it.each([
   ["failing checks", { status: "failure", isDraft: false }],
   ["a draft", { status: "success", isDraft: true }],
@@ -200,7 +277,7 @@ it.each([
     state.isDraft = given.isDraft;
     await act(async () => {
       await screen.rerender(
-        <ThreadDetailsPrRow
+        <CompactPrRow
           environmentId={EnvironmentId.make("environment")}
           pr={null}
           number={1}
@@ -223,7 +300,7 @@ it("shows a mergeable pull request as one row with its checks and number, not a 
   await using screen = await setup();
   await act(async () => {
     await screen.rerender(
-      <ThreadDetailsPrRow
+      <CompactPrRow
         environmentId={EnvironmentId.make("environment")}
         pr={null}
         number={1}

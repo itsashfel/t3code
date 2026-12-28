@@ -1,5 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 
+import { readableContrastPlugin } from "./readableContrast";
+
 export function tailwindPlugins(bundledDev: boolean) {
   const plugins = tailwindcss();
   if (bundledDev) {
@@ -8,5 +10,5 @@ export function tailwindPlugins(bundledDev: boolean) {
       delete plugin.hotUpdate;
     }
   }
-  return plugins;
+  return [...plugins, readableContrastPlugin()];
 }

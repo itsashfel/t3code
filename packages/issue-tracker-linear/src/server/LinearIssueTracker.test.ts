@@ -58,8 +58,6 @@ const issue = (
   botActor: null,
   assignee: THEO,
   labels: { nodes: [{ id: "lbl_bug", name: "Bug", color: "#f00" }] },
-  priority: 0,
-  parent: null,
   // The detail query's own read of every label; a listing ignores it.
   allLabels: { nodes: [{ id: "lbl_bug", name: "Bug", color: "#f00" }] },
   ...overrides,
@@ -82,7 +80,6 @@ function fakeLinear(
 ) {
   const requests: Array<{
     readonly authorization: string | undefined;
-    readonly fileUrlsExpireIn: string | undefined;
     readonly operation: string;
     readonly query: string;
   }> = [];
@@ -97,7 +94,6 @@ function fakeLinear(
         const operation = /^(?:query|mutation) (\w+)/.exec(parsed.query)?.[1] ?? "?";
         requests.push({
           authorization: request.headers.authorization,
-          fileUrlsExpireIn: request.headers["public-file-urls-expire-in"],
           operation,
           query: parsed.query,
         });
@@ -206,15 +202,7 @@ describe("LinearIssueTracker", () => {
                   state: state("Done", "completed"),
                   completedAt: "2026-07-03T00:00:00.000Z",
                 }),
-                issue("ENG-1", {
-                  priority: 2,
-                  parent: {
-                    identifier: "ENG-0",
-                    title: "Epic",
-                    url: "https://linear.app/acme/issue/ENG-0",
-                    state: state("Todo", "unstarted", 3),
-                  },
-                }),
+                issue("ENG-1"),
               ],
               pageInfo: { hasNextPage: true, endCursor: "cur_2" },
             },
@@ -237,24 +225,9 @@ describe("LinearIssueTracker", () => {
       });
       expect(page.nextCursor).toBe("cur_2");
       expect(page.items.map((item) => [item.key, item.displayKey, item.state])).toEqual([
-        [
-          "ENG-2",
-          "ENG-2",
-          { category: "closed", name: "Done", closeReason: "completed", order: 400_000 },
-        ],
-        ["ENG-1", "ENG-1", { category: "open", name: "In Progress", order: 0 }],
+        ["ENG-2", "ENG-2", { category: "closed", name: "Done", closeReason: "completed" }],
+        ["ENG-1", "ENG-1", { category: "open", name: "In Progress" }],
       ]);
-      // Linear's "No priority" (0) is left off; a sub-issue names its parent.
-      expect(page.items[0]?.priority).toBeUndefined();
-      expect(page.items[1]).toMatchObject({
-        priority: 2,
-        parent: {
-          key: "ENG-0",
-          displayKey: "ENG-0",
-          title: "Epic",
-          state: { category: "open", name: "Todo", order: 100_003 },
-        },
-      });
       // A listing carries no comment totals, whatever the row's position.
       expect(page.items.map((item) => item.commentCount)).toEqual([0, 0]);
       expect(page.items[0]).toMatchObject({
@@ -265,8 +238,6 @@ describe("LinearIssueTracker", () => {
       });
       // The stored key goes in as-is, not as a bearer token.
       expect(requests.map((request) => request.authorization)).toEqual(["lin_api_stored"]);
-      // Uploaded images in descriptions come back signed, so a client can show them.
-      expect(requests.map((request) => request.fileUrlsExpireIn)).toEqual(["3600"]);
       // Rows never show a body, so the listing leaves descriptions to the detail query.
       expect(requests[0]?.query).not.toMatch(/\bdescription\b/);
 

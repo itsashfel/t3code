@@ -639,7 +639,7 @@ function ScheduledTaskEnvironmentList({
         {populated.map(({ environment, tasks, timeZone }) => {
           const { primary, secondary } = settingsScopeEnvironmentLabels(environment, environments);
           return (
-            <div key={environment.environmentId} className="divide-y divide-border/80">
+            <div key={environment.environmentId} className="divide-y divide-border/50">
               <EnvironmentRow
                 kind={resolveEnvironmentMachineKind(environment.serverConfig)}
                 label={primary}
@@ -2113,7 +2113,7 @@ function ScheduledTaskEditorForm({
             </div>
           </Field>
 
-          <div className="space-y-3 rounded-xl border border-border/60 bg-muted/25 p-3 sm:p-4">
+          <div className="space-y-3 rounded-xl border border-border/61 bg-muted/25 p-3 sm:p-4">
             {task?.schedule.type === "interval" &&
             task.schedule.everyMs < MIN_SCHEDULED_TASK_INTERVAL_MS ? (
               <p className="text-sm text-muted-foreground" role="status">

@@ -83,7 +83,7 @@ export function SubagentPaneHeader(props: {
 }) {
   const gt = useGT();
   return (
-    <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-border/60 pr-2 pl-2">
+    <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-border/61 pr-2 pl-2">
       {props.onBackToSubagents ? (
         <SharedTooltipTrigger
           render={

@@ -17,10 +17,10 @@ export function SettingsGroup({
       {...props}
       className={cn(
         "relative overflow-visible text-foreground",
-        variant === "grouped" ? "rounded-xl border border-border/60 bg-card/50" : "space-y-1",
+        variant === "grouped" ? "rounded-xl border border-border/61 bg-card/50" : "space-y-1",
         variant === "grouped" &&
           divided &&
-          "*:not-first:border-t *:not-first:border-border/60 [&>[data-slot=settings-row]]:rounded-none",
+          "*:not-first:border-t *:not-first:border-border/61 [&>[data-slot=settings-row]]:rounded-none",
         className,
       )}
     />

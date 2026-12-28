@@ -212,7 +212,7 @@ function DeviceHostEditorForm({
         <Collapsible
           open={checksOpen}
           onOpenChange={(open) => setExpandedChecks({ key: connectionKey, open })}
-          render={<div className="rounded-lg border border-border/80" />}
+          render={<div className="rounded-lg border border-border/60" />}
         >
           <div className="flex items-center justify-between gap-3 px-3 py-2.5">
             {targets.length === 1 ? (
@@ -251,7 +251,7 @@ function DeviceHostEditorForm({
           </div>
           {results ? (
             <CollapsiblePanel
-              render={<ul className="border-t border-border/80 divide-y divide-border/80" />}
+              render={<ul className="border-t border-border/60 divide-y divide-border/40" />}
             >
               {targets.map((target) => {
                 const result = results[target.environmentId];

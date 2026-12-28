@@ -253,7 +253,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 ) : null}
                 {show.pullRequests ? (
                   <>
-                    <ThreadDetailsThreadPrRows threadRef={activeThreadRef} project={project} />
+                    <ThreadDetailsThreadPrRows
+                      threadRef={activeThreadRef}
+                      project={project}
+                      composerTarget={props.composerDraftTarget}
+                    />
                     <ThreadDetailsThreadIssueRows threadRef={activeThreadRef} />
                   </>
                 ) : null}

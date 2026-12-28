@@ -373,7 +373,7 @@ function CommandBody({
 }) {
   const { command } = toolCallLines({ command: item.input });
   return (
-    <div className="min-w-0 rounded-surface border border-foreground/15 bg-foreground/[0.07] px-2.5 py-1.5 text-panel text-foreground/75">
+    <div className="min-w-0 rounded-surface border border-foreground/15 bg-foreground/[0.07] px-2.5 py-1.5 text-panel text-foreground/76">
       <div className="mb-2.5">
         <T context="command interpreter">Shell</T>
       </div>
