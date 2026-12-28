@@ -67,7 +67,7 @@ function accountHue(email: string): number {
   return Math.abs(hash) % 360;
 }
 
-export function AccountChip({ email }: { readonly email: string }) {
+function AccountChip({ email }: { readonly email: string }) {
   const hue = accountHue(email);
   const gt = useGT();
   return (

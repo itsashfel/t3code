@@ -1538,6 +1538,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   background: transparent;
   box-shadow: none;
 }
+[data-provider-detail] section > [data-settings-scroll-target]:first-child {
+  padding-inline: --spacing(3);
+
+  @variant sm {
+    padding-inline: --spacing(4);
+  }
+}
 
 /* A diff header's copy button shows on file hover or focus. */
 @media (hover: hover) {

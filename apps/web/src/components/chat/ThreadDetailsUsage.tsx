@@ -21,7 +21,7 @@ import { Link } from "@tanstack/react-router";
 import * as Arr from "effect/Array";
 import * as Schema from "effect/Schema";
 import { msg, part, plural, useGT, useMessages } from "gt-react";
-import { ChevronDownIcon, TrendingUpIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
@@ -40,14 +40,16 @@ import { Button } from "../ui/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { UsageAccessDialog } from "../usage/UsageAccessDialog";
-import { AccountChip, accountInitials } from "../usage/UsageLimitsPooled";
+import { accountInitials } from "../usage/UsageLimitsPooled";
 import { readUsagePagePreferences, saveUsagePagePreferences } from "../usage/usagePagePreferences";
 import { formatContextWindowCompactionMessage } from "./compaction.logic";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
-import { THREAD_DETAILS_PANEL_CHEVRON_CLASS } from "./threadDetailsPanelStyles";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
-import { THREAD_DETAILS_PANEL_TEXT_CLASS } from "./threadDetailsPanelStyles";
+import {
+  THREAD_DETAILS_PANEL_CHEVRON_CLASS,
+  THREAD_DETAILS_PANEL_TEXT_CLASS,
+} from "./threadDetailsPanelStyles";
 import {
   nextPoolReset,
   poolSources,
@@ -266,7 +268,7 @@ export function ThreadDetailsUsage({
                 </span>
               </CollapsibleTrigger>
               <CollapsiblePanel>
-                <div className="mx-px flex flex-wrap gap-x-3 gap-y-1 px-2.5 pt-0.5">
+                <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3">
                   {limits.flatMap(({ key, reading }) => {
                     const { weeklyMembers } = reading;
                     const props = { anchor: limitsRef, now, showUsed, accountLabel };
@@ -466,7 +468,7 @@ function limitReading(
   const ahead =
     pace === "ahead" && left > 0 && untilReset !== null && left < untilReset && untilReset < 100;
   const tone = limitTone(left, ahead);
-  return { window, pool, weeklyMembers, left, displayed, pace, timeLeft, next, ahead, tone };
+  return { window, pool, weeklyMembers, left, displayed, pace, timeLeft, next, tone };
 }
 
 function limitValueColor(tone: UsageTone) {
@@ -495,7 +497,7 @@ function LimitRow({
   const gt = useGT();
   const m = useMessages();
   const timestampFormat = usePrimarySettings((settings) => settings.timestampFormat);
-  const { window, pool, left, displayed, pace, timeLeft, next, ahead, tone } = reading;
+  const { window, pool, left, displayed, pace, timeLeft, next, tone } = reading;
   const accounts = pool?.members.length ?? 1;
   const from = member ? poolSources({ members: [member] }) : pool && poolSources(pool);
   const name = member?.account.displayName ?? member?.account.email;
@@ -535,78 +537,28 @@ function LimitRow({
       ? gt`${{ label: window.label }}: ${{ left }}% left across ${{ accounts }} accounts`
       : gt`${{ label: window.label }}: ${{ left }}% left`;
   const ariaValue = showUsed ? gt`${{ used: displayed }}% used` : gt`${{ left }}% left`;
-  const wide = member !== undefined || window.label.length > 9 || window.label.includes("·");
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Link
-            to="/usage"
-            onClick={openUsageLimits}
-            // A description is only read on focus, so NVDA browse mode would skip these details.
-            aria-label={[
-              accounts > 1 ? title : gt`${{ label: window.label }}: ${{ value: ariaValue }}`,
-              ...timing,
-              ...(account ? [account] : []),
-            ].join(". ")}
-            className={cn(
-              "relative isolate flex min-h-8 min-w-[min(7rem,100%)] grow items-center justify-between gap-1 rounded-md px-2 py-1 text-foreground/80 outline-none hover:text-foreground hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-black/[0.06] data-popup-open:bg-black/[0.035] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.12] dark:data-popup-open:bg-white/[0.08]",
-              wide ? "basis-full" : "basis-[45%]",
-            )}
-          />
-        }
-      >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-foreground/[0.035] dark:bg-foreground/[0.055]"
-        >
-          <span
-            className={cn(
-              "absolute inset-y-0 start-0",
-              tone === "error"
-                ? "bg-error/15"
-                : tone === "warning"
-                  ? "bg-warning/15"
-                  : "bg-foreground/10",
-            )}
-            style={{ width: `${displayed}%` }}
-          />
-          {tick !== null ? (
-            <span
-              className="absolute inset-y-0 w-px border-y-5 border-foreground/50"
-              style={{ insetInlineStart: `clamp(3px, ${tick}%, calc(100% - 4px))` }}
-            />
-          ) : null}
-        </span>
-        <span className="flex min-w-0 items-center gap-1.5 wrap-anywhere">
-          {window.label}
-          {chip ? (
-            <AccountChip email={chip} />
-          ) : name ? (
-            <span className="truncate text-muted-foreground">{name}</span>
-          ) : null}
-        </span>
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums",
-            limitValueColor(tone),
-            tone && "light:brightness-85",
-          )}
-        >
-          {ahead ? <TrendingUpIcon className="size-3" aria-hidden /> : null}
-          {displayed}%
-        </span>
-      </TooltipTrigger>
-      <TooltipPopup anchor={anchor} side="left" sideOffset={16} describesTrigger={false}>
-        <div className="flex flex-col gap-0.5 text-muted-foreground">
+    <UsageRow
+      label={identity ? `${window.label} · ${identity}` : window.label}
+      name={accounts > 1 ? title : gt`${{ label: window.label }}: ${{ value: ariaValue }}`}
+      fill={displayed}
+      tone={tone}
+      tick={tick}
+      value={`${displayed}%`}
+      description={[...timing, ...(account ? [account] : [])]}
+      tooltip={
+        <>
           <span className="text-foreground">{title}</span>
           {details.map((detail) => (
-            <span key={detail}>{detail}</span>
+            <span key={detail} className="text-muted-foreground">
+              {detail}
+            </span>
           ))}
-          <span>{gt`Open usage`}</span>
-        </div>
-      </TooltipPopup>
-    </Tooltip>
+        </>
+      }
+      tooltipAnchor={anchor}
+      opensUsage
+    />
   );
 }
 
@@ -618,8 +570,10 @@ export function UsageRow({
   tick = null,
   value,
   ariaValue = value,
+  name,
   description = [],
   tooltip,
+  tooltipAnchor,
   muted = false,
   opensUsage = false,
 }: {
@@ -631,16 +585,19 @@ export function UsageRow({
   readonly tick?: number | null;
   readonly value: string;
   readonly ariaValue?: string;
+  /** Replaces the label and value in the accessible name. */
+  readonly name?: string;
   /** Tooltip details a screen reader reads after the value, as part of the row's name. */
   readonly description?: readonly string[];
   readonly tooltip: ReactNode;
+  readonly tooltipAnchor?: RefObject<HTMLDivElement | null>;
   readonly muted?: boolean;
   readonly opensUsage?: boolean;
 }) {
   const gt = useGT();
   // A description is only read on focus, so NVDA browse mode would skip these details.
   const rowProps = {
-    "aria-label": [gt`${{ label }}: ${{ value: ariaValue }}`, ...description].join(". "),
+    "aria-label": [name ?? gt`${{ label }}: ${{ value: ariaValue }}`, ...description].join(". "),
     className: cn(
       "group col-span-3 grid h-8 grid-cols-subgrid items-center rounded-inset-row px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
       THREAD_DETAILS_PANEL_TEXT_CLASS,
@@ -710,7 +667,12 @@ export function UsageRow({
         </span>
       </TooltipTrigger>
       {/* Rows sit 8px inside the card; clear its edge instead of overlapping it. */}
-      <TooltipPopup side="left" sideOffset={16} describesTrigger={description.length === 0}>
+      <TooltipPopup
+        {...(tooltipAnchor ? { anchor: tooltipAnchor } : {})}
+        side="left"
+        sideOffset={16}
+        describesTrigger={description.length === 0}
+      >
         <div className="flex flex-col gap-0.5">
           {tooltip}
           {opensUsage ? <span className="text-muted-foreground">{gt`Open usage`}</span> : null}
