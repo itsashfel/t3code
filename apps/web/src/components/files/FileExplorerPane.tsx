@@ -1,14 +1,36 @@
+import * as Schema from "effect/Schema";
+import { ArrowLeftToLine, ArrowRightToLine } from "lucide-react";
 import { useGT } from "gt-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 
 import { RightPanelResizeHandle } from "~/components/preview/RightPanelResizeHandle";
 import { RESIZABLE_WIDTH_PROPERTY, useResizableWidth } from "~/hooks/useResizableWidth";
+import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
+import { FileSurfaceAction } from "./fileSurfaceChrome";
 
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 560;
 const FILE_CONTENT_MIN_WIDTH = 256;
+
+function useFileTreeOnLeft() {
+  return useLocalStorage("t3code.fileTreeOnLeft", false, Schema.Boolean);
+}
+
+export function FileTreePositionButton() {
+  const gt = useGT();
+  const [onLeft, setOnLeft] = useFileTreeOnLeft();
+  const Icon = onLeft ? ArrowRightToLine : ArrowLeftToLine;
+  return (
+    <FileSurfaceAction
+      label={onLeft ? gt`Move file tree to the right` : gt`Move file tree to the left`}
+      onPress={() => setOnLeft(!onLeft)}
+    >
+      <Icon className="size-3.5" />
+    </FileSurfaceAction>
+  );
+}
 
 /** A persisted, resizable file-tree column; fills the row when resizing is disabled.
  * Callers can retain a responsive initial width via defaultWidthFraction (a fraction of the row),
@@ -32,6 +54,7 @@ export function FileExplorerPane({
   resizeLabel?: string;
 }) {
   const gt = useGT();
+  const [onLeft] = useFileTreeOnLeft();
   const [maxWidth, setMaxWidth] = useState(MAX_WIDTH);
   const [responsiveDefaultWidth, setResponsiveDefaultWidth] = useState(defaultWidth);
   const { width, setWidth, handlers } = useResizableWidth({
@@ -39,7 +62,7 @@ export function FileExplorerPane({
     defaultWidth: responsiveDefaultWidth,
     minWidth,
     maxWidth,
-    edge: "left",
+    edge: onLeft ? "right" : "left",
   });
 
   return (
@@ -66,7 +89,8 @@ export function FileExplorerPane({
       aria-label={gt`File explorer`}
       className={cn(
         "relative flex min-h-0 min-w-0 shrink-0 bg-background",
-        resizable ? "border-l border-border/55" : "flex-1",
+        resizable ? "border-border/55" : "flex-1",
+        resizable && (onLeft ? "order-first border-r" : "border-l"),
       )}
       style={
         resizable
@@ -80,6 +104,7 @@ export function FileExplorerPane({
       {resizable ? (
         <RightPanelResizeHandle
           handlers={handlers}
+          onLeft={onLeft}
           label={resizeLabel ?? gt`Resize file explorer`}
           tabIndex={0}
           aria-valuenow={width}
@@ -90,10 +115,10 @@ export function FileExplorerPane({
             let nextWidth: number;
             switch (event.key) {
               case "ArrowLeft":
-                nextWidth = width + 16;
+                nextWidth = width + (onLeft ? -16 : 16);
                 break;
               case "ArrowRight":
-                nextWidth = width - 16;
+                nextWidth = width + (onLeft ? 16 : -16);
                 break;
               case "Home":
                 nextWidth = minWidth;

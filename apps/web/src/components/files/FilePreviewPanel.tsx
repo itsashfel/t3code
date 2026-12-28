@@ -116,7 +116,7 @@ import { BrowserDocumentFrame, isPdfPreviewFile } from "./BrowserDocumentFrame";
 import { DelimitedTablePreview } from "./DelimitedTablePreview";
 import { PreviewImage } from "./PreviewImage";
 import FileBrowserPanel from "./FileBrowserPanel";
-import { FileExplorerPane } from "./FileExplorerPane";
+import { FileExplorerPane, FileTreePositionButton } from "./FileExplorerPane";
 import { FileBreadcrumbs } from "./FileBreadcrumbs";
 import { breadcrumbPathOf, retainedBreadcrumbTrail, trailChildOf } from "./filePath";
 import { ChunkedMarkdown } from "./ChunkedMarkdown";
@@ -2030,6 +2030,7 @@ function FilePreviewPanelContent({
           ) : null}
           {/* Document previews render their actions here instead of a second header row. */}
           <div ref={setDocumentActionsSlot} className="contents" />
+          {showExplorer && <FileTreePositionButton />}
           {!isHostFile && previewPath !== null ? (
             <FileSurfaceAction
               label={explorerOpen ? gt`Hide file explorer` : gt`Show file explorer`}
@@ -2064,7 +2065,12 @@ function FilePreviewPanelContent({
       ) : null}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {previewPath === null && showExplorer ? (
-          <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 p-6 text-center">
+          <div className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 p-6 text-center">
+            {!showsHeader && (
+              <div className="absolute top-2 right-2">
+                <FileTreePositionButton />
+              </div>
+            )}
             <FolderIcon aria-hidden className="mb-2 size-5 text-muted-foreground" />
             <p className="text-sm font-medium text-foreground/90">
               <T>Open files appear here</T>

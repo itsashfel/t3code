@@ -120,7 +120,7 @@ import { useDiffWorkerPool, useDiffWorkerPoolReady } from "../DiffWorkerPoolProv
 import { DiffCommentAnnotation } from "../diffs/DiffCommentAnnotation";
 import { DiffFileTree } from "../diffs/DiffFileTree";
 import { getDiffHeaderFileKey } from "../diffs/diffHeaderClick";
-import { FileExplorerPane } from "../files/FileExplorerPane";
+import { FileExplorerPane, FileTreePositionButton } from "../files/FileExplorerPane";
 import { useCodeViewFileReveal } from "../diffs/useCodeViewFileReveal";
 import { useCodeViewScrollRestore } from "../diffs/useCodeViewScrollRestore";
 import { useHideTestFiles } from "../diffs/useHideTestFiles";
@@ -1887,6 +1887,7 @@ function PullRequestCodeTab({
             </SharedTooltipTrigger>
           ) : null}
         </ToolbarGroup>
+        {fileKeys.length > 0 && fileTreeOpen && <FileTreePositionButton />}
         {fileKeys.length > 0 ? (
           <SharedTooltipTrigger
             render={

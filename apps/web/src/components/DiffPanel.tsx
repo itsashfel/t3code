@@ -103,7 +103,7 @@ import { PierreEntryIcon } from "./chat/PierreEntryIcon";
 import { DiffStatLabel } from "./chat/DiffStatLabel";
 import { AnnotatableCodeView, type AnnotatableCodeViewHandle } from "./diffs/AnnotatableCodeView";
 import { DiffFileTree } from "./diffs/DiffFileTree";
-import { FileExplorerPane } from "./files/FileExplorerPane";
+import { FileExplorerPane, FileTreePositionButton } from "./files/FileExplorerPane";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
 import { Button, InlineButton } from "./ui/button";
@@ -1940,6 +1940,7 @@ export default function DiffPanel({
           )}
         </ToolbarGroup>
         {gitMenu}
+        {diffFileKeys.length > 0 && fileTreeOpen && <FileTreePositionButton />}
         {diffFileKeys.length > 0 && (
           <SharedTooltipTrigger
             render={
